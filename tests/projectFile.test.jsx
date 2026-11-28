@@ -163,7 +163,7 @@ describe("readProjectFromHTML: safety and repair", () => {
 		const old = { ...emptyProject(), version: 1, departments: undefined, fixtures };
 		const project = await readProjectFromHTML(fileWith({ app: "light-note", format: 1, project: old }));
 		expect(project.version).toBe(SCHEMA_VERSION);
-		expect(project.departments).toEqual({ video: {}, sound: {}, rigging: {} });
+		expect(project.departments).toEqual(emptyProject().departments);
 		expect(project.fixtures).toEqual(fixtures);
 	});
 

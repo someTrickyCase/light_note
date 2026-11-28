@@ -1,18 +1,36 @@
 import { describe, expect, it } from "vitest";
-import { DEPARTMENTS, SCHEMA_VERSION, emptyProject, isEmptyProject } from "../src/state/model.js";
+import {
+	DEPARTMENTS,
+	SCHEMA_VERSION,
+	emptyProject,
+	emptyVideo,
+	isEmptyProject,
+} from "../src/state/model.js";
 
 describe("model: departments", () => {
 	it("four departments, Lighting first", () => {
 		expect(DEPARTMENTS).toEqual(["lighting", "video", "sound", "rigging"]);
 	});
 
-	it("schema v3: every department is on in a new project", () => {
-		expect(SCHEMA_VERSION).toBe(3);
+	it("schema v4: every department is on in a new project", () => {
+		expect(SCHEMA_VERSION).toBe(4);
 		expect(emptyProject().departmentsOff).toEqual([]);
 	});
 
 	it("a new project has an empty slot for each non-Lighting part", () => {
-		expect(emptyProject().departments).toEqual({ video: {}, sound: {}, rigging: {} });
+		expect(emptyProject().departments)
+			.toEqual({ video: emptyVideo(), sound: {}, rigging: {} });
+	});
+
+	it("an empty video part: setup texts and four empty lists", () => {
+		expect(emptyVideo()).toEqual({
+			setup: { time: "", crew: "", server: "", notes: "" },
+			equipment: [],
+			plot: [],
+			content: [],
+			cues: [],
+		});
+		expect(emptyVideo()).not.toBe(emptyVideo());
 	});
 
 	it("Lighting stays at the top level (today's fields)", () => {

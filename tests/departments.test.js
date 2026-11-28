@@ -1,0 +1,52 @@
+import { describe, expect, it } from "vitest";
+import { migrateVideo } from "../src/state/departments.js";
+import { emptyVideo } from "../src/state/model.js";
+
+describe("departments: migrateVideo", () => {
+	it("an old empty video part gets the full shape", () => {
+		expect(migrateVideo({})).toEqual(emptyVideo());
+		expect(migrateVideo(undefined)).toEqual(emptyVideo());
+	});
+
+	it("setup keeps its known fields as text", () => {
+		const setup = { time: "2h", crew: 3, server: "QLab", cooking: "x" };
+		expect(migrateVideo({ setup }).setup)
+			.toEqual({ time: "2h", crew: "3", server: "QLab", notes: "" });
+	});
+
+	it("table rows keep their known fields, get an id and text values", () => {
+		const content = [{ file: "intro.mp4", length: 90, cooking: "x" }];
+		const [row] = migrateVideo({ content }).content;
+		expect(row.id).toBeTruthy();
+		expect(row).toEqual({
+			id: row.id,
+			file: "intro.mp4",
+			format: "",
+			length: "90",
+			output: "",
+			notes: "",
+		});
+	});
+
+	it("rows keep their id; broken rows and lists are dropped", () => {
+		const cues = [{ id: "c1", num: "1" }, null, "bad"];
+		const video = migrateVideo({ cues, content: "bad" });
+		expect(video.cues.map((cue) => cue.id)).toEqual(["c1"]);
+		expect(video.cues[0]).toMatchObject({ num: "1", trigger: "" });
+		expect(video.content).toEqual([]);
+	});
+
+	it("equipment quantity is a number, 1 when missing or broken", () => {
+		const equipment = [{ device: "Projector", qty: "4" }, { qty: "many" }];
+		const rows = migrateVideo({ equipment }).equipment;
+		expect(rows.map((row) => row.qty)).toEqual([4, 1]);
+		expect(rows[0]).toMatchObject({ device: "Projector", specs: "" });
+	});
+
+	it("plot items keep an image and a caption; items without one go", () => {
+		const plot = [{ id: "p1", src: "data:image/png;base64,AA" }, { src: 5 }];
+		expect(migrateVideo({ plot }).plot).toEqual([
+			{ id: "p1", src: "data:image/png;base64,AA", caption: "" },
+		]);
+	});
+});
