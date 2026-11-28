@@ -6,7 +6,7 @@ import {
 	uid,
 } from "./model.js";
 import { VIDEO_CUE_COLUMNS } from "../doc/videoColumns.js";
-import { SOFFIT_COLUMNS } from "../doc/riggingColumns.js";
+import { CREW_COLUMNS, SOFFIT_COLUMNS } from "../doc/riggingColumns.js";
 
 const isPlainObject = (value) =>
 	typeof value === "object" && value !== null && !Array.isArray(value);
@@ -30,9 +30,10 @@ const VIDEO_CONTENT = ["file", "format", "length", "output", "notes"];
 const keysOf = (columns) => columns.map((column) => column.key);
 const VIDEO_CUES = keysOf(VIDEO_CUE_COLUMNS);
 const SOFFITS = keysOf(SOFFIT_COLUMNS);
+const CREW = keysOf(CREW_COLUMNS);
 const ROW_FIELDS = {
 	video: { cues: VIDEO_CUES },
-	rigging: { soffits: SOFFITS },
+	rigging: { soffits: SOFFITS, crew: CREW },
 };
 
 export const newRow = (department, list) =>
@@ -42,6 +43,7 @@ export const migrateRigging = (saved) => ({
 	...emptyRigging(),
 	time: textOf(saved?.time),
 	soffits: rowsOf(saved?.soffits, textRow(SOFFITS)),
+	crew: rowsOf(saved?.crew, textRow(CREW)),
 	notes: textOf(saved?.notes),
 });
 

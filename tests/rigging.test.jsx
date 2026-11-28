@@ -7,6 +7,7 @@ import { emptyProject, emptyRigging } from "../src/state/model.js";
 import { migrateRigging } from "../src/state/departments.js";
 import { DICT } from "../src/i18n/dict.js";
 import { render, run, settle } from "./react.jsx";
+import { addCrew, cellsOf } from "./crew.jsx";
 
 const ru = DICT.ru;
 const GB = 1024 ** 3;
@@ -14,16 +15,19 @@ const GB = 1024 ** 3;
 afterEach(() => vi.restoreAllMocks());
 
 describe("rigging model", () => {
-	it("an empty rigging part: time, soffits, notes", () => {
-		expect(emptyRigging()).toEqual({ time: "", soffits: [], notes: "" });
+	it("an empty rigging part: time, soffits, crew, notes", () => {
+		expect(emptyRigging())
+			.toEqual({ time: "", soffits: [], crew: [], notes: "" });
 	});
 
 	it("an old empty part gets the shape; rows keep their fields", () => {
 		expect(migrateRigging({})).toEqual(emptyRigging());
 		const soffits = [{ id: "s1", name: "1", height: 8.5, cooking: "x" }, 5];
-		expect(migrateRigging({ time: 3, soffits })).toEqual({
+		const crew = [{ id: "c1", role: "Rigger", qty: 4 }, null];
+		expect(migrateRigging({ time: 3, soffits, crew })).toEqual({
 			time: "3",
 			soffits: [{ id: "s1", name: "1", height: "8.5" }],
+			crew: [{ id: "c1", role: "Rigger", qty: "4" }],
 			notes: "",
 		});
 	});
@@ -54,14 +58,15 @@ describe("rigging tab", () => {
 		return { editor, headings, section, save };
 	}
 
-	it("reads 1 setup, 2 soffit heights, 3 notes", async () => {
+	it("reads 1 setup, 2 soffit heights, 3 crew, 4 notes", async () => {
 		const { editor } = await mountApp();
 		const titles = [...editor.querySelectorAll(".editor__title")]
 			.map((title) => title.textContent);
 		expect(titles).toEqual([
 			`1${ru["rigging.setup"]}`,
 			`2${ru["rigging.soffits.title"]}`,
-			`3${ru["rigging.notes"]}`,
+			`3${ru["rigging.crew"]}`,
+			`4${ru["rigging.notes"]}`,
 		]);
 		expect(editor.textContent).not.toContain(ru["dept.soon.title"]);
 	});
@@ -91,11 +96,27 @@ describe("rigging tab", () => {
 		});
 	});
 
+	it("crew by role goes to the document with a total", async () => {
+		const { editor, section, save } = await mountApp();
+		await addCrew(editor, [["Rigger", "4"], ["Flyman", "2"]]);
+		expect(cellsOf(section("crew"))).toEqual([
+			"Rigger", "4", "Flyman", "2", ru["doc.times.staff.total"], "6",
+		]);
+		expect(editor.textContent).toContain(ru["staff.total"](6));
+		expect(save.mock.lastCall[0].departments.rigging.crew)
+			.toMatchObject([{ role: "Rigger", qty: "4" }, { role: "Flyman" }]);
+		await run(() => editor.querySelector(".fix-row button").click());
+		expect(cellsOf(section("crew"))).toEqual([
+			"Flyman", "2", ru["doc.times.staff.total"], "2",
+		]);
+	});
+
 	it("nothing in the document while empty or while Rigging is off", async () => {
 		const isRigging = (heading) => heading.startsWith(ru["dept.rigging"]);
 		const { headings: emptyHeadings } = await mountApp();
 		expect(emptyHeadings().some((heading) => isRigging(heading))).toBe(false);
-		const filled = { ...emptyRigging(), time: "6 h", notes: "x" };
+		const crew = [{ id: "c1", role: "Rigger", qty: "4" }];
+		const filled = { ...emptyRigging(), time: "6 h", crew, notes: "x" };
 		const { headings } = await mountApp(filled, ["rigging"]);
 		expect(headings().some((heading) => isRigging(heading))).toBe(false);
 	});
