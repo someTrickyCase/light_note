@@ -1,11 +1,11 @@
 import { useT } from "../i18n/I18nProvider.jsx";
-import { SOFFIT_COLUMNS } from "./riggingColumns.js";
+import { RIGGING_CUE_COLUMNS, SOFFIT_COLUMNS } from "./riggingColumns.js";
 import { DocTable } from "./DocTable.jsx";
 import { DocCrew } from "./DocStaff.jsx";
 
 export function DocRiggingSetup({ project }) {
 	const { t } = useT();
-	const { time, soffits, crew } = project.departments.rigging;
+	const { time, soffits, crew, cues } = project.departments.rigging;
 	if (project.departmentsOff.includes("rigging")) { return null; }
 	return (
 		<>
@@ -27,6 +27,12 @@ export function DocRiggingSetup({ project }) {
 				columns={SOFFIT_COLUMNS}
 			/>
 			<DocCrew title={t("doc.section.rigging.crew")} rows={crew} />
+			<DocTable
+				title={t("doc.section.rigging.cues")}
+				prefix="rigging.cues"
+				rows={cues}
+				columns={RIGGING_CUE_COLUMNS}
+			/>
 		</>
 	);
 }

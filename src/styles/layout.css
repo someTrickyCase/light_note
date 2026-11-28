@@ -292,6 +292,7 @@
   min-width: 0;
 }
 .fixture-row__field--wide { min-width: 0; }
+.fixture-row__field--long { grid-column: 1 / -1; }
 .fixture-row__label {
   font-family: var(--ff-mono);
   font-size: var(--fs-xs);

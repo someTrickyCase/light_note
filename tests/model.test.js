@@ -13,8 +13,8 @@ describe("model: departments", () => {
 		expect(DEPARTMENTS).toEqual(["lighting", "video", "sound", "rigging"]);
 	});
 
-	it("schema v9: every department is on in a new project", () => {
-		expect(SCHEMA_VERSION).toBe(9);
+	it("schema v10: every department is on in a new project", () => {
+		expect(SCHEMA_VERSION).toBe(10);
 		expect(emptyProject().departmentsOff).toEqual([]);
 	});
 
