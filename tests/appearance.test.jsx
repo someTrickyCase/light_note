@@ -11,7 +11,7 @@ import { emptyProject } from "../src/state/model.js";
 import { renderExportHTML } from "../src/utils/exportHtml.jsx";
 import { makeTranslator } from "../src/i18n/translate.js";
 import { patch } from "./helpers.js";
-import { render, run, settle } from "./react.jsx";
+import { chooseInMenu, render, run, settle } from "./react.jsx";
 
 const { t } = makeTranslator("ru");
 const root = document.documentElement;
@@ -109,12 +109,17 @@ describe("theme and font in the header menu", () => {
 		const { container } = render(<I18nProvider initialLocale="ru"><ProjectProvider><Topbar /></ProjectProvider></I18nProvider>);
 		await settle();
 		await run(() => container.querySelector(".menu__button").click());
-		const choice = (label) => [...container.querySelectorAll("[role=menuitemradio]")].find((item) => item.textContent === label);
-		const checked = () => [...container.querySelectorAll("[role=menuitemradio][aria-checked=true]")].map((item) => item.textContent);
-		expect(checked()).toEqual([t("appearance.theme.graphite"), t("appearance.font.sans"), "Русский"]);
-		await run(() => choice(t("appearance.theme.midnight")).click());
-		await run(() => choice(t("appearance.font.serif")).click());
-		expect(checked()).toEqual([t("appearance.theme.midnight"), t("appearance.font.serif"), "Русский"]);
+		const parent = (label) => [...container.querySelectorAll("[aria-haspopup=menu]")].find((item) => item.textContent === label);
+		const checked = async (group) => {
+			await run(() => parent(group).click());
+			return [...container.querySelectorAll(".menu__flyout [aria-checked=true].is-checked")].map((item) => item.textContent);
+		};
+		expect(await checked(t("menu.theme"))).toEqual([t("appearance.theme.graphite")]);
+		expect(await checked(t("menu.font"))).toEqual([t("appearance.font.sans")]);
+		await chooseInMenu(container, t("menu.theme"), t("appearance.theme.midnight"));
+		await chooseInMenu(container, t("menu.font"), t("appearance.font.serif"));
+		expect(container.querySelector(".menu__flyout [aria-checked=true]").textContent).toBe(t("appearance.font.serif"));
+		expect(await checked(t("menu.theme"))).toEqual([t("appearance.theme.midnight")]);
 		expect([root.dataset.theme, root.dataset.font]).toEqual(["midnight", "serif"]);
 		expect(container.querySelector("[role=menu]")).not.toBeNull();
 		// в списке нет значков: только текст из словаря

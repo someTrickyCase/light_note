@@ -18,6 +18,10 @@
 .topbar__meta { color: var(--c-chrome-meta); font-family: var(--ff-mono); font-size: var(--fs-xs); }
 .topbar__spacer { flex: 1; }
 .topbar__actions { display: flex; gap: var(--s-2); }
+.topbar__actions .menu__button { color: var(--c-chrome-strong); }
+.topbar__actions .menu__button:hover,
+.topbar__actions .menu__button[aria-expanded="true"] { background: var(--c-chrome-line); }
+.topbar__actions .menu__button:focus-visible { outline: 2px solid var(--c-chrome-strong); outline-offset: 2px; }
 
 @media (max-width: 600px) {
   .topbar { flex-wrap: wrap; padding: 8px var(--s-3); gap: var(--s-2); }
@@ -27,6 +31,7 @@
   .topbar__spacer { display: none; }
   .topbar__actions { width: 100%; }
   .topbar__actions .menu, .topbar__actions .btn { width: 100%; }
+  .topbar__actions .menu { display: flex; justify-content: flex-end; }
 }
 
 /* ---- work (editor + preview) ---- */

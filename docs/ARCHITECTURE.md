@@ -17,13 +17,13 @@ These shape every decision in the codebase. Breaking one breaks the product.
 src/
 ├── main.jsx                 # entry: snapshots page CSS into window.__INJECTED_CSS__ (for export), mounts <App>
 ├── App.jsx                  # Shell: Topbar + Editor (left) + Preview (right) + Toaster
-├── Topbar.jsx               # one "Меню" (import: new / open HTML · export: download / print · theme · font · language), replace dialog, drop .html on the window
+├── Topbar.jsx               # one burger menu: Import (new / open HTML) · Export (download / print) · Theme · Font · Language, each a flyout, replace dialog, drop .html on the window
 ├── components/              # UI kit, no project knowledge
 │   ├── Button, Chip, Badge, Field, EmptyState, Toast
 │   ├── Toaster.jsx          # renders the toast queue via useSyncExternalStore
 │   ├── ConfirmButton.jsx    # two-click confirm (used instead of window.confirm)
 │   ├── ChoiceDialog.jsx     # modal question on <dialog> with several choices + cancel
-│   ├── Menu.jsx             # dropdown menu: button + role="menu", full keyboard support
+│   ├── Menu.jsx             # burger menu: role="menu", items may have a flyout submenu (one at a time), WAI-ARIA keyboard
 │   ├── Tabs.jsx             # WAI-ARIA tabs, underline style (← → wrap, Home/End); the caller renders the panel
 │   ├── FileDrop.jsx         # drag & drop / picker; files as is (no compression) + pixel size
 │   ├── GrowTextarea.jsx     # auto-height textarea (forwardRef)
@@ -177,11 +177,11 @@ All print rules live in `src/styles/print.css`. A4 portrait, 14mm margins, page 
 
 ## Theme
 
-Five themes: **Графит** (default), **Полночь**, **Вольфрам** (dark), **Светлая**, **Бумага** (light), and two fonts: **Без засечек** (default, Arimo) / **С засечками** (Old Standard TT), chosen in the header "Меню". Only `tokens.css` knows colors and fonts: `:root` = light + sans; `:root[data-theme="…"]` blocks sit inside `@media screen`, so print and export stay light; `:root[data-font="serif"]` sits outside, and the export gets the same `data-font`, so both follow the font. The dark themes share one base block (graphite), then each overrides its surfaces, text and accent. `utils/appearance.js` sets `<html data-theme data-font>` and saves a choice (`tld.theme.v1`, `tld.font.v1`) only when the user picks one; an old saved `"dark"` reads as graphite. A script in `index.html` `<head>` sets theme, font and `lang` before the first paint. Details and role tokens: `docs/TOKENS.md` → Themes.
+Five themes: **Графит** (default), **Полночь**, **Вольфрам** (dark), **Светлая**, **Бумага** (light), and two fonts: **Без засечек** (default, Arimo) / **С засечками** (Old Standard TT), chosen in the header menu (☰ → Тема / Шрифт). Only `tokens.css` knows colors and fonts: `:root` = light + sans; `:root[data-theme="…"]` blocks sit inside `@media screen`, so print and export stay light; `:root[data-font="serif"]` sits outside, and the export gets the same `data-font`, so both follow the font. The dark themes share one base block (graphite), then each overrides its surfaces, text and accent. `utils/appearance.js` sets `<html data-theme data-font>` and saves a choice (`tld.theme.v1`, `tld.font.v1`) only when the user picks one; an old saved `"dark"` reads as graphite. A script in `index.html` `<head>` sets theme, font and `lang` before the first paint. Details and role tokens: `docs/TOKENS.md` → Themes.
 
 ## Language
 
-Russian (default) and English, switched in "Меню" → Язык / Language; the names are always written in their own language. Phrases live in `i18n/locales/<lang>.js`. The choice is saved (`tld.locale.v1`) only when the user picks one. `I18nProvider` sets `<html lang>` and the tab title. The export is rendered in the current language (`renderExportHTML(project, { locale, font })`, called from `Topbar`), so a document made in English reads in English; opening it again works in either language. Dates from `<input type="date">` are shown with `utils/formatDate.js` (`Intl`, offline). Details: `docs/I18N.md`.
+Russian (default) and English, switched in the header menu (☰ → Язык / Language); the names are always written in their own language. Phrases live in `i18n/locales/<lang>.js`. The choice is saved (`tld.locale.v1`) only when the user picks one. `I18nProvider` sets `<html lang>` and the tab title. The export is rendered in the current language (`renderExportHTML(project, { locale, font })`, called from `Topbar`), so a document made in English reads in English; opening it again works in either language. Dates from `<input type="date">` are shown with `utils/formatDate.js` (`Intl`, offline). Details: `docs/I18N.md`.
 
 ## Departments (planned, #14)
 

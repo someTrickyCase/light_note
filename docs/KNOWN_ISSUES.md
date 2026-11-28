@@ -30,7 +30,7 @@ They have no data block, so "Открыть HTML…" says so instead of guessing
 ## Cleanup
 
 - **Stylelint** for CSS, to *enforce* "raw colors only in `tokens.css`". Today the rule holds (all raw colors moved to tokens with the dark theme), but nothing checks it.
-- **Light-theme contrast (needs a design decision):** white text on the lilac accent (primary buttons, e.g. "Скачать текущий и продолжить" in the replace dialog) is 2.5:1, lilac text on white (photo tags, document eyebrow; also in the export) is below 3:1. WCAG wants 4.5 / 3. Fix = dark text on the accent and/or a darker accent for text. Pinned in `tests/appearance.test.jsx` → `KNOWN_WEAK`. The other four themes pass.
+- **Light-theme contrast (needs a design decision):** white text on the lilac accent (primary buttons, e.g. "Скачать текущий и продолжить" in the replace dialog) is 2.5:1, lilac text on white (photo tags, document eyebrow, the selected choice in the menu; also in the export) is below 3:1. WCAG wants 4.5 / 3. Fix = dark text on the accent and/or a darker accent for text. Pinned in `tests/appearance.test.jsx` → `KNOWN_WEAK`. The other four themes pass.
 - `--sh-accent` and `--c-accent-t` in `tokens.css` are still based on the **old orange** accent; the accent is purple now.
 - No favicon: the browser logs a harmless `favicon.ico` 404. Fix: `<link rel="icon" href="data:,">` in `index.html`.
 - `Chip` component is not used anywhere.

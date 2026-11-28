@@ -11,7 +11,7 @@ import { DATA_ELEMENT_ID } from "../src/utils/projectFile.js";
 import { formatDate } from "../src/utils/formatDate.js";
 import { dismissToast, getToastQueue } from "../src/utils/toast.js";
 import { makePng, patch } from "./helpers.js";
-import { render, run, settle } from "./react.jsx";
+import { chooseInMenu, render, run, settle } from "./react.jsx";
 
 const KEY = "tld.locale.v1";
 const CYRILLIC = /[А-Яа-яЁё]/;
@@ -134,12 +134,7 @@ describe("switching the language in the app", () => {
 		vi.spyOn(storage, "estimate").mockResolvedValue({ usedBytes: 99.5 * GB, quotaBytes: 100 * GB });
 		const view = render(<App />);
 		await settle();
-		const pick = async (name) => {
-			// выбор не закрывает меню — открываем, только если закрыто
-			if (!view.container.querySelector("[role=menu]")) { await run(() => view.container.querySelector(".menu__button").click()); }
-			const item = [...view.container.querySelectorAll("[role=menuitemradio]")].find((element) => element.textContent === name);
-			await run(() => item.click());
-		};
+		const pick = (name) => chooseInMenu(view.container, DICT[document.documentElement.lang]["menu.language"], name);
 		return { ...view, pick };
 	}
 	// весь видимый текст + подписи для экранных дикторов и подсказки
@@ -151,13 +146,13 @@ describe("switching the language in the app", () => {
 
 	it("starts in Russian; English changes everything, the page language and title; it is remembered", async () => {
 		const { container, pick } = await mountApp();
-		expect(container.querySelector(".menu__button").textContent).toBe("Меню");
+		expect(container.querySelector(".menu__button").getAttribute("aria-label")).toBe(DICT.ru["menu.main"]);
 		expect(container.textContent).toContain("Место в браузере заканчивается");
 		expect(localStorage.getItem(KEY)).toBeNull(); // кто не выбирал — следует умолчанию
 		expect(container.querySelector(".doc__byline").textContent).toContain("25 декабря 2026 г.");
 
 		await pick("English");
-		expect(container.querySelector(".menu__button").textContent).toBe("Menu");
+		expect(container.querySelector(".menu__button").getAttribute("aria-label")).toBe("Menu");
 		expect([...container.querySelectorAll("[role=menuitemradio][aria-checked=true]")].map((item) => item.textContent))
 			.toContain("English"); // меню осталось открытым, отмечен новый язык
 		expect(document.documentElement.lang).toBe("en");
@@ -169,7 +164,7 @@ describe("switching the language in the app", () => {
 
 		await pick("Русский");
 		expect(document.documentElement.lang).toBe("ru");
-		expect(container.querySelector(".menu__button").textContent).toBe("Меню");
+		expect(container.querySelector(".menu__button").getAttribute("aria-label")).toBe(DICT.ru["menu.main"]);
 	});
 
 	it("no screen shows a raw dictionary key (= a missing translation)", async () => {
@@ -186,7 +181,7 @@ describe("switching the language in the app", () => {
 		patch(Storage.prototype, "setItem", () => () => { throw new DOMException("full", "QuotaExceededError"); });
 		const { container, pick } = await mountApp();
 		await pick("English");
-		expect(container.querySelector(".menu__button").textContent).toBe("Menu");
+		expect(container.querySelector(".menu__button").getAttribute("aria-label")).toBe("Menu");
 	});
 });
 
