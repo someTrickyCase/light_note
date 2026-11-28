@@ -4,15 +4,19 @@ import { SOFFIT_COLUMNS } from "../doc/riggingColumns.js";
 import { Field, Input } from "../components/Field.jsx";
 import { GroupTitle } from "./GroupTitle.jsx";
 import { TableBlock } from "./TableBlock.jsx";
-
-const SOFFITS = { department: "rigging", list: "soffits" };
+import { CrewBlock } from "./StaffSection.jsx";
 
 export function RiggingSetupSection() {
 	const { t } = useT();
-	const { time, soffits } = useProject().departments.rigging;
+	const { time, soffits, crew } = useProject().departments.rigging;
 	const dispatch = useDispatch();
-	const onRow = (type, rest) =>
-		dispatch({ type: `DEPT_ROW_${type}`, ...SOFFITS, ...rest });
+	const rowsOf = (list) => (type, rest) =>
+		dispatch({
+			type: `DEPT_ROW_${type}`,
+			department: "rigging",
+			list,
+			...rest,
+		});
 	return (
 		<>
 			<div className="editor__group">
@@ -33,7 +37,13 @@ export function RiggingSetupSection() {
 				columns={SOFFIT_COLUMNS}
 				badgeKey="height"
 				previewKey="name"
-				onRow={onRow}
+				onRow={rowsOf("soffits")}
+			/>
+			<CrewBlock
+				num="3"
+				title={t("rigging.crew")}
+				rows={crew}
+				onRow={rowsOf("crew")}
 			/>
 		</>
 	);

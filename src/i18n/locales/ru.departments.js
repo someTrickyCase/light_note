@@ -31,6 +31,7 @@ export const ruDepartments = {
 	"rigging.soffits.empty": "Софитов пока нет",
 	"rigging.soffits.col.name": "Софит",
 	"rigging.soffits.col.height": "Высота",
+	"rigging.crew": "Персонал по специальностям",
 	"rigging.notes": "Заметки",
 	"rigging.notes.ph": "Всё, что важно знать монтировочному цеху",
 	"doc.section.video.setup": "Видео: монтаж",
@@ -38,5 +39,6 @@ export const ruDepartments = {
 	"doc.section.video.notes": "Видео: заметки",
 	"doc.section.rigging.setup": "Монтировка: монтаж",
 	"doc.section.rigging.soffits": "Монтировка: высота софитов",
+	"doc.section.rigging.crew": "Монтировка: персонал",
 	"doc.section.rigging.notes": "Монтировка: заметки",
 };

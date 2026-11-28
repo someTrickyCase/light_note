@@ -31,6 +31,7 @@ export const enDepartments = {
 	"rigging.soffits.empty": "No soffits yet",
 	"rigging.soffits.col.name": "Soffit",
 	"rigging.soffits.col.height": "Height",
+	"rigging.crew": "Crew by role",
 	"rigging.notes": "Notes",
 	"rigging.notes.ph": "Anything the stage crew should know",
 	"doc.section.video.setup": "Video: setup",
@@ -38,5 +39,6 @@ export const enDepartments = {
 	"doc.section.video.notes": "Video: notes",
 	"doc.section.rigging.setup": "Rigging: setup",
 	"doc.section.rigging.soffits": "Rigging: soffit heights",
+	"doc.section.rigging.crew": "Rigging: crew",
 	"doc.section.rigging.notes": "Rigging: notes",
 };

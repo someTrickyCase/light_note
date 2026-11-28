@@ -1,13 +1,15 @@
 import { useT } from "../i18n/I18nProvider.jsx";
 
-export function DocStaff({ project }) {
+export const crewTotal = (rows) =>
+	rows.reduce((sum, row) => sum + (Number(row.qty) || 0), 0);
+
+export function DocCrew({ title, rows }) {
 	const { t } = useT();
-	const list = project.times.staff.filter((s) => s.role);
+	const list = rows.filter((row) => row.role);
 	if (list.length === 0) { return null; }
-	const total = list.reduce((s, x) => s + (Number(x.qty) || 0), 0);
 	return (
 		<section className="doc__section">
-			<h2 className="doc__h2">{t("doc.times.staff")}</h2>
+			<h2 className="doc__h2">{title}</h2>
 			<table className="doc__table">
 				<thead>
 					<tr>
@@ -16,20 +18,25 @@ export function DocStaff({ project }) {
 					</tr>
 				</thead>
 				<tbody>
-					{list.map((s) => (
-						<tr key={s.id}>
-							<td>{s.role}</td>
-							<td className="doc__num">{s.qty}</td>
+					{list.map((row) => (
+						<tr key={row.id}>
+							<td>{row.role}</td>
+							<td className="doc__num">{row.qty}</td>
 						</tr>
 					))}
 				</tbody>
 				<tfoot>
 					<tr>
 						<td>{t("doc.times.staff.total")}</td>
-						<td className="doc__num">{total}</td>
+						<td className="doc__num">{crewTotal(list)}</td>
 					</tr>
 				</tfoot>
 			</table>
 		</section>
 	);
+}
+
+export function DocStaff({ project }) {
+	const { t } = useT();
+	return <DocCrew title={t("doc.times.staff")} rows={project.times.staff} />;
 }
