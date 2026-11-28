@@ -23,7 +23,7 @@ src/
 │   ├── Toaster.jsx          # renders the toast queue via useSyncExternalStore
 │   ├── ConfirmButton.jsx    # two-click confirm (used instead of window.confirm)
 │   ├── ChoiceDialog.jsx     # modal question on <dialog> with several choices + cancel
-│   ├── Menu.jsx             # burger menu: role="menu", items may have a flyout submenu (one at a time), WAI-ARIA keyboard
+│   ├── Menu.jsx             # burger menu: role="menu", items may have a flyout submenu (one at a time; opens on hover, closes when the pointer leaves its top item), WAI-ARIA keyboard
 │   ├── Tabs.jsx             # WAI-ARIA tabs, underline style (← → wrap, Home/End); the caller renders the panel
 │   ├── FileDrop.jsx         # drag & drop / picker; files as is (no compression) + pixel size
 │   ├── GrowTextarea.jsx     # auto-height textarea (forwardRef)

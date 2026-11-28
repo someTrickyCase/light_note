@@ -1,4 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { page } from "@vitest/browser/context";
 import "../src/styles/index.css";
 import { Menu } from "../src/components/Menu.jsx";
 import { ChoiceDialog } from "../src/components/ChoiceDialog.jsx";
@@ -165,6 +166,43 @@ describe("Menu: flyout submenus", () => {
 		expect(parent("File").getAttribute("aria-expanded")).toBe("false");
 		expect(parent("Theme").getAttribute("aria-expanded")).toBe("false");
 		expect(flyout()).toBeNull();
+	});
+
+	it("the flyout closes when the pointer leaves its top item", async () => {
+		const { container, button, parent, flyout, hover } = setup();
+		const leave = (from, to) => run(() => {
+			const init = { bubbles: true, relatedTarget: to };
+			from.dispatchEvent(new PointerEvent("pointerout", init));
+			to.dispatchEvent(new PointerEvent("pointerover", init));
+		});
+		await run(() => button.click());
+		await hover(parent("Theme"));
+		const darkItem = flyout().querySelector("[role=menuitemradio]");
+		await leave(parent("Theme"), darkItem);
+		expect(flyout()).not.toBeNull();
+		await leave(darkItem, container.querySelector(".menu__list"));
+		expect(flyout()).toBeNull();
+		expect(parent("Theme").getAttribute("aria-expanded")).toBe("false");
+	});
+
+	it("the gap between a top item and its flyout is part of it", async () => {
+		await page.viewport(1000, 800);
+		const items = [{ id: "file", label: "File", items: [{ label: "New" }] }];
+		const { container } = render(
+			<div style={{ paddingLeft: 400 }}>
+				<Menu label="Menu" items={items} />
+			</div>,
+		);
+		await run(() => container.querySelector(".menu__button").click());
+		const parentItem = container.querySelector("[role=menuitem]");
+		await run(() => parentItem.click());
+		const flyout = container.querySelector(".menu__flyout");
+		const gapEnd = parentItem.getBoundingClientRect().left;
+		const gapStart = flyout.getBoundingClientRect().right;
+		expect(gapEnd).toBeGreaterThan(gapStart);
+		const middle = parentItem.getBoundingClientRect().top + 4;
+		const atGap = document.elementFromPoint((gapStart + gapEnd) / 2, middle);
+		expect(flyout.contains(atGap)).toBe(true);
 	});
 
 	it("hover opens a flyout without moving focus; hovering another one switches", async () => {
