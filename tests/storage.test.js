@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { createStorage } from "../src/state/storage.js";
-import { emptyProject } from "../src/state/model.js";
+import { SCHEMA_VERSION, emptyProject } from "../src/state/model.js";
 import {
 	LEGACY_KEY, blobToDataURL, dataURLToBlob, dumpDB, makePng, override, patch, putRaw, resetBrowserStorage,
 } from "./helpers.js";
@@ -326,6 +326,37 @@ describe("storage: load safety", () => {
 	it("director wins over programmer when both exist", async () => {
 		await (await loaded()).storage.save({ ...project(), meta: { ...project().meta, director: "D", programmer: "P" } });
 		expect((await loaded()).loadedProject.meta.director).toBe("D");
+	});
+});
+
+describe("storage: schema v1 → v2 (departments)", () => {
+	const seed = (saved) => putRaw(2, (database) => {
+		database.createObjectStore("blobs", { keyPath: "id" });
+		database.createObjectStore("project");
+	}, (t) => { t.objectStore("project").put(saved, "current"); });
+
+	it("a saved v1 project loads as v2 with empty departments; its data is kept", async () => {
+		await seed({ ...project({ meta: { showName: "Hamlet" } }), version: 1, departments: undefined });
+		const { loadedProject, errors, storage } = await loaded();
+		expect(errors).toEqual([]);
+		expect(loadedProject.version).toBe(SCHEMA_VERSION);
+		expect(loadedProject.meta.showName).toBe("Hamlet");
+		expect(loadedProject.departments).toEqual({ video: {}, sound: {}, rigging: {} });
+		await storage.save(loadedProject);
+		expect((await dumpDB()).project.version).toBe(SCHEMA_VERSION);
+	});
+
+	it("broken department data is repaired; unknown departments are dropped", async () => {
+		await seed({ ...project(), departments: { video: { server: "QLab" }, sound: "bad", rigging: null, cooking: {} } });
+		const { loadedProject } = await loaded();
+		expect(loadedProject.departments).toEqual({ video: { server: "QLab" }, sound: {}, rigging: {} });
+	});
+
+	it("a saved project without a version is refused, data untouched", async () => {
+		await seed({ meta: { showName: "?" } });
+		const { errors } = await loaded();
+		expect(errors.map((error) => error.kind)).toEqual(["load"]);
+		expect((await dumpDB()).project).toEqual({ meta: { showName: "?" } });
 	});
 });
 

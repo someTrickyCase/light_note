@@ -28,6 +28,7 @@ export default defineConfig({
 			// Новые модули добавлять сюда вместе с тестами.
 			include: [
 				"src/state/storage.js",
+				"src/state/model.js",
 				"src/state/idb.js",
 				"src/utils/storageQuota.js",
 				"src/utils/useSpaceWarning.js",

@@ -98,7 +98,7 @@ Defined in `state/model.js#emptyProject`:
 
 ```js
 {
-  version: 1,
+  version: 2,                                                          // SCHEMA_VERSION
   meta:     { showName, venue, date, ld, director, console, logo },   // logo: dataURL | null
   times:    { installation, focus, runtime, staff: [{ id, role, qty }] },
   plots:    { base, show },                                           // dataURL | null
@@ -106,8 +106,11 @@ Defined in `state/model.js#emptyProject`:
   fixtures: [{ id, type, qty, info }],
   cues:     [{ id, num, name, info, cmd, fade, trigger }],            // trigger: "Go" | "Follow" | "Time <t>" | ...
   commentary: "",                                                      // markdown
+  departments: { video: {}, sound: {}, rigging: {} },                  // v2; filled by the department epics
 }
 ```
+
+The top-level fields above **are** the Lighting department; `DEPARTMENTS` in `model.js` lists all four in tab order. Schema history: v1 → v2 added `departments` (migration in `storage.js#migrateProject`: missing or broken → empty, unknown names dropped).
 
 In memory, `src` / `plots.*` / `meta.logo` are always dataURLs. Only the **saved** JSON holds markers `"__blob:<key>"` instead (see below).
 
@@ -122,6 +125,7 @@ Everything lives in **IndexedDB** (database `tld`, version 2). Schema version of
 
 - **Save** (`storage.save`): runs from `ProjectProvider` on every `project` change (the first change after load is skipped). Saves are **queued and coalesced**: while one write runs, newer projects only replace the pending one, and only the latest gets written. One write = **one transaction over both stores** (all or nothing): the JSON, new/changed images, and deletes of removed images. An image is re-encoded only if its dataURL changed (compared with `===` against what was written). Errors go to the handler from `storage.setErrorHandler` (toasts in `App.jsx`).
 - **Load** (`storage.load`, async, runs once): read `project`, swap `__blob:` markers back to dataURLs, apply migrations and sanitization (`programmer → director`, add `logo`, add `staff`, normalize `photos`, `cues`, `fixtures`), measure `width`/`height` of photos that don't have them yet (projects before v0.4), then delete blobs nothing refers to. It also calls `navigator.storage.persist()` so the browser doesn't evict the data.
+- **Versions:** `isKnownVersion` accepts any schema from 1 up to `SCHEMA_VERSION`; `migrateProject` upgrades it and sets the current version. A newer or missing version counts as a load failure.
 - **Load failure:** if the project can't be read (or has an unknown version), saving is **switched off** for the session and a toast asks for an HTML export. This way an empty project never overwrites the real one.
 - **Legacy migration (≤ v0.3):** the project used to live in localStorage (`tld.project.v1` = `STORAGE_KEY`), with images moved to IDB as `"__idbRef:<id>"` only on overflow. If that key exists, `load` resolves the old markers, writes the new layout, **reads it back and compares**, and only then removes the key and the old blobs. If anything fails, the key stays and the migration runs again next time.
 - **Low-space warning:** IndexedDB is plain files in the browser profile on disk; nothing is reserved. The browser only names a ceiling (quota, usually a share of the disk). `useSpaceWarning` asks `storage.estimate()` right away on open, then ~0.8 s after each change, and shows one sticky toast when quota − usage < 1 GB. It goes away by itself when space comes back, and warns again on the next drop. No meter in the UI: the ceiling scales with the disk, so a bar mostly confuses.
