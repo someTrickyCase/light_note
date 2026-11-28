@@ -15,19 +15,21 @@ const GB = 1024 ** 3;
 afterEach(() => vi.restoreAllMocks());
 
 describe("rigging model", () => {
-	it("an empty rigging part: time, soffits, crew, notes", () => {
+	it("an empty rigging part: time, soffits, crew, cues, notes", () => {
 		expect(emptyRigging())
-			.toEqual({ time: "", soffits: [], crew: [], notes: "" });
+			.toEqual({ time: "", soffits: [], crew: [], cues: [], notes: "" });
 	});
 
 	it("an old empty part gets the shape; rows keep their fields", () => {
 		expect(migrateRigging({})).toEqual(emptyRigging());
 		const soffits = [{ id: "s1", name: "1", height: 8.5, cooking: "x" }, 5];
 		const crew = [{ id: "c1", role: "Rigger", qty: 4 }, null];
-		expect(migrateRigging({ time: 3, soffits, crew })).toEqual({
+		const cues = [{ id: "q1", num: 1, when: "Act 2", what: "Fly in" }, []];
+		expect(migrateRigging({ time: 3, soffits, crew, cues })).toEqual({
 			time: "3",
 			soffits: [{ id: "s1", name: "1", height: "8.5" }],
 			crew: [{ id: "c1", role: "Rigger", qty: "4" }],
+			cues: [{ id: "q1", num: "1", when: "Act 2", what: "Fly in" }],
 			notes: "",
 		});
 	});
@@ -58,7 +60,7 @@ describe("rigging tab", () => {
 		return { editor, headings, section, save };
 	}
 
-	it("reads 1 setup, 2 soffit heights, 3 crew, 4 notes", async () => {
+	it("reads 1 setup, 2 soffits, 3 crew, 4 cue list, 5 notes", async () => {
 		const { editor } = await mountApp();
 		const titles = [...editor.querySelectorAll(".editor__title")]
 			.map((title) => title.textContent);
@@ -66,7 +68,8 @@ describe("rigging tab", () => {
 			`1${ru["rigging.setup"]}`,
 			`2${ru["rigging.soffits.title"]}`,
 			`3${ru["rigging.crew"]}`,
-			`4${ru["rigging.notes"]}`,
+			`4${ru["rigging.cues.title"]}`,
+			`5${ru["rigging.notes"]}`,
 		]);
 		expect(editor.textContent).not.toContain(ru["dept.soon.title"]);
 	});
@@ -108,6 +111,25 @@ describe("rigging tab", () => {
 		await run(() => editor.querySelector(".fix-row button").click());
 		expect(cellsOf(section("crew"))).toEqual([
 			"Flyman", "2", ru["doc.times.staff.total"], "2",
+		]);
+	});
+
+	it("a cue list with number, when and what goes to the document", async () => {
+		const { editor, section, save } = await mountApp();
+		await run(() => [...editor.querySelectorAll("button")]
+			.find((button) => button.textContent.includes(ru["rigging.cues.add"]))
+			.click());
+		const field = (key) => [...editor.querySelectorAll(".fixture-row__field")]
+			.find((label) => label.textContent === ru[`rigging.cues.col.${key}`])
+			.querySelector("input, textarea");
+		await userEvent.fill(field("num"), "1");
+		await userEvent.fill(field("when"), "Before Act 2");
+		await userEvent.fill(field("what"), "Fly in the wall");
+		await settle(50);
+		expect(cellsOf(section("cues")))
+			.toEqual(["1", "Before Act 2", "Fly in the wall"]);
+		expect(save.mock.lastCall[0].departments.rigging.cues).toMatchObject([
+			{ num: "1", when: "Before Act 2", what: "Fly in the wall" },
 		]);
 	});
 

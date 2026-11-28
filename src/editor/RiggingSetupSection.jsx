@@ -1,6 +1,9 @@
 import { useT } from "../i18n/I18nProvider.jsx";
 import { useDispatch, useProject } from "../state/ProjectProvider.jsx";
-import { SOFFIT_COLUMNS } from "../doc/riggingColumns.js";
+import {
+	RIGGING_CUE_COLUMNS,
+	SOFFIT_COLUMNS,
+} from "../doc/riggingColumns.js";
 import { Field, Input } from "../components/Field.jsx";
 import { GroupTitle } from "./GroupTitle.jsx";
 import { TableBlock } from "./TableBlock.jsx";
@@ -8,7 +11,7 @@ import { CrewBlock } from "./StaffSection.jsx";
 
 export function RiggingSetupSection() {
 	const { t } = useT();
-	const { time, soffits, crew } = useProject().departments.rigging;
+	const { time, soffits, crew, cues } = useProject().departments.rigging;
 	const dispatch = useDispatch();
 	const rowsOf = (list) => (type, rest) =>
 		dispatch({
@@ -44,6 +47,15 @@ export function RiggingSetupSection() {
 				title={t("rigging.crew")}
 				rows={crew}
 				onRow={rowsOf("crew")}
+			/>
+			<TableBlock
+				num="4"
+				prefix="rigging.cues"
+				rows={cues}
+				columns={RIGGING_CUE_COLUMNS}
+				badgeKey="num"
+				previewKey="what"
+				onRow={rowsOf("cues")}
 			/>
 		</>
 	);
