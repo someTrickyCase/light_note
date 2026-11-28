@@ -24,6 +24,7 @@ import { CuesSection } from "./editor/CuesSection.jsx";
 import { CommentarySection } from "./editor/CommentarySection.jsx";
 import { StaffSection } from "./editor/StaffSection.jsx";
 import { VideoSetupSection } from "./editor/VideoSetupSection.jsx";
+import { VideoCuesSection } from "./editor/VideoCuesSection.jsx";
 
 import { DocumentView } from "./doc/DocumentView.jsx";
 
@@ -50,6 +51,7 @@ function VideoEditor() {
 		<>
 			<h1 className="doc__title editor__heading">{t("dept.video")}</h1>
 			<VideoSetupSection />
+			<VideoCuesSection />
 		</>
 	);
 }
