@@ -25,7 +25,8 @@ import { CommentarySection } from "./editor/CommentarySection.jsx";
 import { StaffSection } from "./editor/StaffSection.jsx";
 import { VideoSetupSection } from "./editor/VideoSetupSection.jsx";
 import { VideoCuesSection } from "./editor/VideoCuesSection.jsx";
-import { VideoNotesSection } from "./editor/VideoNotesSection.jsx";
+import { DepartmentNotes } from "./editor/DepartmentNotes.jsx";
+import { RiggingSetupSection } from "./editor/RiggingSetupSection.jsx";
 
 import { DocumentView } from "./doc/DocumentView.jsx";
 
@@ -53,12 +54,27 @@ function VideoEditor() {
 			<h1 className="doc__title editor__heading">{t("dept.video")}</h1>
 			<VideoSetupSection />
 			<VideoCuesSection />
-			<VideoNotesSection />
+			<DepartmentNotes department="video" num="3" />
 		</>
 	);
 }
 
-const DEPARTMENT_EDITORS = { lighting: LightingEditor, video: VideoEditor };
+function RiggingEditor() {
+	const { t } = useT();
+	return (
+		<>
+			<h1 className="doc__title editor__heading">{t("dept.rigging")}</h1>
+			<RiggingSetupSection />
+			<DepartmentNotes department="rigging" num="6" />
+		</>
+	);
+}
+
+const DEPARTMENT_EDITORS = {
+	lighting: LightingEditor,
+	video: VideoEditor,
+	rigging: RiggingEditor,
+};
 
 function ComingSoon() {
 	const { t } = useT();

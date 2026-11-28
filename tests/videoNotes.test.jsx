@@ -4,7 +4,7 @@ import "../src/styles/index.css";
 import App from "../src/App.jsx";
 import { storage } from "../src/state/storage.js";
 import { emptyProject, emptyVideo } from "../src/state/model.js";
-import { newVideoRow } from "../src/state/departments.js";
+import { newRow } from "../src/state/departments.js";
 import { DICT } from "../src/i18n/dict.js";
 import { render, run, settle } from "./react.jsx";
 
@@ -61,7 +61,7 @@ describe("video notes block", () => {
 		const { preview, headings } = await mountApp({
 			...emptyVideo(),
 			setup: { ...emptyVideo().setup, time: "2 h" },
-			cues: [{ ...newVideoRow("cues"), num: "1" }],
+			cues: [{ ...newRow("video", "cues"), num: "1" }],
 			notes: "**Spare** lamp",
 		});
 		expect(headings().slice(-3)).toEqual([

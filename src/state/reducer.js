@@ -5,7 +5,7 @@
 // =====================================================================
 
 import { uid, emptyProject, DEPARTMENTS } from "./model.js";
-import { newVideoRow } from "./departments.js";
+import { newRow } from "./departments.js";
 
 // Извлекает имя из имени файла для авто-заполнения поля "название".
 // "Mac_Quantum_05.jpg" → "Mac Quantum 05"
@@ -38,16 +38,18 @@ const newCue = (cueNumber) => ({ id: uid(), num: cueNumber, name: "", info: "", 
 const withStaff = (state, staff) => ({ ...state, times: { ...state.times, staff } });
 const withPlot = (state, which, value) => ({ ...state, plots: { ...state.plots, [which]: value } });
 
-const withVideo = (state, patch) => ({
+const withDepartment = (state, department, patch) => ({
   ...state,
   departments: {
     ...state.departments,
-    video: { ...state.departments.video, ...patch },
+    [department]: { ...state.departments[department], ...patch },
   },
 });
 
-const withVideoList = (state, list, change) =>
-  withVideo(state, { [list]: change(state.departments.video[list]) });
+const rowsOf = (state, a) => state.departments[a.department][a.list];
+
+const withRows = (state, a, change) =>
+  withDepartment(state, a.department, { [a.list]: change(rowsOf(state, a)) });
 
 const HANDLERS = new Map(Object.entries({
   META: (state, a) => ({ ...state, meta: { ...state.meta, ...a.patch } }),
@@ -106,22 +108,25 @@ const HANDLERS = new Map(Object.entries({
     })),
   }),
 
-  VIDEO_SETUP: (state, a) => withVideo(state, {
+  VIDEO_SETUP: (state, a) => withDepartment(state, "video", {
     setup: { ...state.departments.video.setup, ...a.patch },
   }),
-  VIDEO_NOTES: (state, a) => withVideo(state, { notes: a.value }),
-  VIDEO_ROW_ADD: (state, a) => withVideoList(state, a.list, (rows) =>
-    [...rows, newVideoRow(a.list)]),
-  VIDEO_ROW_UPDATE: (state, a) => withVideoList(state, a.list, (rows) =>
+  RIGGING_TIME: (state, a) =>
+    withDepartment(state, "rigging", { time: a.value }),
+  DEPT_NOTES: (state, a) =>
+    withDepartment(state, a.department, { notes: a.value }),
+  DEPT_ROW_ADD: (state, a) => withRows(state, a, (rows) =>
+    [...rows, newRow(a.department, a.list)]),
+  DEPT_ROW_UPDATE: (state, a) => withRows(state, a, (rows) =>
     patchById(rows, a.id, a.patch)),
-  VIDEO_ROW_DELETE: (state, a) => withVideoList(state, a.list, (rows) =>
+  DEPT_ROW_DELETE: (state, a) => withRows(state, a, (rows) =>
     removeById(rows, a.id)),
-  VIDEO_ROW_MOVE: (state, a) => {
-    const rows = state.departments.video[a.list];
+  DEPT_ROW_MOVE: (state, a) => {
+    const rows = rowsOf(state, a);
     const index = rows.findIndex((row) => row.id === a.id);
     const target = rows[index + a.step];
     if (!target) { return state; }
-    return withVideo(state, { [a.list]: moveById(rows, a.id, target.id) });
+    return withRows(state, a, () => moveById(rows, a.id, target.id));
   },
 
   DEPT_TOGGLE: (state, a) => {
