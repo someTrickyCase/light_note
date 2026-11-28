@@ -1,7 +1,12 @@
 import { describe, expect, it } from "vitest";
 import { renderExportHTML } from "../src/utils/exportHtml.jsx";
 import { DATA_ELEMENT_ID, FILE_FORMAT, ProjectFileError, readProjectFromHTML, renderProjectData } from "../src/utils/projectFile.js";
-import { SCHEMA_VERSION, emptyProject, isEmptyProject } from "../src/state/model.js";
+import {
+	SCHEMA_VERSION,
+	emptyProject,
+	emptyRigging,
+	isEmptyProject,
+} from "../src/state/model.js";
 import { imageKey } from "../src/utils/imageKey.js";
 import { makePng } from "./helpers.js";
 
@@ -42,6 +47,22 @@ describe("export → open round trip", () => {
 		const project = fullProject();
 		const reopened = await readProjectFromHTML(await renderExportHTML(project));
 		expect(reopened).toEqual(project);
+	});
+
+	it("rigging plots round-trip, the picture only in the document", async () => {
+		const rigging = {
+			...emptyRigging(),
+			plots: [{ id: "r1", src: PNGS[0], caption: "Act 1" }],
+		};
+		const project = {
+			...emptyProject(),
+			departments: { ...emptyProject().departments, rigging },
+		};
+		const html = await renderExportHTML(project);
+		const key = imageKey.department("rigging", "plots", "r1");
+		expect(dataOf(html).project.departments.rigging.plots[0].src)
+			.toBe(`__ref:${key}`);
+		expect(await readProjectFromHTML(html)).toEqual(project);
 	});
 
 	it("an empty project round-trips to an empty project", async () => {

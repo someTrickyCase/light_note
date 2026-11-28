@@ -8,10 +8,13 @@ import { Field, Input } from "../components/Field.jsx";
 import { GroupTitle } from "./GroupTitle.jsx";
 import { TableBlock } from "./TableBlock.jsx";
 import { CrewBlock } from "./StaffSection.jsx";
+import { ImageListBlock } from "./ImageListBlock.jsx";
 
 export function RiggingSetupSection() {
 	const { t } = useT();
-	const { time, soffits, crew, cues } = useProject().departments.rigging;
+	const {
+		time, soffits, crew, plots, cues,
+	} = useProject().departments.rigging;
 	const dispatch = useDispatch();
 	const rowsOf = (list) => (type, rest) =>
 		dispatch({
@@ -48,8 +51,15 @@ export function RiggingSetupSection() {
 				rows={crew}
 				onRow={rowsOf("crew")}
 			/>
-			<TableBlock
+			<ImageListBlock
 				num="4"
+				title={t("rigging.plots")}
+				hint={t("rigging.plots.help")}
+				items={plots}
+				onRow={rowsOf("plots")}
+			/>
+			<TableBlock
+				num="5"
 				prefix="rigging.cues"
 				rows={cues}
 				columns={RIGGING_CUE_COLUMNS}

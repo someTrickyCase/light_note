@@ -17,6 +17,7 @@ import { migrateDepartments, migrateDepartmentsOff } from "./departments.js";
 import * as idb from "./idb.js";
 import { measureImage } from "../utils/files.js";
 import { imageKey } from "../utils/imageKey.js";
+import { mapDepartments, mapImageList } from "./departmentImages.js";
 
 const BLOB_PREFIX = "__blob:";
 const LEGACY_PREFIX = "__idbRef:";
@@ -49,13 +50,8 @@ const hasPrefix = (value, prefix) => typeof value === "string" && value.startsWi
 // картинки (model.js#imageKey), missing — что подставить, если картинка потеряна.
 // Поля обрабатываются параллельно. Его же использует экспорт/импорт HTML (utils/projectFile.js).
 export async function mapBinaries(project, transform) {
-	const photos = Array.isArray(project.photos)
-		? await Promise.all(project.photos.map(async (photo) => {
-			if (!photo?.src) { return photo; }
-			const source = await transform(photo.src, imageKey.photo(photo.id), "");
-			return source === photo.src ? photo : { ...photo, src: source };
-		}))
-		: project.photos;
+	const photos = await mapImageList(project.photos, imageKey.photo, transform);
+	const departments = await mapDepartments(project.departments, transform);
 
 	const plots = project.plots
 		? {
@@ -71,7 +67,7 @@ export async function mapBinaries(project, transform) {
 		? { ...project.meta, logo: await transform(project.meta.logo, imageKey.logo, null) }
 		: project.meta;
 
-	return { ...project, photos, plots, meta };
+	return { ...project, photos, plots, meta, departments };
 }
 
 // ---- миграции и санитизация сохранённого проекта ----

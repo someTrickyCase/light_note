@@ -28,6 +28,7 @@ export default defineConfig({
 			// Новые модули добавлять сюда вместе с тестами.
 			include: [
 				"src/state/storage.js",
+				"src/state/departmentImages.js",
 				"src/state/model.js",
 				"src/state/departments.js",
 				"src/editor/VideoSetupSection.jsx",
@@ -39,9 +40,11 @@ export default defineConfig({
 				"src/editor/DepartmentNotes.jsx",
 				"src/editor/RiggingSetupSection.jsx",
 				"src/editor/StaffSection.jsx",
+				"src/editor/ImageListBlock.jsx",
 				"src/doc/DocDepartmentNotes.jsx",
 				"src/doc/DocRiggingSetup.jsx",
 				"src/doc/DocStaff.jsx",
+				"src/doc/DocImageList.jsx",
 				"src/state/idb.js",
 				"src/utils/storageQuota.js",
 				"src/utils/useSpaceWarning.js",

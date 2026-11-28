@@ -6,18 +6,33 @@ import { storage } from "../src/state/storage.js";
 import { emptyProject, emptyRigging } from "../src/state/model.js";
 import { migrateRigging } from "../src/state/departments.js";
 import { DICT } from "../src/i18n/dict.js";
-import { render, run, settle } from "./react.jsx";
+import { render, run, settle, waitFor } from "./react.jsx";
+import { dataURLToBlob, makePng } from "./helpers.js";
 import { addCrew, cellsOf } from "./crew.jsx";
 
 const ru = DICT.ru;
 const GB = 1024 ** 3;
+const PNG = makePng(20, 10, "#0a0");
+
+const pngFile = (name, color) =>
+	new File([dataURLToBlob(makePng(30, 20, color))], name, { type: "image/png" });
+
+function chooseFiles(input, files) {
+	const transfer = new DataTransfer();
+	for (const file of files) { transfer.items.add(file); }
+	input.files = transfer.files;
+	return run(() => {
+		input.dispatchEvent(new Event("change", { bubbles: true }));
+	});
+}
 
 afterEach(() => vi.restoreAllMocks());
 
 describe("rigging model", () => {
-	it("an empty rigging part: time, soffits, crew, cues, notes", () => {
-		expect(emptyRigging())
-			.toEqual({ time: "", soffits: [], crew: [], cues: [], notes: "" });
+	it("an empty rigging part: time, soffits, crew, plots, cues, notes", () => {
+		expect(emptyRigging()).toEqual({
+			time: "", soffits: [], crew: [], plots: [], cues: [], notes: "",
+		});
 	});
 
 	it("an old empty part gets the shape; rows keep their fields", () => {
@@ -25,10 +40,12 @@ describe("rigging model", () => {
 		const soffits = [{ id: "s1", name: "1", height: 8.5, cooking: "x" }, 5];
 		const crew = [{ id: "c1", role: "Rigger", qty: 4 }, null];
 		const cues = [{ id: "q1", num: 1, when: "Act 2", what: "Fly in" }, []];
-		expect(migrateRigging({ time: 3, soffits, crew, cues })).toEqual({
+		const plots = [{ id: "p1", src: PNG, caption: 2, x: 1 }, { caption: "a" }];
+		expect(migrateRigging({ time: 3, soffits, crew, plots, cues })).toEqual({
 			time: "3",
 			soffits: [{ id: "s1", name: "1", height: "8.5" }],
 			crew: [{ id: "c1", role: "Rigger", qty: "4" }],
+			plots: [{ id: "p1", src: PNG, caption: "2" }],
 			cues: [{ id: "q1", num: "1", when: "Act 2", what: "Fly in" }],
 			notes: "",
 		});
@@ -60,7 +77,7 @@ describe("rigging tab", () => {
 		return { editor, headings, section, save };
 	}
 
-	it("reads 1 setup, 2 soffits, 3 crew, 4 cue list, 5 notes", async () => {
+	it("reads 1 setup, 2 soffits, 3 crew, 4 plots, 5 cues, 6 notes", async () => {
 		const { editor } = await mountApp();
 		const titles = [...editor.querySelectorAll(".editor__title")]
 			.map((title) => title.textContent);
@@ -68,8 +85,9 @@ describe("rigging tab", () => {
 			`1${ru["rigging.setup"]}`,
 			`2${ru["rigging.soffits.title"]}`,
 			`3${ru["rigging.crew"]}`,
-			`4${ru["rigging.cues.title"]}`,
-			`5${ru["rigging.notes"]}`,
+			`4${ru["rigging.plots"]}`,
+			`5${ru["rigging.cues.title"]}`,
+			`6${ru["rigging.notes"]}`,
 		]);
 		expect(editor.textContent).not.toContain(ru["dept.soon.title"]);
 	});
@@ -112,6 +130,27 @@ describe("rigging tab", () => {
 		expect(cellsOf(section("crew"))).toEqual([
 			"Flyman", "2", ru["doc.times.staff.total"], "2",
 		]);
+	});
+
+	it("plots: any number, each with a caption, in the document", async () => {
+		const { editor, section, save } = await mountApp();
+		await chooseFiles(editor.querySelector("input[type=file]"), [
+			pngFile("act1.png", "#c00"), pngFile("act2.png", "#00c"),
+		]);
+		await waitFor(() => expect(editor.querySelectorAll(".plot-row"))
+			.toHaveLength(2));
+		const captions = editor.querySelectorAll(".plot-row input");
+		await userEvent.fill(captions[0], "Act 1");
+		await userEvent.fill(captions[1], "Act 2");
+		await settle(50);
+		const figures = section("plots").querySelectorAll("figure");
+		expect([...figures].map((figure) => figure.textContent))
+			.toEqual(["Act 1", "Act 2"]);
+		expect(figures[0].querySelector("img").src).toMatch(/^data:image\/png/);
+		const saved = save.mock.lastCall[0].departments.rigging.plots;
+		expect(saved.map((plot) => plot.caption)).toEqual(["Act 1", "Act 2"]);
+		await run(() => editor.querySelector(".plot-row button").click());
+		expect(section("plots").querySelectorAll("figure")).toHaveLength(1);
 	});
 
 	it("the moment and the action are text areas across the row", async () => {
