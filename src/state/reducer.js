@@ -4,7 +4,7 @@
 // Каждый тип экшена — маленький обработчик в таблице HANDLERS.
 // =====================================================================
 
-import { uid, emptyProject } from "./model.js";
+import { uid, emptyProject, DEPARTMENTS } from "./model.js";
 
 // Извлекает имя из имени файла для авто-заполнения поля "название".
 // "Mac_Quantum_05.jpg" → "Mac Quantum 05"
@@ -93,6 +93,15 @@ const HANDLERS = new Map(Object.entries({
       trigger: c.trigger || "Go",
     })),
   }),
+
+  DEPT_TOGGLE: (state, a) => {
+    const off = state.departmentsOff;
+    if (off.includes(a.id)) {
+      return { ...state, departmentsOff: off.filter((id) => id !== a.id) };
+    }
+    if (off.length === DEPARTMENTS.length - 1) { return state; }
+    return { ...state, departmentsOff: [...off, a.id] };
+  },
 
   RESET: () => emptyProject(),
   REPLACE: (state, a) => ({ ...emptyProject(), ...a.project }),

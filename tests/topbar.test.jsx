@@ -253,6 +253,61 @@ describe("Menu: flyout submenus", () => {
 		expect(parent("File")).toBeUndefined();
 	});
 
+	it("checkbox items keep the menu open, arrows reach them", async () => {
+		const toggled = [];
+		const box = (label, checked, disabled = false) => ({
+			label,
+			checked,
+			disabled,
+			checkbox: true,
+			onSelect: () => toggled.push(label),
+		});
+		const items = [
+			{ heading: "Departments", id: "h" },
+			box("Video", true),
+			box("Sound", false),
+			box("Last", true, true),
+		];
+		const { container } = render(<Menu label="Menu" items={items} />);
+		await run(() => container.querySelector(".menu__button").click());
+		const boxes = [...container.querySelectorAll("[role=menuitemcheckbox]")];
+		const state = (element) => [
+			element.textContent,
+			element.getAttribute("aria-checked"),
+			element.classList.contains("is-checked"),
+			element.getAttribute("aria-disabled"),
+		];
+		expect(boxes.map((element) => state(element))).toEqual([
+			["Video", "true", true, null],
+			["Sound", "false", false, null],
+			["Last", "true", true, "true"],
+		]);
+		const radios = container.querySelectorAll("[role=menuitemradio]");
+		expect(radios).toHaveLength(0);
+		expect(document.activeElement.textContent).toBe("Video");
+		await keydown(document.activeElement, "ArrowDown");
+		expect(document.activeElement.textContent).toBe("Sound");
+		await run(() => boxes[1].click());
+		await run(() => boxes[2].click());
+		expect(toggled).toEqual(["Sound"]);
+		expect(container.querySelector("[role=menu]")).not.toBeNull();
+	});
+
+	it("a checkbox item is plain text: bold and accent when on", async () => {
+		const items = [
+			{ label: "On", checked: true, checkbox: true, onSelect: () => {} },
+			{ label: "Off", checked: false, checkbox: true, onSelect: () => {} },
+		];
+		const { container } = render(<Menu label="Menu" items={items} />);
+		await run(() => container.querySelector(".menu__button").click());
+		const [on, off] = container.querySelectorAll("[role=menuitemcheckbox]");
+		const marker = (element) => getComputedStyle(element, "::before").content;
+		expect([marker(on), marker(off)]).toEqual(["none", "none"]);
+		expect(getComputedStyle(on).fontWeight).toBe("700");
+		expect(getComputedStyle(off).fontWeight).not.toBe("700");
+		expect(getComputedStyle(on).color).not.toBe(getComputedStyle(off).color);
+	});
+
 	it("an action in a flyout runs and closes everything; a choice keeps it open and is marked", async () => {
 		const { container, button, parent, flyout, calls } = setup();
 		await run(() => button.click());
