@@ -265,6 +265,17 @@ button.chip { font-family: var(--ff-mono); }
 .menu__parent { display: flex; align-items: center; gap: var(--s-2); }
 .menu__parent::before { content: "\25C2"; color: var(--c-soft); font-size: var(--fs-xs); }
 .menu__item.is-checked { font-weight: 700; color: var(--c-accent); }
+.menu__item[role="menuitemcheckbox"] {
+  display: flex; align-items: center; gap: var(--s-2);
+}
+.menu__item[role="menuitemcheckbox"]::before {
+  content: ""; flex: none; width: 12px; height: 12px;
+  border: 1.5px solid var(--c-soft); border-radius: var(--r-sm);
+}
+.menu__item[role="menuitemcheckbox"].is-checked::before {
+  background: var(--c-accent); border-color: var(--c-accent);
+}
+.menu__item[aria-disabled="true"] { cursor: not-allowed; opacity: .55; }
 .menu__heading {
   padding: var(--s-2) 12px var(--s-1);
   font-family: var(--ff-mono); font-size: var(--fs-xs); letter-spacing: .08em; text-transform: uppercase;

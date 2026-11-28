@@ -3,8 +3,7 @@
 // =====================================================================
 
 export const STORAGE_KEY = "tld.project.v1";
-// v2: departments (видео, звук, монтировка). Свет — это прежние поля верхнего уровня.
-export const SCHEMA_VERSION = 2;
+export const SCHEMA_VERSION = 3;
 
 export const DEPARTMENTS = ["lighting", "video", "sound", "rigging"];
 
@@ -23,6 +22,7 @@ export function emptyProject() {
     cues: [],
     commentary: "",
     departments: { video: {}, sound: {}, rigging: {} },
+    departmentsOff: [],
   };
 }
 

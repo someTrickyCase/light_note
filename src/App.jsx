@@ -43,7 +43,6 @@ function LightingEditor() {
 	);
 }
 
-// Отделы, у которых ещё нет своих блоков (появятся в эпиках #25, #32, #38)
 function ComingSoon() {
 	const { t } = useT();
 	return <EmptyState title={t("dept.soon.title")}>{t("dept.soon.text")}</EmptyState>;
@@ -52,15 +51,26 @@ function ComingSoon() {
 function Editor() {
 	const { t } = useT();
 	const loading = useProjectLoading();
-	// выбранная вкладка — настройка интерфейса, не данные проекта
-	const [department, setDepartment] = useState(DEPARTMENTS[0]);
+	const [chosenDepartment, setChosenDepartment] = useState(DEPARTMENTS[0]);
+	const { departmentsOff } = useProject();
 	if (loading) {
 		return <aside className="editor editor__loading">{t("app.loading")}</aside>;
 	}
-	const tabs = DEPARTMENTS.map((id) => ({ id, label: t(`dept.${id}`) }));
+	const visible = DEPARTMENTS.filter((id) => !departmentsOff.includes(id));
+	const department = visible.includes(chosenDepartment)
+		? chosenDepartment
+		: visible[0];
+	const tabs = visible.map((id) => ({ id, label: t(`dept.${id}`) }));
 	return (
 		<aside className="editor">
-			<Tabs label={t("dept.tabs")} idPrefix="dept" tabs={tabs} active={department} onChange={setDepartment} className="editor__tabs" />
+			<Tabs
+				label={t("dept.tabs")}
+				idPrefix="dept"
+				tabs={tabs}
+				active={department}
+				onChange={setChosenDepartment}
+				className="editor__tabs"
+			/>
 			<div role="tabpanel" id={`dept-panel-${department}`} aria-labelledby={`dept-tab-${department}`}>
 				{department === "lighting" ? <LightingEditor /> : <ComingSoon />}
 			</div>

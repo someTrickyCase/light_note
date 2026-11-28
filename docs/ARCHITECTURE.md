@@ -17,13 +17,13 @@ These shape every decision in the codebase. Breaking one breaks the product.
 src/
 ├── main.jsx                 # entry: snapshots page CSS into window.__INJECTED_CSS__ (for export), mounts <App>
 ├── App.jsx                  # Shell: Topbar + Editor (left) + Preview (right) + Toaster
-├── Topbar.jsx               # one burger menu: Import (new / open HTML) · Export (download / print) · Theme · Font · Language, each a flyout, replace dialog, drop .html on the window
+├── Topbar.jsx               # one burger menu: Import (new / open HTML) · Export (download / print) · Departments (checkboxes) · Theme · Font · Language, each a flyout, replace dialog, drop .html on the window
 ├── components/              # UI kit, no project knowledge
 │   ├── Button, Chip, Badge, Field, EmptyState, Toast
 │   ├── Toaster.jsx          # renders the toast queue via useSyncExternalStore
 │   ├── ConfirmButton.jsx    # two-click confirm (used instead of window.confirm)
 │   ├── ChoiceDialog.jsx     # modal question on <dialog> with several choices + cancel
-│   ├── Menu.jsx             # burger menu: role="menu", items may have a flyout submenu (one at a time; opens on hover, closes when the pointer leaves its top item), WAI-ARIA keyboard
+│   ├── Menu.jsx             # burger menu: role="menu", items may have a flyout submenu (one at a time; opens on hover, closes when the pointer leaves its top item), checkbox / disabled items, WAI-ARIA keyboard
 │   ├── Tabs.jsx             # WAI-ARIA tabs, underline style (← → wrap, Home/End); the caller renders the panel
 │   ├── FileDrop.jsx         # drag & drop / picker; files as is (no compression) + pixel size
 │   ├── GrowTextarea.jsx     # auto-height textarea (forwardRef)
@@ -42,6 +42,7 @@ src/
 ├── state/
 │   ├── model.js             # emptyProject(), uid(), STORAGE_KEY, SCHEMA_VERSION
 │   ├── reducer.js           # projectReducer: table of handlers, the ONLY place project state changes
+│   ├── departments.js       # migrations of departments / departmentsOff (used by storage.migrateProject)
 │   ├── ProjectProvider.jsx  # context: useProject(), useDispatch(), useProjectLoading()
 │   ├── storage.js           # createStorage(): load (migrations, one-time localStorage → IDB move) / save (queued, IDB only); `storage` = the app instance
 │   └── idb.js               # minimal IndexedDB wrapper: "project" + "blobs" stores
@@ -99,7 +100,7 @@ Defined in `state/model.js#emptyProject`:
 
 ```js
 {
-  version: 2,                                                          // SCHEMA_VERSION
+  version: 3,                                                          // SCHEMA_VERSION
   meta:     { showName, venue, date, ld, director, console, logo },   // logo: dataURL | null
   times:    { installation, focus, runtime, staff: [{ id, role, qty }] },
   plots:    { base, show },                                           // dataURL | null
@@ -108,10 +109,11 @@ Defined in `state/model.js#emptyProject`:
   cues:     [{ id, num, name, info, cmd, fade, trigger }],            // trigger: "Go" | "Follow" | "Time <t>" | ...
   commentary: "",                                                      // markdown
   departments: { video: {}, sound: {}, rigging: {} },                  // v2; filled by the department epics
+  departmentsOff: [],                                                  // v3; ids switched off in this show, never all four
 }
 ```
 
-The top-level fields above **are** the Lighting department; `DEPARTMENTS` in `model.js` lists all four in tab order. Schema history: v1 → v2 added `departments` (migration in `storage.js#migrateProject`: missing or broken → empty, unknown names dropped).
+The top-level fields above **are** the Lighting department; `DEPARTMENTS` in `model.js` lists all four in tab order. Schema history: v1 → v2 added `departments` (migration in `storage.js#migrateProject`: missing or broken → empty, unknown names dropped); v2 → v3 added `departmentsOff` (`state/departments.js#migrateDepartmentsOff`: not a list → `[]`, unknown names and repeats dropped, kept in tab order; all four off → `[]`).
 
 In memory, `src` / `plots.*` / `meta.logo` are always dataURLs. Only the **saved** JSON holds markers `"__blob:<key>"` instead (see below).
 
@@ -190,7 +192,7 @@ The document grows into a show passport with four departments: **Lighting** (tod
 - **Output:** Print and Export open a dialog with a checkbox per department. All ticked = the full passport; one ticked = a document for that department only. Departments with no content start unticked.
 - **Incomplete parts are hidden silently:** an empty block or an empty department doesn't appear in the document. No warnings.
 - **Editor tabs** (`Editor` in `App.jsx`, `components/Tabs.jsx`): one tab per entry of `DEPARTMENTS`. Lighting shows today's sections; a department without blocks yet shows a "coming soon" note. The chosen tab is React state only: not project data, not saved.
-- **On/off per project** (#45): a show can switch a department off (Lighting is always on). Its tab is hidden in the editor and it is left out of the output; its data is kept.
+- **On/off per project** (#45): the burger menu has a "Departments" part with a checkbox per department (`DEPT_TOGGLE` in `reducer.js`). Any department can be off, Lighting too, but at least one stays on: the last one on has a disabled checkbox and the reducer refuses to switch it off. An off department's tab is hidden (if it was open, the editor opens the first one still on) and it is left out of the output; its data is kept.
 - Video, Sound and Rigging are built from a reusable table block and gallery block (#19).
 
 ## Recipe: add a new document section

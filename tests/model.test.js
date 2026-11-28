@@ -6,8 +6,12 @@ describe("model: departments", () => {
 		expect(DEPARTMENTS).toEqual(["lighting", "video", "sound", "rigging"]);
 	});
 
-	it("schema v2: a new project has an empty slot for every department except Lighting", () => {
-		expect(SCHEMA_VERSION).toBe(2);
+	it("schema v3: every department is on in a new project", () => {
+		expect(SCHEMA_VERSION).toBe(3);
+		expect(emptyProject().departmentsOff).toEqual([]);
+	});
+
+	it("a new project has an empty slot for each non-Lighting part", () => {
 		expect(emptyProject().departments).toEqual({ video: {}, sound: {}, rigging: {} });
 	});
 

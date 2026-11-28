@@ -1,7 +1,7 @@
 import { useEffect, useId, useRef, useState } from "react";
 import { cn } from "./cn.js";
 
-const ITEM = "[role=menuitem], [role=menuitemradio]";
+const ITEM = "[role=menuitem], [role=menuitemradio], [role=menuitemcheckbox]";
 const OPEN_KEYS = new Set(["ArrowRight", "Enter", " "]);
 
 const itemsOf = (list) => [...list.children]
@@ -12,14 +12,17 @@ function Leaf({ item, onClose }) {
 	if (item.separator) { return <div className="menu__sep" role="separator" />; }
 	if (item.heading) { return <div className="menu__heading" role="presentation">{item.heading}</div>; }
 	const isChoice = item.checked !== undefined;
+	const choiceRole = item.checkbox ? "menuitemcheckbox" : "menuitemradio";
 	return (
 		<button
 			type="button"
-			role={isChoice ? "menuitemradio" : "menuitem"}
+			role={isChoice ? choiceRole : "menuitem"}
 			aria-checked={isChoice ? item.checked : undefined}
+			aria-disabled={item.disabled ? "true" : undefined}
 			className={cn("menu__item", item.checked && "is-checked")}
 			tabIndex={-1}
 			onClick={() => {
+				if (item.disabled) { return; }
 				if (!isChoice) { onClose(); }
 				item.onSelect();
 			}}

@@ -329,7 +329,7 @@ describe("storage: load safety", () => {
 	});
 });
 
-describe("storage: schema v1 → v2 (departments)", () => {
+describe("storage: schema v1 to v2 (departments)", () => {
 	const seed = (saved) => putRaw(2, (database) => {
 		database.createObjectStore("blobs", { keyPath: "id" });
 		database.createObjectStore("project");
@@ -357,6 +357,40 @@ describe("storage: schema v1 → v2 (departments)", () => {
 		const { errors } = await loaded();
 		expect(errors.map((error) => error.kind)).toEqual(["load"]);
 		expect((await dumpDB()).project).toEqual({ meta: { showName: "?" } });
+	});
+});
+
+describe("storage: schema v2 to v3 (departments on/off)", () => {
+	const seed = (saved) => putRaw(2, (database) => {
+		database.createObjectStore("blobs", { keyPath: "id" });
+		database.createObjectStore("project");
+	}, (t) => { t.objectStore("project").put(saved, "current"); });
+
+	it("a v2 project gets every department on", async () => {
+		await seed({ ...project(), version: 2, departmentsOff: undefined });
+		const { loadedProject, errors } = await loaded();
+		expect(errors).toEqual([]);
+		expect(loadedProject.departmentsOff).toEqual([]);
+	});
+
+	const loadedOff = async (departmentsOff) => {
+		await seed({ ...project(), departmentsOff });
+		return (await loaded()).loadedProject.departmentsOff;
+	};
+
+	it("the off list is repaired: known, once each, in tab order", async () => {
+		const saved = ["video", "video", "rigging", "cooking", 5, "lighting"];
+		expect(await loadedOff(saved))
+			.toEqual(["lighting", "video", "rigging"]);
+	});
+
+	it("all departments off is impossible: then every one is on", async () => {
+		const saved = ["lighting", "video", "sound", "rigging"];
+		expect(await loadedOff(saved)).toEqual([]);
+	});
+
+	it("an off list that isn't a list turns every department on", async () => {
+		expect(await loadedOff("video")).toEqual([]);
 	});
 });
 
