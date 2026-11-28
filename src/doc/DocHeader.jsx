@@ -6,6 +6,12 @@ export function DocHeader({ project }) {
   const { meta } = project;
   // пустые поля не выводятся (по требованию)
   const rows = [];
+  if (meta.city) {rows.push(
+    <div key="city" className="doc__byline-row">
+      <div className="doc__byline-k">{t("meta.city")}</div>
+      <div className="doc__byline-v">{meta.city}</div>
+    </div>
+  );}
   if (meta.venue) {rows.push(
     <div key="venue" className="doc__byline-row doc__byline-row--venue">
       <div className="doc__byline-k">{t("meta.venue")}</div>
@@ -18,6 +24,12 @@ export function DocHeader({ project }) {
       <div className="doc__byline-v">{formatDate(meta.date, locale)}</div>
     </div>
   );}
+  if (meta.runtime) {rows.push(
+    <div key="runtime" className="doc__byline-row">
+      <div className="doc__byline-k">{t("meta.runtime")}</div>
+      <div className="doc__byline-v">{meta.runtime}</div>
+    </div>
+  );}
   if (meta.director) {rows.push(
     <div key="dir" className="doc__byline-row">
       <div className="doc__byline-k">{t("meta.director")}</div>
@@ -28,12 +40,6 @@ export function DocHeader({ project }) {
     <div key="ld" className="doc__byline-row">
       <div className="doc__byline-k">{t("meta.ld")}</div>
       <div className="doc__byline-v">{meta.ld}</div>
-    </div>
-  );}
-  if (meta.console) {rows.push(
-    <div key="con" className="doc__byline-row">
-      <div className="doc__byline-k">{t("meta.console")}</div>
-      <div className="doc__byline-v">{meta.console}</div>
     </div>
   );}
   return (

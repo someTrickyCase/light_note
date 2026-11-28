@@ -156,7 +156,7 @@ export function CuesSection() {
 
 	return (
 		<div className="editor__group">
-			<GroupTitle num="6">{t("editor.cues")}</GroupTitle>
+			<GroupTitle num="5">{t("editor.cues")}</GroupTitle>
 			<div className="editor__stack">
 				{p.cues.length === 0 ? (
 					<Toast tone="info">{t("cues.empty")}</Toast>

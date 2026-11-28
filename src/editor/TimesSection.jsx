@@ -8,11 +8,28 @@ export function TimesSection() {
 	const p = useProject();
 	const d = useDispatch();
 	const set = (patch) => d({ type: "TIMES", patch });
+	const setMeta = (patch) => d({ type: "META", patch });
 
 	return (
 		<div className="editor__group">
-			<GroupTitle num="2">{t("editor.times")}</GroupTitle>
+			<GroupTitle num="1">{t("lighting.setup")}</GroupTitle>
 			<div className="editor__stack">
+				<div className="editor__row">
+					<Field label={t("meta.ld")}>
+						<Input
+							value={p.meta.ld}
+							onChange={(event) => setMeta({ ld: event.target.value })}
+							placeholder={t("meta.ld.ph")}
+						/>
+					</Field>
+					<Field label={t("meta.console")}>
+						<Input
+							value={p.meta.console}
+							onChange={(event) => setMeta({ console: event.target.value })}
+							placeholder={t("meta.console.ph")}
+						/>
+					</Field>
+				</div>
 				<Field
 					label={t("times.installation")}
 					hint={t("times.installation.note")}
@@ -28,13 +45,6 @@ export function TimesSection() {
 						value={p.times.focus}
 						onChange={(event) => set({ focus: event.target.value })}
 						placeholder={t("times.focus.ph")}
-					/>
-				</Field>
-				<Field label={t("times.runtime")}>
-					<Input
-						value={p.times.runtime}
-						onChange={(event) => set({ runtime: event.target.value })}
-						placeholder={t("times.runtime.ph")}
 					/>
 				</Field>
 			</div>

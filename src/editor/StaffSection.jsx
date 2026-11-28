@@ -69,7 +69,7 @@ export function StaffSection() {
 	const dispatch = useDispatch();
 	return (
 		<CrewBlock
-			num="3"
+			num="2"
 			title={t("times.staff")}
 			rows={staff}
 			onRow={(type, rest) => dispatch({ type: `STAFF_${type}`, ...rest })}

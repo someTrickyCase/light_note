@@ -438,7 +438,7 @@ describe("storage: migration from localStorage (≤ v0.3)", () => {
 
 	const legacy = {
 		version: 1,
-		meta: { showName: "Legacy", programmer: "Kirk", logo: "__idbRef:logo:main:id-l" },
+		meta: { showName: "Legacy", programmer: "Lee", logo: "__idbRef:logo:main:id-l" },
 		times: { installation: "4h" },
 		plots: { base: "__idbRef:plot:base:id-b", show: "__idbRef:plot:show:id-lost" },
 		photos: [
@@ -454,7 +454,7 @@ describe("storage: migration from localStorage (≤ v0.3)", () => {
 		await seedLegacy(legacy, { "logo:main:id-l": GREEN, "plot:base:id-b": BLUE, "photo:p2:id-2": BLUE, "photo:orphan:id-x": RED });
 		const { loadedProject, errors } = await loaded();
 		expect(errors).toEqual([]);
-		expect(loadedProject.meta).toMatchObject({ showName: "Legacy", director: "Kirk", logo: GREEN });
+		expect(loadedProject.meta).toMatchObject({ showName: "Legacy", director: "Lee", logo: GREEN });
 		expect(loadedProject.plots).toEqual({ base: BLUE, show: null }); // потерянный плот → null
 		expect(loadedProject.photos.map((p) => p.src)).toEqual([RED, BLUE, ""]); // потерянное фото → ""
 		expect(localStorage.getItem(LEGACY_KEY)).toBeNull();

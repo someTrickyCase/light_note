@@ -82,7 +82,7 @@ export function FixturesSection() {
 
 	return (
 		<div className="editor__group">
-			<GroupTitle num="5">
+			<GroupTitle num="4">
 				{t("editor.fixtures")}
 				{p.fixtures.length > 0 && (
 					<span className="editor__title-meta">{tn("fixtures.total", total)}</span>

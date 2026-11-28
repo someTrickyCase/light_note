@@ -30,12 +30,21 @@ import { RiggingSetupSection } from "./editor/RiggingSetupSection.jsx";
 
 import { DocumentView } from "./doc/DocumentView.jsx";
 
-function LightingEditor() {
+function GeneralEditor() {
 	const { t } = useT();
 	return (
 		<>
 			<h1 className="doc__title editor__heading">{t("editor.heading")}</h1>
 			<MetaSection />
+		</>
+	);
+}
+
+function LightingEditor() {
+	const { t } = useT();
+	return (
+		<>
+			<h1 className="doc__title editor__heading">{t("dept.lighting")}</h1>
 			<TimesSection />
 			<StaffSection />
 			<PlotsSection />
@@ -70,7 +79,10 @@ function RiggingEditor() {
 	);
 }
 
+const GENERAL = "general";
+
 const DEPARTMENT_EDITORS = {
+	[GENERAL]: GeneralEditor,
 	lighting: LightingEditor,
 	video: VideoEditor,
 	rigging: RiggingEditor,
@@ -84,15 +96,18 @@ function ComingSoon() {
 function Editor() {
 	const { t } = useT();
 	const loading = useProjectLoading();
-	const [chosenDepartment, setChosenDepartment] = useState(DEPARTMENTS[0]);
+	const [chosenDepartment, setChosenDepartment] = useState(GENERAL);
 	const { departmentsOff } = useProject();
 	if (loading) {
 		return <aside className="editor editor__loading">{t("app.loading")}</aside>;
 	}
-	const visible = DEPARTMENTS.filter((id) => !departmentsOff.includes(id));
+	const visible = [
+		GENERAL,
+		...DEPARTMENTS.filter((id) => !departmentsOff.includes(id)),
+	];
 	const department = visible.includes(chosenDepartment)
 		? chosenDepartment
-		: visible[0];
+		: GENERAL;
 	const DepartmentEditor = DEPARTMENT_EDITORS[department] ?? ComingSoon;
 	const tabs = visible.map((id) => ({ id, label: t(`dept.${id}`) }));
 	return (

@@ -111,21 +111,21 @@ describe("editor: department tabs", () => {
 		return { container, editor, tab, tabNames, panel, openPanel, box, save };
 	}
 
-	it("four tabs, Lighting first and open with today's sections", async () => {
+	it("General first and open, then the four departments", async () => {
 		const { editor, tabNames, panel, openPanel } = await mountApp();
-		expect(tabNames()).toEqual(namesOf(DEPARTMENTS));
-		expect(openPanel()).toBe("dept-tab-lighting");
+		expect(tabNames()).toEqual(namesOf(["general", ...DEPARTMENTS]));
+		expect(openPanel()).toBe("dept-tab-general");
 		expect(panel().textContent).toContain(t("editor.heading"));
 		expect(editor.querySelector("input[value='Hamlet']")).not.toBeNull();
 	});
 
-	it("another department shows a 'coming soon' note; back to Lighting keeps the data", async () => {
+	it("another department shows a 'coming soon' note; back to General keeps the data", async () => {
 		const { editor, tab, panel, openPanel } = await mountApp();
 		await run(() => tab("sound").click());
 		expect(openPanel()).toBe("dept-tab-sound");
 		expect(panel().textContent).toContain(t("dept.soon.title"));
 		expect(editor.querySelector("input[value='Hamlet']")).toBeNull();
-		await run(() => tab("lighting").click());
+		await run(() => tab("general").click());
 		expect(editor.querySelector("input[value='Hamlet']")).not.toBeNull();
 	});
 
@@ -146,7 +146,7 @@ describe("editor: department tabs", () => {
 		await toggleDepartment(container, "sound");
 		expect(box("sound").getAttribute("aria-checked")).toBe("false");
 		expect(tab("sound")).toBeUndefined();
-		expect(tabNames()).toEqual(namesOf(["lighting", "video", "rigging"]));
+		expect(tabNames()).toEqual(namesOf(["general", "lighting", "video", "rigging"]));
 		await settle(50);
 		const saved = save.mock.lastCall[0];
 		expect(saved.departmentsOff).toEqual(["sound"]);
@@ -155,25 +155,26 @@ describe("editor: department tabs", () => {
 		expect(tab("sound")).not.toBeUndefined();
 	});
 
-	it("Lighting can be off too; the editor opens the first one on", async () => {
+	it("Lighting can be off too; the editor goes back to General", async () => {
 		const { container, tab, tabNames, openPanel } = await mountApp();
+		await run(() => tab("lighting").click());
 		await toggleDepartment(container, "lighting");
 		expect(tab("lighting")).toBeUndefined();
-		expect(tabNames()[0]).toBe(departmentName("video"));
-		expect(openPanel()).toBe("dept-tab-video");
-		expect(tab("video").getAttribute("aria-selected")).toBe("true");
+		expect(tabNames()[1]).toBe(departmentName("video"));
+		expect(openPanel()).toBe("dept-tab-general");
+		expect(tab("general").getAttribute("aria-selected")).toBe("true");
 	});
 
 	it("the last department that is on has a disabled checkbox", async () => {
 		const departmentsOff = ["lighting", "video", "sound"];
 		const { container, tabNames, box } = await mountApp({ departmentsOff });
-		expect(tabNames()).toEqual(namesOf(["rigging"]));
+		expect(tabNames()).toEqual(namesOf(["general", "rigging"]));
 		await openMenu(container);
 		expect(box("rigging").getAttribute("aria-disabled")).toBe("true");
 		expect(box("video").hasAttribute("aria-disabled")).toBe(false);
 		await toggleDepartment(container, "rigging");
 		expect(box("rigging").getAttribute("aria-checked")).toBe("true");
-		expect(tabNames()).toEqual(namesOf(["rigging"]));
+		expect(tabNames()).toEqual(namesOf(["general", "rigging"]));
 	});
 
 	it("the chosen tab is a UI setting: switching never changes or saves the project", async () => {

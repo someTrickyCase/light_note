@@ -20,6 +20,9 @@ async function mountApp() {
 	const { container } = render(<App />);
 	await settle();
 	const editor = container.querySelector(".editor");
+	await run(() => [...editor.querySelectorAll("[role=tab]")]
+		.find((tab) => tab.textContent === ru["dept.lighting"])
+		.click());
 	const preview = container.querySelector(".preview-frame");
 	const section = () => [...preview.querySelectorAll(".doc__section")]
 		.find((element) => element.querySelector(".doc__h2")?.textContent

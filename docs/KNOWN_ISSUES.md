@@ -27,6 +27,10 @@ They have no data block, so "Открыть HTML…" says so instead of guessing
 
 `src/doc/markdown.js#mdInline`: italic (`_x_`) runs before links, so `[a](https://x.com/a_b_c)` gets `<em>` inside the URL. Not a security problem (everything is escaped), just a broken link. Bold/italic also apply inside `` `code` ``.
 
+### 5. Lighting switched off still shows its sections in the document (medium)
+
+`doc/DocumentView.jsx`: Video and Rigging sections check `departmentsOff`, but the Lighting ones (`DocTimes`, `DocStaff`, `DocPlots`, `DocGallery`, `DocFixtures`, `DocCues`, `DocCommentary`) and the lighting designer in `DocHeader` don't. Found while adding the General tab (#69); the General header itself is always shown on purpose.
+
 ## Cleanup
 
 - **Stylelint** for CSS, to *enforce* "raw colors only in `tokens.css`". Today the rule holds (all raw colors moved to tokens with the dark theme), but nothing checks it.
