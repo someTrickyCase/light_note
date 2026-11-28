@@ -33,7 +33,14 @@ function Row({ item, onClose, sub, setSub }) {
 	if (!item.items) { return <Leaf item={item} onClose={onClose} />; }
 	const open = sub?.id === item.id;
 	return (
-		<div className="menu__entry" role="none" onPointerEnter={() => { if (!open) { setSub({ id: item.id, focus: false }); } }}>
+		<div
+			className="menu__entry"
+			role="none"
+			onPointerEnter={() => {
+				if (!open) { setSub({ id: item.id, focus: false }); }
+			}}
+			onPointerLeave={() => { if (open) { setSub(null); } }}
+		>
 			<button
 				type="button"
 				role="menuitem"
