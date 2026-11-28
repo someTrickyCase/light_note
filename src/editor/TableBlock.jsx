@@ -4,6 +4,7 @@ import { Button, IconButton } from "../components/Button.jsx";
 import { EmptyState } from "../components/EmptyState.jsx";
 import { GrowTextarea } from "../components/GrowTextarea.jsx";
 import { Input } from "../components/Field.jsx";
+import { cn } from "../components/cn.js";
 import { GroupTitle } from "./GroupTitle.jsx";
 
 const glyph = (codePoint) => String.fromCodePoint(codePoint);
@@ -14,6 +15,7 @@ const DOWN = glyph(0x21_93);
 const CROSS = glyph(0x27_15);
 const LAST_ROW = Symbol("last row");
 const FIELD = "fixture-row__field fixture-row__field--wide";
+const LONG_FIELD = "fixture-row__field--long";
 
 const Control = ({ long, ...props }) =>
 	(long ? <GrowTextarea {...props} /> : <Input {...props} />);
@@ -48,7 +50,10 @@ function TableRow({ row, block, expanded, onToggle, isFirst, isLast }) {
 				<div className="fixture-row__body">
 					<div className="fixture-row__grid">
 						{columns.map((column) => (
-							<label className={FIELD} key={column.key}>
+							<label
+								className={cn(FIELD, column.long && LONG_FIELD)}
+								key={column.key}
+							>
 								<span className="fixture-row__label">
 									{t(`${prefix}.col.${column.key}`)}
 								</span>

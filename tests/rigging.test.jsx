@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { userEvent } from "@vitest/browser/context";
+import { page, userEvent } from "@vitest/browser/context";
 import "../src/styles/index.css";
 import App from "../src/App.jsx";
 import { storage } from "../src/state/storage.js";
@@ -112,6 +112,21 @@ describe("rigging tab", () => {
 		expect(cellsOf(section("crew"))).toEqual([
 			"Flyman", "2", ru["doc.times.staff.total"], "2",
 		]);
+	});
+
+	it("the moment and the action are text areas across the row", async () => {
+		await page.viewport(1000, 800);
+		const { editor } = await mountApp();
+		await run(() => [...editor.querySelectorAll("button")]
+			.find((button) => button.textContent.includes(ru["rigging.cues.add"]))
+			.click());
+		const grid = editor.querySelector(".fixture-row__grid");
+		const label = (key) => [...grid.querySelectorAll(".fixture-row__field")]
+			.find((field) => field.textContent === ru[`rigging.cues.col.${key}`]);
+		for (const key of ["when", "what"]) {
+			expect(label(key).querySelector("textarea")).not.toBeNull();
+			expect(label(key).offsetWidth).toBe(grid.clientWidth);
+		}
 	});
 
 	it("a cue list with number, when and what goes to the document", async () => {

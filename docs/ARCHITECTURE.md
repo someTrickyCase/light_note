@@ -35,7 +35,7 @@ src/
 │   ├── VideoSetupSection    # Video tab, 1: setup time, crew, media server, source location (2 VideoCuesSection, 3 DepartmentNotes)
 │   ├── RiggingSetupSection  # Rigging tab, 1: time to rig, 2: soffit heights (TableBlock), 3: crew (CrewBlock), 4: cue list (TableBlock), 5: DepartmentNotes
 │   ├── DepartmentNotes.jsx  # numbered markdown notes block of any department (DEPT_NOTES)
-│   ├── TableBlock.jsx       # reusable list editor: rows fold open, add / edit / move / delete; labels from one i18n prefix (VideoCuesSection, RiggingSetupSection use it; rows change via DEPT_ROW_*)
+│   ├── TableBlock.jsx       # reusable list editor: rows fold open, add / edit / move / delete; `long` columns are multi-line and take the whole row; labels from one i18n prefix (VideoCuesSection, RiggingSetupSection use it; rows change via DEPT_ROW_*)
 │   │                        # every notes field uses MarkdownEditor (exported by CommentarySection)
 │   └── GroupTitle.jsx
 ├── doc/                     # RIGHT panel: the document. Pure function of `project`

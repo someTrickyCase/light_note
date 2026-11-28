@@ -36,7 +36,7 @@ export const enDepartments = {
 	"rigging.cues.add": "Add cue",
 	"rigging.cues.empty": "No cues yet",
 	"rigging.cues.col.num": "#",
-	"rigging.cues.col.when": "When",
+	"rigging.cues.col.when": "Moment / line",
 	"rigging.cues.col.what": "What to do",
 	"rigging.notes": "Notes",
 	"rigging.notes.ph": "Anything the stage crew should know",

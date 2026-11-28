@@ -36,7 +36,7 @@ export const ruDepartments = {
 	"rigging.cues.add": "Добавить перемену",
 	"rigging.cues.empty": "Перемен пока нет",
 	"rigging.cues.col.num": "№",
-	"rigging.cues.col.when": "Когда",
+	"rigging.cues.col.when": "Момент / реплика",
 	"rigging.cues.col.what": "Что делать",
 	"rigging.notes": "Заметки",
 	"rigging.notes.ph": "Всё, что важно знать монтировочному цеху",
