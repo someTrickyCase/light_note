@@ -275,3 +275,25 @@ button.chip { font-family: var(--ff-mono); }
   .menu__list { left: 0; right: auto; width: 100%; }
   .choice-dialog__actions { flex-direction: column; }
 }
+
+/* ---- tabs (вкладки отделов) ---- */
+.tabs { display: flex; flex-wrap: wrap; gap: var(--s-5); border-bottom: 1px solid var(--c-line); }
+.tabs__tab {
+  font-family: var(--ff-mono);
+  font-size: var(--fs-xs);
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: .08em;
+  padding: var(--s-2) 0;
+  margin-bottom: -1px;
+  border: none;
+  border-bottom: 2px solid transparent;
+  background: none;
+  color: var(--c-soft);
+  cursor: pointer;
+  transition: color var(--t-fast) ease, border-color var(--t-fast) ease;
+}
+.tabs__tab:hover { color: var(--c-ink-2); }
+.tabs__tab.is-on { color: var(--c-strong); border-bottom-color: var(--c-strong); }
+.tabs__tab:focus-visible { outline: 2px solid var(--c-steel); outline-offset: 2px; }
+.editor__tabs { margin-bottom: var(--s-6); }
