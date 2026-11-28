@@ -42,7 +42,7 @@ src/
 ├── state/
 │   ├── model.js             # emptyProject(), uid(), STORAGE_KEY, SCHEMA_VERSION
 │   ├── reducer.js           # projectReducer: table of handlers, the ONLY place project state changes
-│   ├── departments.js       # migrations of departments / departmentsOff (used by storage.migrateProject)
+│   ├── departments.js       # migrations of departments / departmentsOff / the video part (used by storage.migrateProject)
 │   ├── ProjectProvider.jsx  # context: useProject(), useDispatch(), useProjectLoading()
 │   ├── storage.js           # createStorage(): load (migrations, one-time localStorage → IDB move) / save (queued, IDB only); `storage` = the app instance
 │   └── idb.js               # minimal IndexedDB wrapper: "project" + "blobs" stores
@@ -100,7 +100,7 @@ Defined in `state/model.js#emptyProject`:
 
 ```js
 {
-  version: 3,                                                          // SCHEMA_VERSION
+  version: 4,                                                          // SCHEMA_VERSION
   meta:     { showName, venue, date, ld, director, console, logo },   // logo: dataURL | null
   times:    { installation, focus, runtime, staff: [{ id, role, qty }] },
   plots:    { base, show },                                           // dataURL | null
@@ -108,12 +108,24 @@ Defined in `state/model.js#emptyProject`:
   fixtures: [{ id, type, qty, info }],
   cues:     [{ id, num, name, info, cmd, fade, trigger }],            // trigger: "Go" | "Follow" | "Time <t>" | ...
   commentary: "",                                                      // markdown
-  departments: { video: {}, sound: {}, rigging: {} },                  // v2; filled by the department epics
+  departments: { video, sound: {}, rigging: {} },                      // v2; sound and rigging filled by their epics
   departmentsOff: [],                                                  // v3; ids switched off in this show, never all four
 }
 ```
 
-The top-level fields above **are** the Lighting department; `DEPARTMENTS` in `model.js` lists all four in tab order. Schema history: v1 → v2 added `departments` (migration in `storage.js#migrateProject`: missing or broken → empty, unknown names dropped); v2 → v3 added `departmentsOff` (`state/departments.js#migrateDepartmentsOff`: not a list → `[]`, unknown names and repeats dropped, kept in tab order; all four off → `[]`).
+The video part (v4, `emptyVideo()` in `model.js`; every value is text except `qty`):
+
+```js
+video: {
+  setup:     { time, crew, server, notes },
+  equipment: [{ id, device, qty, position, specs, power, notes }],    // qty: number
+  plot:      [{ id, src, caption }],                                  // images only
+  content:   [{ id, file, format, length, output, notes }],          // metadata only, never the media file
+  cues:      [{ id, num, moment, shows, source, trigger, length }],
+}
+```
+
+The top-level fields above **are** the Lighting department; `DEPARTMENTS` in `model.js` lists all four in tab order. Schema history: v1 → v2 added `departments` (migration in `storage.js#migrateProject`: missing or broken → empty, unknown names dropped); v2 → v3 added `departmentsOff` (`state/departments.js#migrateDepartmentsOff`: not a list → `[]`, unknown names and repeats dropped, kept in tab order; all four off → `[]`); v3 → v4 gave the video part its shape (`departments.js#migrateVideo`: known fields only, as text, every row gets an `id`, broken rows and plot items without an image dropped).
 
 In memory, `src` / `plots.*` / `meta.logo` are always dataURLs. Only the **saved** JSON holds markers `"__blob:<key>"` instead (see below).
 

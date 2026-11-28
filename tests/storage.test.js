@@ -1,6 +1,10 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { createStorage } from "../src/state/storage.js";
-import { SCHEMA_VERSION, emptyProject } from "../src/state/model.js";
+import {
+	SCHEMA_VERSION,
+	emptyProject,
+	emptyVideo,
+} from "../src/state/model.js";
 import {
 	LEGACY_KEY, blobToDataURL, dataURLToBlob, dumpDB, makePng, override, patch, putRaw, resetBrowserStorage,
 } from "./helpers.js";
@@ -341,7 +345,7 @@ describe("storage: schema v1 to v2 (departments)", () => {
 		expect(errors).toEqual([]);
 		expect(loadedProject.version).toBe(SCHEMA_VERSION);
 		expect(loadedProject.meta.showName).toBe("Hamlet");
-		expect(loadedProject.departments).toEqual({ video: {}, sound: {}, rigging: {} });
+		expect(loadedProject.departments).toEqual(emptyProject().departments);
 		await storage.save(loadedProject);
 		expect((await dumpDB()).project.version).toBe(SCHEMA_VERSION);
 	});
@@ -349,7 +353,7 @@ describe("storage: schema v1 to v2 (departments)", () => {
 	it("broken department data is repaired; unknown departments are dropped", async () => {
 		await seed({ ...project(), departments: { video: { server: "QLab" }, sound: "bad", rigging: null, cooking: {} } });
 		const { loadedProject } = await loaded();
-		expect(loadedProject.departments).toEqual({ video: { server: "QLab" }, sound: {}, rigging: {} });
+		expect(loadedProject.departments).toEqual(emptyProject().departments);
 	});
 
 	it("a saved project without a version is refused, data untouched", async () => {
@@ -564,5 +568,22 @@ describe("storage: browser APIs", () => {
 	it("the app-wide instance exists and has the full API", async () => {
 		const { storage } = await import("../src/state/storage.js");
 		expect(Object.keys(storage).toSorted()).toEqual(["estimate", "load", "save", "setErrorHandler"]);
+	});
+});
+
+describe("storage: schema v3 to v4 (video part)", () => {
+	it("a v3 project with an empty video part gets its full shape", async () => {
+		const departments = { video: {}, sound: {}, rigging: {} };
+		await putRaw(2, (database) => {
+			database.createObjectStore("blobs", { keyPath: "id" });
+			database.createObjectStore("project");
+		}, (t) => {
+			const saved = { ...project(), version: 3, departments };
+			t.objectStore("project").put(saved, "current");
+		});
+		const { loadedProject, errors } = await loaded();
+		expect(errors).toEqual([]);
+		expect(loadedProject.version).toBe(4);
+		expect(loadedProject.departments.video).toEqual(emptyVideo());
 	});
 });

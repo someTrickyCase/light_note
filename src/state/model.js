@@ -3,12 +3,22 @@
 // =====================================================================
 
 export const STORAGE_KEY = "tld.project.v1";
-export const SCHEMA_VERSION = 3;
+export const SCHEMA_VERSION = 4;
 
 export const DEPARTMENTS = ["lighting", "video", "sound", "rigging"];
 
 export function uid() {
   return `id-${Math.random().toString(36).slice(2, 9)}-${Date.now().toString(36)}`;
+}
+
+export function emptyVideo() {
+  return {
+    setup: { time: "", crew: "", server: "", notes: "" },
+    equipment: [],
+    plot: [],
+    content: [],
+    cues: [],
+  };
 }
 
 export function emptyProject() {
@@ -21,7 +31,7 @@ export function emptyProject() {
     fixtures: [],
     cues: [],
     commentary: "",
-    departments: { video: {}, sound: {}, rigging: {} },
+    departments: { video: emptyVideo(), sound: {}, rigging: {} },
     departmentsOff: [],
   };
 }
