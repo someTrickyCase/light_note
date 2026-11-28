@@ -235,13 +235,11 @@
 .field__hint--top { margin-top: var(--s-2); }
 button.chip { font-family: var(--ff-mono); }
 
-/* ---- menu (components/Menu.jsx): бургер + список, подменю выезжают влево ---- */
 .menu { position: relative; }
 .menu__button {
   display: grid; place-items: center; width: 34px; height: 34px; padding: 0;
   border: 0; border-radius: var(--r-md); background: none; color: inherit; cursor: pointer;
 }
-/* три полоски бургера: одна линия + две тени над и под ней */
 .menu__burger {
   display: block; width: 18px; height: 2px; border-radius: 1px;
   background: currentColor; box-shadow: 0 -6px 0 currentColor, 0 6px 0 currentColor;
@@ -260,10 +258,8 @@ button.chip { font-family: var(--ff-mono); }
   background: none; color: var(--c-ink); font: inherit; font-size: var(--fs-sm); cursor: pointer;
 }
 .menu__item:hover, .menu__item:focus-visible, .menu__parent.is-open { background: var(--c-page); outline: none; }
-/* стрелка смотрит туда, куда выезжает подменю (влево) */
 .menu__parent { display: flex; align-items: center; gap: var(--s-2); }
 .menu__parent::before { content: "\25C2"; color: var(--c-soft); font-size: var(--fs-xs); }
-/* выбранная тема/шрифт/язык: полужирный акцентом, без значков и рамок */
 .menu__item.is-checked { font-weight: 700; color: var(--c-accent); }
 .menu__heading {
   padding: var(--s-2) 12px var(--s-1);
@@ -286,7 +282,6 @@ button.chip { font-family: var(--ff-mono); }
 
 @media (max-width: 600px) {
   .menu__list { left: 0; right: auto; width: 100%; }
-  /* узкий экран: подменю под своим пунктом, а не сбоку */
   .menu__flyout { position: static; width: auto; border: 0; box-shadow: none; padding: 0 0 0 var(--s-4); }
   .menu__parent::before { content: "\25BE"; }
   .choice-dialog__actions { flex-direction: column; }

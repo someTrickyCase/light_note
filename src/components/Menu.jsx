@@ -1,26 +1,9 @@
-// =====================================================================
-// COMPONENT · ВЫПАДАЮЩЕЕ МЕНЮ (кнопка-бургер + список, подменю сбоку)
-// =====================================================================
-// items — строки списка:
-//   { label, onSelect }                   — действие: выполняет и закрывает меню
-//   { label, onSelect, checked: boolean } — выбор из группы (тема, шрифт): role=menuitemradio,
-//                                           меню остаётся открытым — можно сравнить варианты
-//   { id, label, items: [...] }           — пункт с подменю: оно выезжает сбоку (одно за раз)
-//   { heading, id }                       — подпись группы (не фокусируется)
-//   { separator: true, id }               — разделитель
-// Клавиатура (шаблон WAI-ARIA menu): Enter/Space/↓ на кнопке открывают меню,
-// ↑ ↓ Home End — по пунктам своего списка, → / Enter / Space на пункте с
-// подменю — открыть его и перейти внутрь, ← / Esc в подменю — назад к пункту,
-// Esc — закрыть всё и вернуть фокус на кнопку, Tab или клик мимо — закрыть.
-// Мышь: наведение или щелчок по пункту открывает его подменю.
-
 import { useEffect, useId, useRef, useState } from "react";
 import { cn } from "./cn.js";
 
 const ITEM = "[role=menuitem], [role=menuitemradio]";
 const OPEN_KEYS = new Set(["ArrowRight", "Enter", " "]);
 
-// пункты одного списка, без пунктов вложенного подменю
 const itemsOf = (list) => [...list.children]
 	.map((child) => (child.matches(ITEM) ? child : child.querySelector(`:scope > ${ITEM}`)))
 	.filter(Boolean);
@@ -46,7 +29,6 @@ function Leaf({ item, onClose }) {
 	);
 }
 
-// sub — открытое подменю: { id, focus } (focus — перейти внутрь, как с клавиатуры)
 function Row({ item, onClose, sub, setSub }) {
 	if (!item.items) { return <Leaf item={item} onClose={onClose} />; }
 	const open = sub?.id === item.id;
@@ -86,7 +68,6 @@ export function Menu({ label, items, className }) {
 		setSub(null);
 	};
 
-	// открылось — фокус на первый пункт; клик мимо меню — закрыть
 	useEffect(() => {
 		if (open) { itemsOf(listRef.current)[0].focus(); }
 		const onPointerDown = (event) => {
@@ -96,7 +77,6 @@ export function Menu({ label, items, className }) {
 		return () => document.removeEventListener("pointerdown", onPointerDown);
 	}, [open]);
 
-	// подменю открыто с клавиатуры — фокус на его первый пункт
 	useEffect(() => {
 		if (sub?.focus) { itemsOf(listRef.current.querySelector(".menu__flyout"))[0].focus(); }
 	}, [sub]);

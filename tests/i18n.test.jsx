@@ -134,7 +134,6 @@ describe("switching the language in the app", () => {
 		vi.spyOn(storage, "estimate").mockResolvedValue({ usedBytes: 99.5 * GB, quotaBytes: 100 * GB });
 		const view = render(<App />);
 		await settle();
-		// язык — подменю «Язык» в меню; названия языков всегда на своём языке
 		const pick = (name) => chooseInMenu(view.container, DICT[document.documentElement.lang]["menu.language"], name);
 		return { ...view, pick };
 	}
@@ -147,7 +146,7 @@ describe("switching the language in the app", () => {
 
 	it("starts in Russian; English changes everything, the page language and title; it is remembered", async () => {
 		const { container, pick } = await mountApp();
-		expect(container.querySelector(".menu__button").getAttribute("aria-label")).toBe("Меню");
+		expect(container.querySelector(".menu__button").getAttribute("aria-label")).toBe(DICT.ru["menu.main"]);
 		expect(container.textContent).toContain("Место в браузере заканчивается");
 		expect(localStorage.getItem(KEY)).toBeNull(); // кто не выбирал — следует умолчанию
 		expect(container.querySelector(".doc__byline").textContent).toContain("25 декабря 2026 г.");
@@ -165,7 +164,7 @@ describe("switching the language in the app", () => {
 
 		await pick("Русский");
 		expect(document.documentElement.lang).toBe("ru");
-		expect(container.querySelector(".menu__button").getAttribute("aria-label")).toBe("Меню");
+		expect(container.querySelector(".menu__button").getAttribute("aria-label")).toBe(DICT.ru["menu.main"]);
 	});
 
 	it("no screen shows a raw dictionary key (= a missing translation)", async () => {

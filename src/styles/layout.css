@@ -18,7 +18,6 @@
 .topbar__meta { color: var(--c-chrome-meta); font-family: var(--ff-mono); font-size: var(--fs-xs); }
 .topbar__spacer { flex: 1; }
 .topbar__actions { display: flex; gap: var(--s-2); }
-/* бургер на тёмной шапке */
 .topbar__actions .menu__button { color: var(--c-chrome-strong); }
 .topbar__actions .menu__button:hover,
 .topbar__actions .menu__button[aria-expanded="true"] { background: var(--c-chrome-line); }

@@ -110,7 +110,6 @@ describe("theme and font in the header menu", () => {
 		await settle();
 		await run(() => container.querySelector(".menu__button").click());
 		const parent = (label) => [...container.querySelectorAll("[aria-haspopup=menu]")].find((item) => item.textContent === label);
-		// в открытом подменю: отмеченный вариант (полужирный акцентом — класс is-checked)
 		const checked = async (group) => {
 			await run(() => parent(group).click());
 			return [...container.querySelectorAll(".menu__flyout [aria-checked=true].is-checked")].map((item) => item.textContent);

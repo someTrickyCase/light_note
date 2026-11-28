@@ -11,6 +11,7 @@ import { emptyProject } from "../src/state/model.js";
 import { renderExportHTML } from "../src/utils/exportHtml.jsx";
 import { dismissToast, getToastQueue } from "../src/utils/toast.js";
 import { makeTranslator } from "../src/i18n/translate.js";
+import { LOCALE_NAMES } from "../src/i18n/dict.js";
 import { makePng } from "./helpers.js";
 import { chooseInMenu, render, run, settle, waitFor } from "./react.jsx";
 
@@ -44,7 +45,7 @@ describe("Menu", () => {
 	it("is closed at first; click opens it with focus on the first item", async () => {
 		const { container, button, list, focused } = setup();
 		expect(container.firstChild.className).toBe("menu extra");
-		expect(button.getAttribute("aria-label")).toBe("File"); // бургер: имя только для диктора
+		expect(button.getAttribute("aria-label")).toBe("File");
 		expect(button.textContent).toBe("");
 		expect(button.querySelector(".menu__burger").getAttribute("aria-hidden")).toBe("true");
 		expect(button.getAttribute("aria-haspopup")).toBe("menu");
@@ -189,7 +190,7 @@ describe("Menu: flyout submenus", () => {
 		expect(flyout()).toBeNull();
 	});
 
-	it("keyboard: → Enter Space open and go inside; ↑ ↓ stay inside; ← and Esc go back; Esc again closes all", async () => {
+	it("keyboard: right, Enter, Space open and go inside; up/down stay inside; left and Escape go back; Escape again closes all", async () => {
 		const { button, parent, flyout, focused } = setup();
 		await keydown(button, "ArrowDown");
 		await keydown(document.activeElement, "ArrowRight");
@@ -197,7 +198,7 @@ describe("Menu: flyout submenus", () => {
 		await keydown(document.activeElement, "ArrowDown");
 		expect(focused()).toBe("Open");
 		await keydown(document.activeElement, "ArrowDown");
-		expect(focused()).toBe("New"); // по кругу внутри подменю
+		expect(focused()).toBe("New");
 		await keydown(document.activeElement, "ArrowLeft");
 		expect(focused()).toBe("File");
 		expect(flyout()).toBeNull();
@@ -227,7 +228,7 @@ describe("Menu: flyout submenus", () => {
 		expect(calls).toEqual(["light", "new"]);
 		expect(container.querySelector("[role=menu]")).toBeNull();
 		await run(() => button.click());
-		expect(flyout()).toBeNull(); // открывается заново — без старого подменю
+		expect(flyout()).toBeNull();
 	});
 });
 
@@ -384,7 +385,7 @@ describe("Topbar: open / new / export", () => {
 	const exported = async (project, name = "show.html") => new File([await renderExportHTML(project)], name, { type: "text/html" });
 	const toasts = () => getToastQueue().map((toast) => ({ tone: toast.tone, msg: toast.msg }));
 
-	it("one burger menu in the header: import, export, theme, font, language, each with a flyout — text only", async () => {
+	it("one burger menu in the header: import, export, theme, font, language, each with a flyout, text only", async () => {
 		const names = captureDownloads();
 		const { container, menuItem } = await mount(loaded({ meta: { showName: "Гамлет" } }));
 		expect(container.querySelectorAll(".topbar__actions button")).toHaveLength(1);
@@ -403,7 +404,7 @@ describe("Topbar: open / new / export", () => {
 		expect(await flyout(parents[2]))
 			.toEqual(["graphite", "midnight", "tungsten", "light", "paper"].map((id) => `menuitemradio:${t(`appearance.theme.${id}`)}`));
 		expect(await flyout(parents[3])).toEqual(["sans", "serif"].map((id) => `menuitemradio:${t(`appearance.font.${id}`)}`));
-		expect(await flyout(parents[4])).toEqual(["menuitemradio:Русский", "menuitemradio:English"]); // всегда на своём языке
+		expect(await flyout(parents[4])).toEqual([`menuitemradio:${LOCALE_NAMES.ru}`, `menuitemradio:${LOCALE_NAMES.en}`]);
 		await run(() => button.click());
 		await menuItem(t("menu.exportGroup"), t("menu.export"));
 		await waitFor(() => expect(names).toEqual(["Гамлет.html"]));

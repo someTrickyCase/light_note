@@ -50,7 +50,6 @@ afterEach(() => {
 	}
 });
 
-// Меню в шапке: открыть (если закрыто), открыть подменю group, выбрать label
 export async function chooseInMenu(container, group, label) {
 	if (!container.querySelector("[role=menu]")) { await run(() => container.querySelector(".menu__button").click()); }
 	const parent = [...container.querySelectorAll("[role=menuitem][aria-haspopup=menu]")].find((element) => element.textContent === group);
