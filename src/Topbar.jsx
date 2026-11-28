@@ -1,5 +1,5 @@
 // =====================================================================
-// ВЕРХНЯЯ ПАНЕЛЬ: одно меню справа — импорт (новый / открыть HTML),
+// ВЕРХНЯЯ ПАНЕЛЬ: одно меню-бургер справа, у каждого пункта подменю — импорт (новый / открыть HTML),
 // экспорт (скачать HTML / печать), тема, шрифт и язык. Без значков в списке.
 // =====================================================================
 // Открыть проект можно из меню или бросив .html на окно. Порядок важен:
@@ -75,22 +75,20 @@ export function Topbar() {
 
 	const currentName = current.meta.showName || t("replace.unnamed");
 	const menuItems = [
-		{ heading: t("menu.import"), id: "h-import" },
-		{ label: t("menu.new"), onSelect: () => request({ project: emptyProject(), fileName: null }) },
-		{ label: t("menu.open"), onSelect: () => inputRef.current.click() },
-		{ separator: true, id: "sep-export" },
-		{ heading: t("menu.exportGroup"), id: "h-export" },
-		{ label: t("menu.export"), onSelect: () => exportDocument(current, exportOptions) },
-		{ label: t("menu.print"), onSelect: () => globalThis.print() },
-		{ separator: true, id: "sep-theme" },
-		{ heading: t("menu.theme"), id: "h-theme" },
-		...THEMES.map((id) => ({ label: t(`appearance.theme.${id}`), checked: theme === id, onSelect: () => setTheme(id) })),
-		{ separator: true, id: "sep-font" },
-		{ heading: t("menu.font"), id: "h-font" },
-		...FONTS.map((id) => ({ label: t(`appearance.font.${id}`), checked: font === id, onSelect: () => setFont(id) })),
-		{ separator: true, id: "sep-language" },
-		{ heading: t("menu.language"), id: "h-language" },
-		...SUPPORTED_LOCALES.map((id) => ({ label: LOCALE_NAMES[id], checked: locale === id, onSelect: () => setLocale(id) })),
+		{ id: "import", label: t("menu.import"), items: [
+			{ label: t("menu.new"), onSelect: () => request({ project: emptyProject(), fileName: null }) },
+			{ label: t("menu.open"), onSelect: () => inputRef.current.click() },
+		] },
+		{ id: "export", label: t("menu.exportGroup"), items: [
+			{ label: t("menu.export"), onSelect: () => exportDocument(current, exportOptions) },
+			{ label: t("menu.print"), onSelect: () => globalThis.print() },
+		] },
+		{ id: "theme", label: t("menu.theme"), items: THEMES.map((id) => (
+			{ label: t(`appearance.theme.${id}`), checked: theme === id, onSelect: () => setTheme(id) })) },
+		{ id: "font", label: t("menu.font"), items: FONTS.map((id) => (
+			{ label: t(`appearance.font.${id}`), checked: font === id, onSelect: () => setFont(id) })) },
+		{ id: "language", label: t("menu.language"), items: SUPPORTED_LOCALES.map((id) => (
+			{ label: LOCALE_NAMES[id], checked: locale === id, onSelect: () => setLocale(id) })) },
 	];
 
 	return (
