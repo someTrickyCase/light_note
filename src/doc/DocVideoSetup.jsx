@@ -5,6 +5,16 @@ const TILES = ["time", "crew", "server"];
 const EM_DASH = 0x20_14;
 const EMPTY_VALUE = String.fromCodePoint(EM_DASH);
 
+function SourceLocation({ source }) {
+	const { t } = useT();
+	return (
+		<p className="doc__source">
+			<span className="doc__source-l">{t("video.setup.source")}</span>
+			<span>{source}</span>
+		</p>
+	);
+}
+
 export function DocVideoSetup({ project }) {
 	const { t } = useT();
 	const { setup } = project.departments.video;
@@ -22,6 +32,7 @@ export function DocVideoSetup({ project }) {
 					</div>
 				))}
 			</div>
+			{setup.source ? <SourceLocation source={setup.source} /> : null}
 			{setup.notes
 				? <MarkdownText source={setup.notes} className="doc__note" />
 				: null}

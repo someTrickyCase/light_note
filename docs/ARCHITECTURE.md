@@ -32,14 +32,14 @@ src/
 ├── editor/                  # LEFT panel: input forms, read useProject(), write useDispatch()
 │   ├── MetaSection, TimesSection, StaffSection, PlotsSection,
 │   ├── GallerySection, FixturesSection, CuesSection, CommentarySection
-│   ├── VideoSetupSection    # Video tab: setup time, crew, media server, notes
+│   ├── VideoSetupSection    # Video tab: setup time, crew, media server, source location, notes
 │   │                        # every notes field uses MarkdownEditor (exported by CommentarySection)
 │   └── GroupTitle.jsx
 ├── doc/                     # RIGHT panel: the document. Pure function of `project`
 │   ├── DocumentView.jsx     # composes all Doc* sections; used by preview AND export
 │   ├── DocHeader, DocTimes, DocStaff, DocPlots, DocGallery,
 │   ├── DocFixtures, DocCues, DocCommentary, DocFooter
-│   ├── DocVideoSetup        # "Video: setup" tiles + notes; hidden when empty or Video is off
+│   ├── DocVideoSetup        # "Video: setup" tiles + source location + notes; hidden when empty or Video is off
 │   │                        # notes render with MarkdownText (exported by DocCommentary)
 │   ├── ZoomImage.jsx        # <button class="doc__zoom" data-title data-caption> around an image; opens the Lightbox
 │   └── markdown.js          # tiny markdown → HTML renderer for commentary (escapes HTML first)
@@ -104,7 +104,7 @@ Defined in `state/model.js#emptyProject`:
 
 ```js
 {
-  version: 4,                                                          // SCHEMA_VERSION
+  version: 5,                                                          // SCHEMA_VERSION
   meta:     { showName, venue, date, ld, director, console, logo },   // logo: dataURL | null
   times:    { installation, focus, runtime, staff: [{ id, role, qty }] },
   plots:    { base, show },                                           // dataURL | null
@@ -117,11 +117,11 @@ Defined in `state/model.js#emptyProject`:
 }
 ```
 
-The video part (v4, `emptyVideo()` in `model.js`; every value is text except `qty`):
+The video part (v4, v5 added `setup.source`; `emptyVideo()` in `model.js`; every value is text except `qty`):
 
 ```js
 video: {
-  setup:     { time, crew, server, notes },
+  setup:     { time, crew, server, source, notes },                   // source: where the files are, plain text
   equipment: [{ id, device, qty, position, specs, power, notes }],    // qty: number
   plot:      [{ id, src, caption }],                                  // images only
   content:   [{ id, file, format, length, output, notes }],          // metadata only, never the media file
@@ -129,7 +129,7 @@ video: {
 }
 ```
 
-The top-level fields above **are** the Lighting department; `DEPARTMENTS` in `model.js` lists all four in tab order. Schema history: v1 → v2 added `departments` (migration in `storage.js#migrateProject`: missing or broken → empty, unknown names dropped); v2 → v3 added `departmentsOff` (`state/departments.js#migrateDepartmentsOff`: not a list → `[]`, unknown names and repeats dropped, kept in tab order; all four off → `[]`); v3 → v4 gave the video part its shape (`departments.js#migrateVideo`: known fields only, as text, every row gets an `id`, broken rows and plot items without an image dropped).
+The top-level fields above **are** the Lighting department; `DEPARTMENTS` in `model.js` lists all four in tab order. Schema history: v1 → v2 added `departments` (migration in `storage.js#migrateProject`: missing or broken → empty, unknown names dropped); v2 → v3 added `departmentsOff` (`state/departments.js#migrateDepartmentsOff`: not a list → `[]`, unknown names and repeats dropped, kept in tab order; all four off → `[]`); v3 → v4 gave the video part its shape (`departments.js#migrateVideo`: known fields only, as text, every row gets an `id`, broken rows and plot items without an image dropped); v4 → v5 added `video.setup.source` (the same `migrateVideo` fills it with "").
 
 In memory, `src` / `plots.*` / `meta.logo` are always dataURLs. Only the **saved** JSON holds markers `"__blob:<key>"` instead (see below).
 

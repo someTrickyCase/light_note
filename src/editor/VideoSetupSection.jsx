@@ -4,7 +4,7 @@ import { Field, Input } from "../components/Field.jsx";
 import { MarkdownEditor } from "./CommentarySection.jsx";
 import { GroupTitle } from "./GroupTitle.jsx";
 
-const LINE_FIELDS = ["time", "crew", "server"];
+const LINE_FIELDS = ["time", "crew", "server", "source"];
 
 export function VideoSetupSection() {
 	const { t } = useT();

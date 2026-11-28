@@ -12,8 +12,8 @@ describe("model: departments", () => {
 		expect(DEPARTMENTS).toEqual(["lighting", "video", "sound", "rigging"]);
 	});
 
-	it("schema v4: every department is on in a new project", () => {
-		expect(SCHEMA_VERSION).toBe(4);
+	it("schema v5: every department is on in a new project", () => {
+		expect(SCHEMA_VERSION).toBe(5);
 		expect(emptyProject().departmentsOff).toEqual([]);
 	});
 
@@ -24,7 +24,7 @@ describe("model: departments", () => {
 
 	it("an empty video part: setup texts and four empty lists", () => {
 		expect(emptyVideo()).toEqual({
-			setup: { time: "", crew: "", server: "", notes: "" },
+			setup: { time: "", crew: "", server: "", source: "", notes: "" },
 			equipment: [],
 			plot: [],
 			content: [],

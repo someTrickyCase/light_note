@@ -52,11 +52,11 @@ describe("video setup block", () => {
 		return { editor, openVideo, field, section, save };
 	}
 
-	it("the Video tab has a setup group with four fields", async () => {
+	it("the Video tab has a setup group with five fields", async () => {
 		const { editor, openVideo, field } = await mountApp();
 		await openVideo();
 		expect(editor.textContent).toContain(ru["video.setup"]);
-		const keys = ["time", "crew", "server", "notes"];
+		const keys = ["time", "crew", "server", "source", "notes"];
 		const missing = keys.filter((key) => field(key) === undefined);
 		expect(missing).toEqual([]);
 		expect(editor.textContent).not.toContain(ru["dept.soon.title"]);
@@ -102,6 +102,26 @@ describe("video setup block", () => {
 		await run(() => bold.click());
 		await settle(50);
 		expect(field("notes").value).toBe(`**${ru["md.bold.ph"]}**`);
+	});
+
+	async function sourceIn(source) {
+		const setup = { ...emptyVideo().setup, source };
+		const video = { ...emptyVideo(), setup };
+		const departments = { ...emptyProject().departments, video };
+		const { section } = await mountApp({ departments });
+		return section().querySelector(".doc__source");
+	}
+
+	it("the source location shows under the tiles as plain text", async () => {
+		const source = await sourceIn("Stored in the general show folder");
+		expect(source.textContent)
+			.toBe(`${ru["video.setup.source"]}Stored in the general show folder`);
+		expect(source.querySelector("a")).toBeNull();
+	});
+
+	it("even a web address is plain text, never a link", async () => {
+		const source = await sourceIn("https://drive.example/hamlet-video");
+		expect(source.querySelector("a")).toBeNull();
 	});
 
 	it("is hidden in the document while Video is off", async () => {

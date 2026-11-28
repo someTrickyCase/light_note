@@ -77,6 +77,8 @@ export const en = {
 	"video.setup.crew.ph": "e.g. 2 video techs",
 	"video.setup.server": "Media server",
 	"video.setup.server.ph": "e.g. QLab, Resolume",
+	"video.setup.source": "Source location",
+	"video.setup.source.ph": "e.g. stored in the general show folder",
 	"video.setup.notes": "Notes",
 	"video.setup.notes.ph": "Anything the video crew should know",
 

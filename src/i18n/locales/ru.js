@@ -77,6 +77,8 @@ export const ru = {
 	"video.setup.crew.ph": "например, 2 видеоинженера",
 	"video.setup.server": "Медиасервер",
 	"video.setup.server.ph": "например, QLab, Resolume",
+	"video.setup.source": "Указание на источник",
+	"video.setup.source.ph": "например, лежит в общей папке спектакля",
 	"video.setup.notes": "Заметки",
 	"video.setup.notes.ph": "Всё, что важно знать видеоцеху",
 

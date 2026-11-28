@@ -16,7 +16,7 @@ const rowsOf = (saved, makeRow) =>
 const textRow = (fields) => (saved) =>
 	({ id: saved.id || uid(), ...textFields(saved, fields) });
 
-const VIDEO_SETUP = ["time", "crew", "server", "notes"];
+const VIDEO_SETUP = ["time", "crew", "server", "source", "notes"];
 const VIDEO_EQUIPMENT = ["device", "position", "specs", "power", "notes"];
 const VIDEO_CONTENT = ["file", "format", "length", "output", "notes"];
 const VIDEO_CUES = ["num", "moment", "shows", "source", "trigger", "length"];
