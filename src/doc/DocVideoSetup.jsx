@@ -1,5 +1,4 @@
 import { useT } from "../i18n/I18nProvider.jsx";
-import { MarkdownText } from "./DocCommentary.jsx";
 
 const TILES = ["time", "crew", "server"];
 const EM_DASH = 0x20_14;
@@ -33,9 +32,6 @@ export function DocVideoSetup({ project }) {
 				))}
 			</div>
 			{setup.source ? <SourceLocation source={setup.source} /> : null}
-			{setup.notes
-				? <MarkdownText source={setup.notes} className="doc__note" />
-				: null}
 		</section>
 	);
 }

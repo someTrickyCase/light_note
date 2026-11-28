@@ -36,6 +36,8 @@ export default defineConfig({
 				"src/editor/VideoCuesSection.jsx",
 				"src/doc/DocTable.jsx",
 				"src/doc/DocVideoCues.jsx",
+				"src/editor/VideoNotesSection.jsx",
+				"src/doc/DocVideoNotes.jsx",
 				"src/state/idb.js",
 				"src/utils/storageQuota.js",
 				"src/utils/useSpaceWarning.js",

@@ -470,7 +470,8 @@ describe("storage: migration from localStorage (≤ v0.3)", () => {
 	});
 
 	it("unknown legacy version → 'load' error, old copy kept", async () => {
-		localStorage.setItem(LEGACY_KEY, JSON.stringify({ version: 7 }));
+		const future = { version: SCHEMA_VERSION + 1 };
+		localStorage.setItem(LEGACY_KEY, JSON.stringify(future));
 		const { errors } = await loaded();
 		expect(errors[0].error.message).toContain("legacy");
 		expect(localStorage.getItem(LEGACY_KEY)).not.toBeNull();
