@@ -17,7 +17,7 @@ const rowsOf = (saved, makeRow) =>
 const textRow = (fields) => (saved) =>
 	({ id: saved.id || uid(), ...textFields(saved, fields) });
 
-const VIDEO_SETUP = ["time", "crew", "server", "source", "notes"];
+const VIDEO_SETUP = ["time", "crew", "server", "source"];
 const VIDEO_EQUIPMENT = ["device", "position", "specs", "power", "notes"];
 const VIDEO_CONTENT = ["file", "format", "length", "output", "notes"];
 const VIDEO_CUES = VIDEO_CUE_COLUMNS.map((column) => column.key);
@@ -42,6 +42,7 @@ export function migrateVideo(saved) {
 		plot: plot.map((item) => plotItem(item)),
 		content: rowsOf(saved?.content, textRow(VIDEO_CONTENT)),
 		cues: rowsOf(saved?.cues, textRow(VIDEO_CUES)),
+		notes: textOf(saved?.notes ?? saved?.setup?.notes),
 	};
 }
 

@@ -52,11 +52,11 @@ describe("video setup block", () => {
 		return { editor, openVideo, field, section, save };
 	}
 
-	it("the Video tab has a setup group with five fields", async () => {
+	it("the Video tab has a setup group with four fields", async () => {
 		const { editor, openVideo, field } = await mountApp();
 		await openVideo();
 		expect(editor.textContent).toContain(ru["video.setup"]);
-		const keys = ["time", "crew", "server", "source", "notes"];
+		const keys = ["time", "crew", "server", "source"];
 		const missing = keys.filter((key) => field(key) === undefined);
 		expect(missing).toEqual([]);
 		expect(editor.textContent).not.toContain(ru["dept.soon.title"]);
@@ -78,30 +78,6 @@ describe("video setup block", () => {
 		]);
 		expect(save.mock.lastCall[0].departments.video.setup)
 			.toMatchObject({ time: "2 h", server: "QLab" });
-	});
-
-	it("notes show under the tiles, with markdown formatting", async () => {
-		const video = { ...emptyVideo(), setup: { ...emptyVideo().setup } };
-		video.setup.notes = "**Spare** lamp\n\n- in the booth";
-		const departments = { ...emptyProject().departments, video };
-		const { section } = await mountApp({ departments });
-		const note = section().querySelector(".doc__note");
-		expect(note.querySelector("strong").textContent).toBe("Spare");
-		expect(note.querySelector("li").textContent).toBe("in the booth");
-		expect(note.innerHTML).not.toContain("**");
-	});
-
-	it("the notes field has the commentary markdown toolbar", async () => {
-		const { editor, openVideo, field } = await mountApp();
-		await openVideo();
-		const toolbars = editor.querySelectorAll("[role=toolbar]");
-		expect(toolbars).toHaveLength(1);
-		const bold = [...toolbars[0].querySelectorAll("button")]
-			.find((button) => button.title === ru["md.bold.title"]);
-		field("notes").setSelectionRange(0, 0);
-		await run(() => bold.click());
-		await settle(50);
-		expect(field("notes").value).toBe(`**${ru["md.bold.ph"]}**`);
 	});
 
 	async function sourceIn(source) {

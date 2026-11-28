@@ -32,7 +32,7 @@ src/
 ├── editor/                  # LEFT panel: input forms, read useProject(), write useDispatch()
 │   ├── MetaSection, TimesSection, StaffSection, PlotsSection,
 │   ├── GallerySection, FixturesSection, CuesSection, CommentarySection
-│   ├── VideoSetupSection    # Video tab: setup time, crew, media server, source location, notes
+│   ├── VideoSetupSection    # Video tab, 1: setup time, crew, media server, source location (2 VideoCuesSection, 3 VideoNotesSection)
 │   ├── TableBlock.jsx       # reusable list editor: rows fold open, add / edit / move / delete; labels from one i18n prefix (VideoCuesSection uses it)
 │   │                        # every notes field uses MarkdownEditor (exported by CommentarySection)
 │   └── GroupTitle.jsx
@@ -41,8 +41,8 @@ src/
 │   ├── DocHeader, DocTimes, DocStaff, DocPlots, DocGallery,
 │   ├── DocFixtures, DocCues, DocCommentary, DocFooter
 │   ├── DocTable.jsx         # reusable document table, empty columns hidden (DocVideoCues uses it; columns in videoColumns.js)
-│   ├── DocVideoSetup        # "Video: setup" tiles + source location + notes; hidden when empty or Video is off
-│   │                        # notes render with MarkdownText (exported by DocCommentary)
+│   ├── DocVideoSetup        # "Video: setup" tiles + source location (then DocVideoCues, DocVideoNotes); hidden when empty or Video is off
+│   │                        # every notes section renders with MarkdownText (exported by DocCommentary)
 │   ├── ZoomImage.jsx        # <button class="doc__zoom" data-title data-caption> around an image; opens the Lightbox
 │   └── markdown.js          # tiny markdown → HTML renderer for commentary (escapes HTML first)
 ├── state/
@@ -106,7 +106,7 @@ Defined in `state/model.js#emptyProject`:
 
 ```js
 {
-  version: 6,                                                          // SCHEMA_VERSION
+  version: 7,                                                          // SCHEMA_VERSION
   meta:     { showName, venue, date, ld, director, console, logo },   // logo: dataURL | null
   times:    { installation, focus, runtime, staff: [{ id, role, qty }] },
   plots:    { base, show },                                           // dataURL | null
@@ -123,15 +123,16 @@ The video part (v4, v5 added `setup.source`; `emptyVideo()` in `model.js`; every
 
 ```js
 video: {
-  setup:     { time, crew, server, source, notes },                   // source: where the files are, plain text
+  setup:     { time, crew, server, source },                          // source: where the files are, plain text
   equipment: [{ id, device, qty, position, specs, power, notes }],    // qty: number
   plot:      [{ id, src, caption }],                                  // images only
   content:   [{ id, file, format, length, output, notes }],          // metadata only, never the media file
   cues:      [{ id, num, lxCue, moment, shows, source, output, fadeIn, length, trigger, notes }],  // v6: columns from doc/videoColumns.js
+  notes:     "",                                                      // v7: markdown, its own block 3 (was setup.notes)
 }
 ```
 
-The top-level fields above **are** the Lighting department; `DEPARTMENTS` in `model.js` lists all four in tab order. Schema history: v1 → v2 added `departments` (migration in `storage.js#migrateProject`: missing or broken → empty, unknown names dropped); v2 → v3 added `departmentsOff` (`state/departments.js#migrateDepartmentsOff`: not a list → `[]`, unknown names and repeats dropped, kept in tab order; all four off → `[]`); v3 → v4 gave the video part its shape (`departments.js#migrateVideo`: known fields only, as text, every row gets an `id`, broken rows and plot items without an image dropped); v4 → v5 added `video.setup.source` and v5 → v6 the cue columns `lxCue`, `output`, `fadeIn`, `notes` (the same `migrateVideo` fills new fields with "").
+The top-level fields above **are** the Lighting department; `DEPARTMENTS` in `model.js` lists all four in tab order. Schema history: v1 → v2 added `departments` (migration in `storage.js#migrateProject`: missing or broken → empty, unknown names dropped); v2 → v3 added `departmentsOff` (`state/departments.js#migrateDepartmentsOff`: not a list → `[]`, unknown names and repeats dropped, kept in tab order; all four off → `[]`); v3 → v4 gave the video part its shape (`departments.js#migrateVideo`: known fields only, as text, every row gets an `id`, broken rows and plot items without an image dropped); v4 → v5 added `video.setup.source` ; v6 → v7 moved `setup.notes` to `video.notes`; and v5 → v6 the cue columns `lxCue`, `output`, `fadeIn`, `notes` (the same `migrateVideo` fills new fields with "").
 
 In memory, `src` / `plots.*` / `meta.logo` are always dataURLs. Only the **saved** JSON holds markers `"__blob:<key>"` instead (see below).
 

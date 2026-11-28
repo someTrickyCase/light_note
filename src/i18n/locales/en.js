@@ -79,8 +79,8 @@ export const en = {
 	"video.setup.server.ph": "e.g. QLab, Resolume",
 	"video.setup.source": "Source location",
 	"video.setup.source.ph": "e.g. stored in the general show folder",
-	"video.setup.notes": "Notes",
-	"video.setup.notes.ph": "Anything the video crew should know",
+	"video.notes": "Notes",
+	"video.notes.ph": "Anything the video crew should know",
 	"video.cues.title": "Cue list",
 	"video.cues.add": "Add cue",
 	"video.cues.empty": "No cues yet",
@@ -245,6 +245,7 @@ export const en = {
 	"doc.section.commentary": "Designer's notes",
 	"doc.section.video.setup": "Video: setup",
 	"doc.section.video.cues": "Video: cue list",
+	"doc.section.video.notes": "Video: notes",
 	"doc.foot.left": (name) => name || "Untitled",
 	"doc.foot.right": "",
 

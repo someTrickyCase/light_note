@@ -79,8 +79,8 @@ export const ru = {
 	"video.setup.server.ph": "например, QLab, Resolume",
 	"video.setup.source": "Указание на источник",
 	"video.setup.source.ph": "например, лежит в общей папке спектакля",
-	"video.setup.notes": "Заметки",
-	"video.setup.notes.ph": "Всё, что важно знать видеоцеху",
+	"video.notes": "Заметки",
+	"video.notes.ph": "Всё, что важно знать видеоцеху",
 	"video.cues.title": "Список сцен",
 	"video.cues.add": "Добавить сцену",
 	"video.cues.empty": "Сцен пока нет",
@@ -245,6 +245,7 @@ export const ru = {
 	"doc.section.commentary": "Заметки художника",
 	"doc.section.video.setup": "Видео: монтаж",
 	"doc.section.video.cues": "Видео: список сцен",
+	"doc.section.video.notes": "Видео: заметки",
 	"doc.foot.left": (name) => name || "Без названия",
 	"doc.foot.right": "",
 

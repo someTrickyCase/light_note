@@ -1,10 +1,10 @@
 import { useT } from "../i18n/I18nProvider.jsx";
 import { renderMarkdown } from "./markdown.js";
 
-export function MarkdownText({ source, className = "" }) {
+export function MarkdownText({ source }) {
   return (
     <div
-      className={`doc__commentary ${className}`.trim()}
+      className="doc__commentary"
       // eslint-disable-next-line react/no-danger -- renderMarkdown escapes input
       dangerouslySetInnerHTML={{ __html: renderMarkdown(source) }}
     />

@@ -3,7 +3,7 @@
 // =====================================================================
 
 export const STORAGE_KEY = "tld.project.v1";
-export const SCHEMA_VERSION = 6;
+export const SCHEMA_VERSION = 7;
 
 export const DEPARTMENTS = ["lighting", "video", "sound", "rigging"];
 
@@ -13,11 +13,12 @@ export function uid() {
 
 export function emptyVideo() {
   return {
-    setup: { time: "", crew: "", server: "", source: "", notes: "" },
+    setup: { time: "", crew: "", server: "", source: "" },
     equipment: [],
     plot: [],
     content: [],
     cues: [],
+    notes: "",
   };
 }
 

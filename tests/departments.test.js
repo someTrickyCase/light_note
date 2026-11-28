@@ -11,7 +11,13 @@ describe("departments: migrateVideo", () => {
 	it("setup keeps its known fields as text", () => {
 		const setup = { time: "2h", crew: 3, server: "QLab", cooking: "x" };
 		expect(migrateVideo({ setup }).setup)
-			.toEqual({ time: "2h", crew: "3", server: "QLab", source: "", notes: "" });
+			.toEqual({ time: "2h", crew: "3", server: "QLab", source: "" });
+	});
+
+	it("old setup notes move to the video notes", () => {
+		const video = migrateVideo({ setup: { notes: "Spare lamp" } });
+		expect(video.notes).toBe("Spare lamp");
+		expect(migrateVideo({ notes: "New" }).notes).toBe("New");
 	});
 
 	it("table rows keep their known fields, get an id and text values", () => {

@@ -109,6 +109,7 @@ const HANDLERS = new Map(Object.entries({
   VIDEO_SETUP: (state, a) => withVideo(state, {
     setup: { ...state.departments.video.setup, ...a.patch },
   }),
+  VIDEO_NOTES: (state, a) => withVideo(state, { notes: a.value }),
   VIDEO_ROW_ADD: (state, a) => withVideoList(state, a.list, (rows) =>
     [...rows, newVideoRow(a.list)]),
   VIDEO_ROW_UPDATE: (state, a) => withVideoList(state, a.list, (rows) =>
