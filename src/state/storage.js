@@ -115,10 +115,26 @@ const normalizePhoto = (photo) => ({ ...photo, id: photo.id || uid() });
 const normalizeList = (list, normalize) =>
 	(Array.isArray(list) ? list.filter(Boolean).map((item) => normalize(item)) : []);
 
+const isPlainObject = (value) => typeof value === "object" && value !== null && !Array.isArray(value);
+
+// v1 → v2: отделов не было. Битые значения → пустой отдел, незнакомые отделы отбрасываем.
+function migrateDepartments(saved) {
+	const departments = emptyProject().departments;
+	for (const name of Object.keys(departments)) {
+		if (isPlainObject(saved?.[name])) { departments[name] = saved[name]; }
+	}
+	return departments;
+}
+
+// Версия, которую умеем читать: любая прежняя или текущая. Новее — от будущей версии приложения.
+export const isKnownVersion = (version) => Number.isInteger(version) && version >= 1 && version <= SCHEMA_VERSION;
+
 export function migrateProject(parsed) {
 	return {
 		...emptyProject(),
 		...parsed,
+		version: SCHEMA_VERSION,
+		departments: migrateDepartments(parsed.departments),
 		meta: migrateMeta(parsed.meta),
 		times: migrateTimes(parsed.times),
 		photos: normalizeList(parsed.photos, normalizePhoto),
@@ -270,14 +286,14 @@ export function createStorage() {
 			// значит, если он есть — миграция ещё не сделана (или прервалась).
 			const legacy = readLegacy();
 			if (legacy) {
-				if (legacy.version !== SCHEMA_VERSION) {
+				if (!isKnownVersion(legacy.version)) {
 					throw new Error(`unknown legacy project version: ${legacy.version}`);
 				}
 				return await migrateFromLocalStorage(legacy);
 			}
 			const saved = await idb.getProject();
 			if (!saved) { return emptyProject(); }
-			if (saved.version !== SCHEMA_VERSION) {
+			if (!isKnownVersion(saved.version)) {
 				throw new Error(`unknown project version: ${saved.version}`);
 			}
 			// сначала санитизация (битые записи, фото без id), потом картинки

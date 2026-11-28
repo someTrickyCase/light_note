@@ -158,6 +158,15 @@ describe("readProjectFromHTML: safety and repair", () => {
 		expect(project.photos[0].id).toBeTruthy();
 	});
 
+	it("a file from schema v1 (before departments) opens as the current version", async () => {
+		const fixtures = [{ id: "f1", type: "Source Four", qty: 12, info: "FOH" }];
+		const old = { ...emptyProject(), version: 1, departments: undefined, fixtures };
+		const project = await readProjectFromHTML(fileWith({ app: "light-note", format: 1, project: old }));
+		expect(project.version).toBe(SCHEMA_VERSION);
+		expect(project.departments).toEqual({ video: {}, sound: {}, rigging: {} });
+		expect(project.fixtures).toEqual(fixtures);
+	});
+
 	it("measures photos that come without a size", async () => {
 		const data = { app: "light-note", format: 1, project: { ...emptyProject(), photos: [{ id: "p1", src: "__ref:photo:p1" }] } };
 		const project = await readProjectFromHTML(fileWith(data, `<img data-ln-ref="photo:p1" src="${PNGS[0]}">`));
