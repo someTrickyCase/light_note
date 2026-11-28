@@ -1,7 +1,7 @@
 import { useRef, useState } from "react";
 import { useT } from "./i18n/I18nProvider.jsx";
 import { useDispatch, useProject } from "./state/ProjectProvider.jsx";
-import { emptyProject, isEmptyProject } from "./state/model.js";
+import { DEPARTMENTS, emptyProject, isEmptyProject } from "./state/model.js";
 import { pushToast } from "./utils/toast.js";
 import { exportDocument } from "./utils/exportHtml.jsx";
 import { ProjectFileError, readProjectFromHTML } from "./utils/projectFile.js";
@@ -10,6 +10,10 @@ import { FONTS, THEMES, useAppearance } from "./utils/appearance.js";
 import { LOCALE_NAMES, SUPPORTED_LOCALES } from "./i18n/dict.js";
 import { ChoiceDialog } from "./components/ChoiceDialog.jsx";
 import { Menu } from "./components/Menu.jsx";
+
+const isLastOn = (departmentsOff, id) =>
+	!departmentsOff.includes(id)
+	&& departmentsOff.length === DEPARTMENTS.length - 1;
 
 function openErrorMessage(tn, error) {
 	if (error instanceof ProjectFileError) { return tn(`open.error.${error.code}`); }
@@ -57,6 +61,7 @@ export function Topbar() {
 	const { t, tn, locale, setLocale } = useT();
 	const inputRef = useRef(null);
 	const { theme, font, setTheme, setFont } = useAppearance();
+	const dispatch = useDispatch();
 	const exportOptions = { locale, font };
 	const { current, pending, request, openFile, apply, saveThenApply, cancel } = useProjectReplace(exportOptions);
 
@@ -74,6 +79,17 @@ export function Topbar() {
 			{ label: t("menu.export"), onSelect: () => exportDocument(current, exportOptions) },
 			{ label: t("menu.print"), onSelect: () => globalThis.print() },
 		] },
+		{ separator: true, id: "sep-departments" },
+		{ heading: t("menu.departments"), id: "h-departments" },
+		...DEPARTMENTS.map((id) => ({
+			id: `dept-${id}`,
+			label: t(`dept.${id}`),
+			checkbox: true,
+			checked: !current.departmentsOff.includes(id),
+			disabled: isLastOn(current.departmentsOff, id),
+			onSelect: () => dispatch({ type: "DEPT_TOGGLE", id }),
+		})),
+		{ separator: true, id: "sep-appearance" },
 		{ id: "theme", label: t("menu.theme"), items: THEMES.map((id) => (
 			{ label: t(`appearance.theme.${id}`), checked: theme === id, onSelect: () => setTheme(id) })) },
 		{ id: "font", label: t("menu.font"), items: FONTS.map((id) => (

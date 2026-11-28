@@ -13,6 +13,7 @@
 // такой проект в новый формат и только после проверки удаляет старый ключ.
 
 import { uid, emptyProject, STORAGE_KEY, SCHEMA_VERSION } from "./model.js";
+import { migrateDepartments, migrateDepartmentsOff } from "./departments.js";
 import * as idb from "./idb.js";
 import { measureImage } from "../utils/files.js";
 import { imageKey } from "../utils/imageKey.js";
@@ -115,18 +116,6 @@ const normalizePhoto = (photo) => ({ ...photo, id: photo.id || uid() });
 const normalizeList = (list, normalize) =>
 	(Array.isArray(list) ? list.filter(Boolean).map((item) => normalize(item)) : []);
 
-const isPlainObject = (value) => typeof value === "object" && value !== null && !Array.isArray(value);
-
-// v1 → v2: отделов не было. Битые значения → пустой отдел, незнакомые отделы отбрасываем.
-function migrateDepartments(saved) {
-	const departments = emptyProject().departments;
-	for (const name of Object.keys(departments)) {
-		if (isPlainObject(saved?.[name])) { departments[name] = saved[name]; }
-	}
-	return departments;
-}
-
-// Версия, которую умеем читать: любая прежняя или текущая. Новее — от будущей версии приложения.
 export const isKnownVersion = (version) => Number.isInteger(version) && version >= 1 && version <= SCHEMA_VERSION;
 
 export function migrateProject(parsed) {
@@ -135,6 +124,7 @@ export function migrateProject(parsed) {
 		...parsed,
 		version: SCHEMA_VERSION,
 		departments: migrateDepartments(parsed.departments),
+		departmentsOff: migrateDepartmentsOff(parsed.departmentsOff),
 		meta: migrateMeta(parsed.meta),
 		times: migrateTimes(parsed.times),
 		photos: normalizeList(parsed.photos, normalizePhoto),

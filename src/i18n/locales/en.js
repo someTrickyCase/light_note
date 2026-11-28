@@ -16,6 +16,7 @@ export const en = {
 	"menu.main": "Menu",
 	"menu.import": "Import",
 	"menu.exportGroup": "Export",
+	"menu.departments": "Departments",
 	"menu.theme": "Theme",
 	"menu.font": "Font",
 	"menu.language": "Language",

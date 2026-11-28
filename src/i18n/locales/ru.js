@@ -16,6 +16,7 @@ export const ru = {
 	"menu.main": "Меню",
 	"menu.import": "Импорт",
 	"menu.exportGroup": "Экспорт",
+	"menu.departments": "Отделы",
 	"menu.theme": "Тема",
 	"menu.font": "Шрифт",
 	"menu.language": "Язык",

@@ -1,4 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { page } from "@vitest/browser/context";
 import "../src/styles/index.css";
 import { Menu } from "../src/components/Menu.jsx";
 import { ChoiceDialog } from "../src/components/ChoiceDialog.jsx";
@@ -167,6 +168,43 @@ describe("Menu: flyout submenus", () => {
 		expect(flyout()).toBeNull();
 	});
 
+	it("the flyout closes when the pointer leaves its top item", async () => {
+		const { container, button, parent, flyout, hover } = setup();
+		const leave = (from, to) => run(() => {
+			const init = { bubbles: true, relatedTarget: to };
+			from.dispatchEvent(new PointerEvent("pointerout", init));
+			to.dispatchEvent(new PointerEvent("pointerover", init));
+		});
+		await run(() => button.click());
+		await hover(parent("Theme"));
+		const darkItem = flyout().querySelector("[role=menuitemradio]");
+		await leave(parent("Theme"), darkItem);
+		expect(flyout()).not.toBeNull();
+		await leave(darkItem, container.querySelector(".menu__list"));
+		expect(flyout()).toBeNull();
+		expect(parent("Theme").getAttribute("aria-expanded")).toBe("false");
+	});
+
+	it("the gap between a top item and its flyout is part of it", async () => {
+		await page.viewport(1000, 800);
+		const items = [{ id: "file", label: "File", items: [{ label: "New" }] }];
+		const { container } = render(
+			<div style={{ paddingLeft: 400 }}>
+				<Menu label="Menu" items={items} />
+			</div>,
+		);
+		await run(() => container.querySelector(".menu__button").click());
+		const parentItem = container.querySelector("[role=menuitem]");
+		await run(() => parentItem.click());
+		const flyout = container.querySelector(".menu__flyout");
+		const gapEnd = parentItem.getBoundingClientRect().left;
+		const gapStart = flyout.getBoundingClientRect().right;
+		expect(gapEnd).toBeGreaterThan(gapStart);
+		const middle = parentItem.getBoundingClientRect().top + 4;
+		const atGap = document.elementFromPoint((gapStart + gapEnd) / 2, middle);
+		expect(flyout.contains(atGap)).toBe(true);
+	});
+
 	it("hover opens a flyout without moving focus; hovering another one switches", async () => {
 		const { button, parent, flyout, flyoutItems, focused, hover } = setup();
 		await run(() => button.click());
@@ -213,6 +251,61 @@ describe("Menu: flyout submenus", () => {
 		await keydown(document.activeElement, "Escape");
 		expect(document.activeElement).toBe(button);
 		expect(parent("File")).toBeUndefined();
+	});
+
+	it("checkbox items keep the menu open, arrows reach them", async () => {
+		const toggled = [];
+		const box = (label, checked, disabled = false) => ({
+			label,
+			checked,
+			disabled,
+			checkbox: true,
+			onSelect: () => toggled.push(label),
+		});
+		const items = [
+			{ heading: "Departments", id: "h" },
+			box("Video", true),
+			box("Sound", false),
+			box("Last", true, true),
+		];
+		const { container } = render(<Menu label="Menu" items={items} />);
+		await run(() => container.querySelector(".menu__button").click());
+		const boxes = [...container.querySelectorAll("[role=menuitemcheckbox]")];
+		const state = (element) => [
+			element.textContent,
+			element.getAttribute("aria-checked"),
+			element.classList.contains("is-checked"),
+			element.getAttribute("aria-disabled"),
+		];
+		expect(boxes.map((element) => state(element))).toEqual([
+			["Video", "true", true, null],
+			["Sound", "false", false, null],
+			["Last", "true", true, "true"],
+		]);
+		const radios = container.querySelectorAll("[role=menuitemradio]");
+		expect(radios).toHaveLength(0);
+		expect(document.activeElement.textContent).toBe("Video");
+		await keydown(document.activeElement, "ArrowDown");
+		expect(document.activeElement.textContent).toBe("Sound");
+		await run(() => boxes[1].click());
+		await run(() => boxes[2].click());
+		expect(toggled).toEqual(["Sound"]);
+		expect(container.querySelector("[role=menu]")).not.toBeNull();
+	});
+
+	it("a checkbox item is plain text: bold and accent when on", async () => {
+		const items = [
+			{ label: "On", checked: true, checkbox: true, onSelect: () => {} },
+			{ label: "Off", checked: false, checkbox: true, onSelect: () => {} },
+		];
+		const { container } = render(<Menu label="Menu" items={items} />);
+		await run(() => container.querySelector(".menu__button").click());
+		const [on, off] = container.querySelectorAll("[role=menuitemcheckbox]");
+		const marker = (element) => getComputedStyle(element, "::before").content;
+		expect([marker(on), marker(off)]).toEqual(["none", "none"]);
+		expect(getComputedStyle(on).fontWeight).toBe("700");
+		expect(getComputedStyle(off).fontWeight).not.toBe("700");
+		expect(getComputedStyle(on).color).not.toBe(getComputedStyle(off).color);
 	});
 
 	it("an action in a flyout runs and closes everything; a choice keeps it open and is marked", async () => {

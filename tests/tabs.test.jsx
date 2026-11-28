@@ -4,7 +4,8 @@ import "../src/styles/index.css";
 import App from "../src/App.jsx";
 import { Tabs } from "../src/components/Tabs.jsx";
 import { storage } from "../src/state/storage.js";
-import { emptyProject } from "../src/state/model.js";
+import { DEPARTMENTS, emptyProject } from "../src/state/model.js";
+import { DICT } from "../src/i18n/dict.js";
 import { makeTranslator } from "../src/i18n/translate.js";
 import { render, run, settle } from "./react.jsx";
 
@@ -73,44 +74,113 @@ describe("Tabs", () => {
 	});
 });
 
+const departmentName = (id) => DICT.ru[`dept.${id}`];
+const namesOf = (ids) => ids.map((id) => departmentName(id));
+const byName = (elements, id) =>
+	[...elements].find((element) => element.textContent === departmentName(id));
+const openMenu = (container) =>
+	run(() => container.querySelector(".menu__button").click());
+
+async function toggleDepartment(container, id) {
+	if (!container.querySelector("[role=menu]")) { await openMenu(container); }
+	const boxes = container.querySelectorAll("[role=menuitemcheckbox]");
+	await run(() => byName(boxes, id).click());
+}
+
 describe("editor: department tabs", () => {
-	async function mountApp() {
-		vi.spyOn(storage, "load").mockResolvedValue({ ...emptyProject(), meta: { ...emptyProject().meta, showName: "Hamlet" } });
+	async function mountApp(overrides = {}) {
+		vi.spyOn(storage, "load").mockResolvedValue({
+			...emptyProject(),
+			meta: { ...emptyProject().meta, showName: "Hamlet" },
+			departments: { ...emptyProject().departments, sound: { mic: "kept" } },
+			...overrides,
+		});
 		const save = vi.spyOn(storage, "save").mockImplementation(() => {});
-		vi.spyOn(storage, "estimate").mockResolvedValue({ usedBytes: 0, quotaBytes: 100 * GB });
+		vi.spyOn(storage, "estimate")
+			.mockResolvedValue({ usedBytes: 0, quotaBytes: 100 * GB });
 		const { container } = render(<App />);
 		await settle();
 		const editor = container.querySelector(".editor");
-		const tab = (name) => [...editor.querySelectorAll("[role=tab]")].find((element) => element.textContent === name);
-		return { container, editor, tab, save };
+		const allTabs = () => editor.querySelectorAll("[role=tab]");
+		const tab = (id) => byName(allTabs(), id);
+		const tabNames = () => [...allTabs()].map((element) => element.textContent);
+		const panel = () => editor.querySelector("[role=tabpanel]");
+		const openPanel = () => panel().getAttribute("aria-labelledby");
+		const box = (id) =>
+			byName(container.querySelectorAll("[role=menuitemcheckbox]"), id);
+		return { container, editor, tab, tabNames, panel, openPanel, box, save };
 	}
 
 	it("four tabs, Lighting first and open with today's sections", async () => {
-		const { editor } = await mountApp();
-		expect([...editor.querySelectorAll("[role=tab]")].map((element) => element.textContent))
-			.toEqual(["Свет", "Видео", "Звук", "Монтировка"]);
-		const panel = editor.querySelector("[role=tabpanel]");
-		expect(panel.getAttribute("aria-labelledby")).toBe("dept-tab-lighting");
-		expect(panel.textContent).toContain(t("editor.heading"));
-		expect(panel.querySelector("input[value='Hamlet']")).not.toBeNull();
+		const { editor, tabNames, panel, openPanel } = await mountApp();
+		expect(tabNames()).toEqual(namesOf(DEPARTMENTS));
+		expect(openPanel()).toBe("dept-tab-lighting");
+		expect(panel().textContent).toContain(t("editor.heading"));
+		expect(editor.querySelector("input[value='Hamlet']")).not.toBeNull();
 	});
 
 	it("another department shows a 'coming soon' note; back to Lighting keeps the data", async () => {
-		const { editor, tab } = await mountApp();
-		await run(() => tab(t("dept.video")).click());
-		const panel = editor.querySelector("[role=tabpanel]");
-		expect(panel.getAttribute("aria-labelledby")).toBe("dept-tab-video");
-		expect(panel.textContent).toContain(t("dept.soon.title"));
-		expect(panel.querySelector("input[value='Hamlet']")).toBeNull();
-		await run(() => tab(t("dept.lighting")).click());
+		const { editor, tab, panel, openPanel } = await mountApp();
+		await run(() => tab("video").click());
+		expect(openPanel()).toBe("dept-tab-video");
+		expect(panel().textContent).toContain(t("dept.soon.title"));
+		expect(editor.querySelector("input[value='Hamlet']")).toBeNull();
+		await run(() => tab("lighting").click());
 		expect(editor.querySelector("input[value='Hamlet']")).not.toBeNull();
+	});
+
+	it("the menu lists every department as a checkbox", async () => {
+		const { container } = await mountApp();
+		await openMenu(container);
+		const heading = container.querySelector(".menu__heading");
+		expect(heading.textContent).toBe(t("menu.departments"));
+		const boxes = [...container.querySelectorAll("[role=menuitemcheckbox]")];
+		const state = (element) =>
+			[element.textContent, element.getAttribute("aria-checked")];
+		expect(boxes.map((element) => state(element)))
+			.toEqual(DEPARTMENTS.map((id) => [departmentName(id), "true"]));
+	});
+
+	it("off hides the tab and saves; on brings it back with data", async () => {
+		const { container, tab, tabNames, box, save } = await mountApp();
+		await toggleDepartment(container, "sound");
+		expect(box("sound").getAttribute("aria-checked")).toBe("false");
+		expect(tab("sound")).toBeUndefined();
+		expect(tabNames()).toEqual(namesOf(["lighting", "video", "rigging"]));
+		await settle(50);
+		const saved = save.mock.lastCall[0];
+		expect(saved.departmentsOff).toEqual(["sound"]);
+		expect(saved.departments.sound).toEqual({ mic: "kept" });
+		await toggleDepartment(container, "sound");
+		expect(tab("sound")).not.toBeUndefined();
+	});
+
+	it("Lighting can be off too; the editor opens the first one on", async () => {
+		const { container, tab, tabNames, openPanel } = await mountApp();
+		await toggleDepartment(container, "lighting");
+		expect(tab("lighting")).toBeUndefined();
+		expect(tabNames()[0]).toBe(departmentName("video"));
+		expect(openPanel()).toBe("dept-tab-video");
+		expect(tab("video").getAttribute("aria-selected")).toBe("true");
+	});
+
+	it("the last department that is on has a disabled checkbox", async () => {
+		const departmentsOff = ["lighting", "video", "sound"];
+		const { container, tabNames, box } = await mountApp({ departmentsOff });
+		expect(tabNames()).toEqual(namesOf(["rigging"]));
+		await openMenu(container);
+		expect(box("rigging").getAttribute("aria-disabled")).toBe("true");
+		expect(box("video").hasAttribute("aria-disabled")).toBe(false);
+		await toggleDepartment(container, "rigging");
+		expect(box("rigging").getAttribute("aria-checked")).toBe("true");
+		expect(tabNames()).toEqual(namesOf(["rigging"]));
 	});
 
 	it("the chosen tab is a UI setting: switching never changes or saves the project", async () => {
 		const { tab, save, container } = await mountApp();
 		const documentBefore = container.querySelector(".preview-frame").innerHTML;
-		await run(() => tab(t("dept.sound")).click());
-		await run(() => tab(t("dept.rigging")).click());
+		await run(() => tab("sound").click());
+		await run(() => tab("rigging").click());
 		await settle(50);
 		expect(save).not.toHaveBeenCalled();
 		expect(container.querySelector(".preview-frame").innerHTML).toBe(documentBefore);
