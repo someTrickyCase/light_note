@@ -1,6 +1,7 @@
 // =====================================================================
 // ВЕРХНЯЯ ПАНЕЛЬ: одно меню справа — импорт (новый / открыть HTML),
-// экспорт (скачать HTML / печать), тема, шрифт и язык. Без значков в списке.
+// экспорт (скачать HTML / печать), тема и шрифт. Без значков в списке.
+// Язык — переключатель RU | EN слева от меню.
 // =====================================================================
 // Открыть проект можно из меню или бросив .html на окно. Порядок важен:
 // сначала файл читается и проверяется (utils/projectFile.js), и только потом
@@ -19,6 +20,7 @@ import { FONTS, THEMES, useAppearance } from "./utils/appearance.js";
 import { LOCALE_NAMES, SUPPORTED_LOCALES } from "./i18n/dict.js";
 import { ChoiceDialog } from "./components/ChoiceDialog.jsx";
 import { Menu } from "./components/Menu.jsx";
+import { Switch } from "./components/Switch.jsx";
 
 function openErrorMessage(tn, error) {
 	if (error instanceof ProjectFileError) { return tn(`open.error.${error.code}`); }
@@ -88,10 +90,9 @@ export function Topbar() {
 		{ separator: true, id: "sep-font" },
 		{ heading: t("menu.font"), id: "h-font" },
 		...FONTS.map((id) => ({ label: t(`appearance.font.${id}`), checked: font === id, onSelect: () => setFont(id) })),
-		{ separator: true, id: "sep-language" },
-		{ heading: t("menu.language"), id: "h-language" },
-		...SUPPORTED_LOCALES.map((id) => ({ label: LOCALE_NAMES[id], checked: locale === id, onSelect: () => setLocale(id) })),
 	];
+	// языков два: выключено — первый (русский), включено — второй
+	const [firstLocale, secondLocale] = SUPPORTED_LOCALES;
 
 	return (
 		<header className="topbar">
@@ -106,6 +107,14 @@ export function Topbar() {
 				{t("app.status.saved")}
 			</span>
 			<div className="topbar__spacer" />
+			<Switch
+				className="topbar__lang"
+				label={LOCALE_NAMES[secondLocale]}
+				offText={firstLocale.toUpperCase()}
+				onText={secondLocale.toUpperCase()}
+				checked={locale === secondLocale}
+				onChange={(on) => setLocale(on ? secondLocale : firstLocale)}
+			/>
 			<div className="topbar__actions">
 				<Menu label={t("menu.main")} items={menuItems} />
 			</div>

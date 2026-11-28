@@ -43,6 +43,7 @@ export default defineConfig({
 				"src/doc/DocHeader.jsx",
 				"src/components/Menu.jsx",
 				"src/components/Tabs.jsx",
+				"src/components/Switch.jsx",
 				"src/components/ChoiceDialog.jsx",
 				"src/Topbar.jsx",
 				"src/utils/exportHtml.jsx",

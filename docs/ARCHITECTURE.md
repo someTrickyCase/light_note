@@ -17,13 +17,14 @@ These shape every decision in the codebase. Breaking one breaks the product.
 src/
 ├── main.jsx                 # entry: snapshots page CSS into window.__INJECTED_CSS__ (for export), mounts <App>
 ├── App.jsx                  # Shell: Topbar + Editor (left) + Preview (right) + Toaster
-├── Topbar.jsx               # one "Меню" (import: new / open HTML · export: download / print · theme · font · language), replace dialog, drop .html on the window
+├── Topbar.jsx               # RU | EN switch + one "Меню" (import: new / open HTML · export: download / print · theme · font), replace dialog, drop .html on the window
 ├── components/              # UI kit, no project knowledge
 │   ├── Button, Chip, Badge, Field, EmptyState, Toast
 │   ├── Toaster.jsx          # renders the toast queue via useSyncExternalStore
 │   ├── ConfirmButton.jsx    # two-click confirm (used instead of window.confirm)
 │   ├── ChoiceDialog.jsx     # modal question on <dialog> with several choices + cancel
 │   ├── Menu.jsx             # dropdown menu: button + role="menu", full keyboard support
+│   ├── Switch.jsx           # two-way toggle: one button, role="switch", optional side texts (RU | EN)
 │   ├── Tabs.jsx             # WAI-ARIA tabs, underline style (← → wrap, Home/End); the caller renders the panel
 │   ├── FileDrop.jsx         # drag & drop / picker; files as is (no compression) + pixel size
 │   ├── GrowTextarea.jsx     # auto-height textarea (forwardRef)
@@ -181,7 +182,7 @@ Five themes: **Графит** (default), **Полночь**, **Вольфрам*
 
 ## Language
 
-Russian (default) and English, switched in "Меню" → Язык / Language; the names are always written in their own language. Phrases live in `i18n/locales/<lang>.js`. The choice is saved (`tld.locale.v1`) only when the user picks one. `I18nProvider` sets `<html lang>` and the tab title. The export is rendered in the current language (`renderExportHTML(project, { locale, font })`, called from `Topbar`), so a document made in English reads in English; opening it again works in either language. Dates from `<input type="date">` are shown with `utils/formatDate.js` (`Intl`, offline). Details: `docs/I18N.md`.
+Russian (default) and English, switched with the `RU | EN` switch in the top bar (`components/Switch.jsx`; off = the first language of `SUPPORTED_LOCALES`). A third language would move the choice back into the menu, since a switch holds two. Phrases live in `i18n/locales/<lang>.js`. The choice is saved (`tld.locale.v1`) only when the user picks one. `I18nProvider` sets `<html lang>` and the tab title. The export is rendered in the current language (`renderExportHTML(project, { locale, font })`, called from `Topbar`), so a document made in English reads in English; opening it again works in either language. Dates from `<input type="date">` are shown with `utils/formatDate.js` (`Intl`, offline). Details: `docs/I18N.md`.
 
 ## Departments (planned, #14)
 

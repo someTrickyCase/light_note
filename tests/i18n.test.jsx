@@ -134,11 +134,11 @@ describe("switching the language in the app", () => {
 		vi.spyOn(storage, "estimate").mockResolvedValue({ usedBytes: 99.5 * GB, quotaBytes: 100 * GB });
 		const view = render(<App />);
 		await settle();
+		// язык — переключатель RU | EN в шапке: щёлкаем, только если сейчас другой
 		const pick = async (name) => {
-			// выбор не закрывает меню — открываем, только если закрыто
-			if (!view.container.querySelector("[role=menu]")) { await run(() => view.container.querySelector(".menu__button").click()); }
-			const item = [...view.container.querySelectorAll("[role=menuitemradio]")].find((element) => element.textContent === name);
-			await run(() => item.click());
+			const control = view.container.querySelector(".topbar [role=switch]");
+			const english = control.getAttribute("aria-checked") === "true";
+			if (english !== (name === "English")) { await run(() => control.click()); }
 		};
 		return { ...view, pick };
 	}
@@ -158,8 +158,7 @@ describe("switching the language in the app", () => {
 
 		await pick("English");
 		expect(container.querySelector(".menu__button").textContent).toBe("Menu");
-		expect([...container.querySelectorAll("[role=menuitemradio][aria-checked=true]")].map((item) => item.textContent))
-			.toContain("English"); // меню осталось открытым, отмечен новый язык
+		expect(container.querySelector(".topbar [role=switch]").getAttribute("aria-checked")).toBe("true");
 		expect(document.documentElement.lang).toBe("en");
 		expect(document.title).toBe(DICT.en["app.title"]);
 		expect(localStorage.getItem(KEY)).toBe("en");

@@ -297,3 +297,28 @@ button.chip { font-family: var(--ff-mono); }
 .tabs__tab.is-on { color: var(--c-strong); border-bottom-color: var(--c-strong); }
 .tabs__tab:focus-visible { outline: 2px solid var(--c-steel); outline-offset: 2px; }
 .editor__tabs { margin-bottom: var(--s-6); }
+
+/* ---- switch (переключатель на два положения) ---- */
+.switch {
+  display: inline-flex; align-items: center; gap: var(--s-2);
+  padding: 0; border: none; background: none; cursor: pointer;
+  font-family: var(--ff-mono); font-size: var(--fs-xs); font-weight: 600; letter-spacing: .08em;
+  color: var(--c-soft);
+}
+.switch__side { transition: color var(--t-fast) ease; }
+.switch__side.is-active { color: var(--c-strong); }
+.switch__track {
+  position: relative; flex: none;
+  width: 28px; height: 16px; border-radius: var(--r-pill);
+  background: var(--c-line);
+  transition: background var(--t-fast) ease;
+}
+.switch__thumb {
+  position: absolute; top: 2px; left: 2px;
+  width: 12px; height: 12px; border-radius: var(--r-pill);
+  background: var(--c-soft);
+  transition: transform var(--t-fast) ease, background var(--t-fast) ease;
+}
+.switch.is-on .switch__track { background: var(--c-strong); }
+.switch.is-on .switch__thumb { transform: translateX(12px); background: var(--c-on-strong); }
+.switch:focus-visible { outline: 2px solid var(--c-steel); outline-offset: 3px; border-radius: var(--r-sm); }

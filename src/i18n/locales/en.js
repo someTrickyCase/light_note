@@ -18,7 +18,6 @@ export const en = {
 	"menu.exportGroup": "Export",
 	"menu.theme": "Theme",
 	"menu.font": "Font",
-	"menu.language": "Language",
 	"appearance.theme.graphite": "Graphite",
 	"appearance.theme.midnight": "Midnight",
 	"appearance.theme.tungsten": "Tungsten",

@@ -18,7 +18,6 @@ export const ru = {
 	"menu.exportGroup": "Экспорт",
 	"menu.theme": "Тема",
 	"menu.font": "Шрифт",
-	"menu.language": "Язык",
 	"appearance.theme.graphite": "Графит",
 	"appearance.theme.midnight": "Полночь",
 	"appearance.theme.tungsten": "Вольфрам",

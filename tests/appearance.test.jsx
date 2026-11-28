@@ -111,10 +111,10 @@ describe("theme and font in the header menu", () => {
 		await run(() => container.querySelector(".menu__button").click());
 		const choice = (label) => [...container.querySelectorAll("[role=menuitemradio]")].find((item) => item.textContent === label);
 		const checked = () => [...container.querySelectorAll("[role=menuitemradio][aria-checked=true]")].map((item) => item.textContent);
-		expect(checked()).toEqual([t("appearance.theme.graphite"), t("appearance.font.sans"), "Русский"]);
+		expect(checked()).toEqual([t("appearance.theme.graphite"), t("appearance.font.sans")]);
 		await run(() => choice(t("appearance.theme.midnight")).click());
 		await run(() => choice(t("appearance.font.serif")).click());
-		expect(checked()).toEqual([t("appearance.theme.midnight"), t("appearance.font.serif"), "Русский"]);
+		expect(checked()).toEqual([t("appearance.theme.midnight"), t("appearance.font.serif")]);
 		expect([root.dataset.theme, root.dataset.font]).toEqual(["midnight", "serif"]);
 		expect(container.querySelector("[role=menu]")).not.toBeNull();
 		// в списке нет значков: только текст из словаря
@@ -241,6 +241,7 @@ describe("contrast of token pairs (WCAG)", () => {
 		["--c-err-ink", "--c-err-bg", 4.5], ["--c-info-ink", "--c-info-bg", 4.5],
 		["--c-err", "--c-surface", 4.5], ["--c-accent", "--c-surface", 3],
 		["--c-chrome-strong", "--c-chrome", 4.5], ["--c-chrome-meta", "--c-chrome", 4.5],
+		["--c-chrome-ink", "--c-chrome", 4.5],
 	];
 	// Старые слабые места светлой темы (и экспорта) — docs/KNOWN_ISSUES.md. Исправите — уберите отсюда.
 	const KNOWN_WEAK = { light: ["--c-on-accent on --c-accent", "--c-accent on --c-surface"] };

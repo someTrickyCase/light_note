@@ -362,3 +362,11 @@
 .toaster__row { display: flex; gap: var(--s-2); align-items: flex-start; }
 .toaster__msg { flex: 1; }
 .toaster__close { background: none; border: 0; color: inherit; cursor: pointer; padding: 0; font-size: var(--fs-md); }
+
+/* язык RU | EN: оба положения «включены», поэтому дорожка одна и та же */
+.topbar__lang .switch__side { color: var(--c-chrome-ink); }
+.topbar__lang .switch__side.is-active { color: var(--c-chrome-strong); }
+.topbar__lang .switch__track,
+.topbar__lang.is-on .switch__track { background: var(--c-chrome-line); }
+.topbar__lang .switch__thumb,
+.topbar__lang.is-on .switch__thumb { background: var(--c-chrome-strong); }
