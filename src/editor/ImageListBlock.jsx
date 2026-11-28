@@ -5,6 +5,7 @@ import { Input } from "../components/Field.jsx";
 import { GroupTitle } from "./GroupTitle.jsx";
 
 const CROSS = String.fromCodePoint(0x27_15);
+const GRID = "doc__images--grid";
 
 function ImageRow({ item, onRow }) {
 	const { t } = useT();
@@ -33,13 +34,14 @@ function ImageRow({ item, onRow }) {
 	);
 }
 
-export function ImageListBlock({ num, title, hint, items, onRow }) {
+export function ImageListBlock({ num, title, hint, items, onRow, grid }) {
+	const rows = items.map((item) =>
+		<ImageRow key={item.id} item={item} onRow={onRow} />);
 	return (
 		<div className="editor__group">
 			<GroupTitle num={num}>{title}</GroupTitle>
 			<div className="editor__stack">
-				{items.map((item) =>
-					<ImageRow key={item.id} item={item} onRow={onRow} />)}
+				{grid ? <div className={GRID}>{rows}</div> : rows}
 				<FileDrop
 					hint={hint}
 					onFiles={(files) => onRow("IMAGES_ADD", {

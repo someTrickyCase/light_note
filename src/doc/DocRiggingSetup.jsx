@@ -7,7 +7,9 @@ import { imageKey } from "../utils/imageKey.js";
 
 export function DocRiggingSetup({ project }) {
 	const { t } = useT();
-	const { time, soffits, crew, plots, cues } = project.departments.rigging;
+	const {
+		time, soffits, crew, plots, gallery, cues,
+	} = project.departments.rigging;
 	if (project.departmentsOff.includes("rigging")) { return null; }
 	return (
 		<>
@@ -34,6 +36,13 @@ export function DocRiggingSetup({ project }) {
 				group="rigging-plots"
 				items={plots}
 				refOf={(id) => imageKey.department("rigging", "plots", id)}
+			/>
+			<DocImageList
+				title={t("doc.section.rigging.gallery")}
+				group="rigging-gallery"
+				items={gallery}
+				refOf={(id) => imageKey.department("rigging", "gallery", id)}
+				grid
 			/>
 			<DocTable
 				title={t("doc.section.rigging.cues")}

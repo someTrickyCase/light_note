@@ -86,10 +86,11 @@ describe("storage: save + load round trip", () => {
 		expect(loadedProject).toEqual(original);
 	});
 
-	it("rigging plots are saved as Blobs under their own keys", async () => {
+	it("rigging plots and gallery are saved as Blobs, own keys", async () => {
 		const rigging = {
 			...emptyRigging(),
 			plots: [{ id: "r1", src: RED, caption: "Act 1" }],
+			gallery: [{ id: "g1", src: BLUE, caption: "" }],
 		};
 		const original = project({
 			departments: { ...emptyProject().departments, rigging },
@@ -99,7 +100,9 @@ describe("storage: save + load round trip", () => {
 		const key = imageKey.department("rigging", "plots", "r1");
 		expect(snapshot.project.departments.rigging.plots[0].src)
 			.toBe(`__blob:${key}`);
-		expect(Object.keys(snapshot.blobs)).toEqual([key]);
+		expect(Object.keys(snapshot.blobs).toSorted()).toEqual([
+			imageKey.department("rigging", "gallery", "g1"), key,
+		]);
 		expect((await loaded()).loadedProject).toEqual(original);
 		await putRaw(undefined, undefined, (t) => {
 			t.objectStore("blobs").clear();

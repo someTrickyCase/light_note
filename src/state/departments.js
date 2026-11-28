@@ -58,6 +58,7 @@ export const migrateRigging = (saved) => ({
 	soffits: rowsOf(saved?.soffits, textRow(SOFFITS)),
 	crew: rowsOf(saved?.crew, textRow(CREW)),
 	plots: imagesOf(saved?.plots),
+	gallery: imagesOf(saved?.gallery),
 	cues: rowsOf(saved?.cues, textRow(RIGGING_CUES)),
 	notes: textOf(saved?.notes),
 });

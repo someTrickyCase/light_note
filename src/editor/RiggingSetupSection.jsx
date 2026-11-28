@@ -13,7 +13,7 @@ import { ImageListBlock } from "./ImageListBlock.jsx";
 export function RiggingSetupSection() {
 	const { t } = useT();
 	const {
-		time, soffits, crew, plots, cues,
+		time, soffits, crew, plots, gallery, cues,
 	} = useProject().departments.rigging;
 	const dispatch = useDispatch();
 	const rowsOf = (list) => (type, rest) =>
@@ -58,8 +58,16 @@ export function RiggingSetupSection() {
 				items={plots}
 				onRow={rowsOf("plots")}
 			/>
-			<TableBlock
+			<ImageListBlock
 				num="5"
+				title={t("rigging.gallery")}
+				hint={t("rigging.plots.help")}
+				items={gallery}
+				onRow={rowsOf("gallery")}
+				grid
+			/>
+			<TableBlock
+				num="6"
 				prefix="rigging.cues"
 				rows={cues}
 				columns={RIGGING_CUE_COLUMNS}

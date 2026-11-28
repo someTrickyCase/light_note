@@ -24,7 +24,8 @@ export function emptyVideo() {
 
 export function emptyRigging() {
   return {
-    time: "", soffits: [], crew: [], plots: [], cues: [], notes: "",
+    time: "", soffits: [], crew: [], plots: [], gallery: [], cues: [],
+    notes: "",
   };
 }
 

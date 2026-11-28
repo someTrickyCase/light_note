@@ -29,9 +29,10 @@ function chooseFiles(input, files) {
 afterEach(() => vi.restoreAllMocks());
 
 describe("rigging model", () => {
-	it("an empty rigging part: time, soffits, crew, plots, cues, notes", () => {
+	it("an empty rigging part: every block, empty", () => {
 		expect(emptyRigging()).toEqual({
-			time: "", soffits: [], crew: [], plots: [], cues: [], notes: "",
+			time: "", soffits: [], crew: [], plots: [], gallery: [], cues: [],
+			notes: "",
 		});
 	});
 
@@ -41,11 +42,14 @@ describe("rigging model", () => {
 		const crew = [{ id: "c1", role: "Rigger", qty: 4 }, null];
 		const cues = [{ id: "q1", num: 1, when: "Act 2", what: "Fly in" }, []];
 		const plots = [{ id: "p1", src: PNG, caption: 2, x: 1 }, { caption: "a" }];
-		expect(migrateRigging({ time: 3, soffits, crew, plots, cues })).toEqual({
+		const gallery = [{ id: "g1", src: PNG }, { src: 7 }];
+		const saved = { time: 3, soffits, crew, plots, gallery, cues };
+		expect(migrateRigging(saved)).toEqual({
 			time: "3",
 			soffits: [{ id: "s1", name: "1", height: "8.5" }],
 			crew: [{ id: "c1", role: "Rigger", qty: "4" }],
 			plots: [{ id: "p1", src: PNG, caption: "2" }],
+			gallery: [{ id: "g1", src: PNG, caption: "" }],
 			cues: [{ id: "q1", num: "1", when: "Act 2", what: "Fly in" }],
 			notes: "",
 		});
@@ -77,7 +81,8 @@ describe("rigging tab", () => {
 		return { editor, headings, section, save };
 	}
 
-	it("reads 1 setup, 2 soffits, 3 crew, 4 plots, 5 cues, 6 notes", async () => {
+	it("reads 1 setup, 2 soffits, 3 crew, 4 plots, 5 gallery, 6 cues, 7 notes",
+		async () => {
 		const { editor } = await mountApp();
 		const titles = [...editor.querySelectorAll(".editor__title")]
 			.map((title) => title.textContent);
@@ -86,8 +91,9 @@ describe("rigging tab", () => {
 			`2${ru["rigging.soffits.title"]}`,
 			`3${ru["rigging.crew"]}`,
 			`4${ru["rigging.plots"]}`,
-			`5${ru["rigging.cues.title"]}`,
-			`6${ru["rigging.notes"]}`,
+			`5${ru["rigging.gallery"]}`,
+			`6${ru["rigging.cues.title"]}`,
+			`7${ru["rigging.notes"]}`,
 		]);
 		expect(editor.textContent).not.toContain(ru["dept.soon.title"]);
 	});
@@ -132,25 +138,30 @@ describe("rigging tab", () => {
 		]);
 	});
 
-	it("plots: any number, each with a caption, in the document", async () => {
+	it.each([["plots", 0], ["gallery", 1]])("%s: any number, captions, document",
+		async (list, fileInput) => {
 		const { editor, section, save } = await mountApp();
-		await chooseFiles(editor.querySelector("input[type=file]"), [
+		const input = editor.querySelectorAll("input[type=file]")[fileInput];
+		const block = input.closest(".editor__group");
+		await chooseFiles(input, [
 			pngFile("act1.png", "#c00"), pngFile("act2.png", "#00c"),
 		]);
-		await waitFor(() => expect(editor.querySelectorAll(".plot-row"))
+		await waitFor(() => expect(block.querySelectorAll(".plot-row"))
 			.toHaveLength(2));
-		const captions = editor.querySelectorAll(".plot-row input");
+		const captions = block.querySelectorAll(".plot-row input");
 		await userEvent.fill(captions[0], "Act 1");
 		await userEvent.fill(captions[1], "Act 2");
 		await settle(50);
-		const figures = section("plots").querySelectorAll("figure");
+		const figures = section(list).querySelectorAll("figure");
+		expect(Boolean(section(list).querySelector(".doc__images--grid")))
+			.toBe(list === "gallery");
 		expect([...figures].map((figure) => figure.textContent))
 			.toEqual(["Act 1", "Act 2"]);
 		expect(figures[0].querySelector("img").src).toMatch(/^data:image\/png/);
-		const saved = save.mock.lastCall[0].departments.rigging.plots;
-		expect(saved.map((plot) => plot.caption)).toEqual(["Act 1", "Act 2"]);
-		await run(() => editor.querySelector(".plot-row button").click());
-		expect(section("plots").querySelectorAll("figure")).toHaveLength(1);
+		const saved = save.mock.lastCall[0].departments.rigging[list];
+		expect(saved.map((item) => item.caption)).toEqual(["Act 1", "Act 2"]);
+		await run(() => block.querySelector(".plot-row button").click());
+		expect(section(list).querySelectorAll("figure")).toHaveLength(1);
 	});
 
 	it("the moment and the action are text areas across the row", async () => {

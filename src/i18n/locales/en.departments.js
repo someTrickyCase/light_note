@@ -34,6 +34,7 @@ export const enDepartments = {
 	"rigging.crew": "Crew by role",
 	"rigging.plots": "Plots",
 	"rigging.plots.help": "PNG · JPG · any number, each with a caption",
+	"rigging.gallery": "Photo gallery",
 	"rigging.cues.title": "Cue list",
 	"rigging.cues.add": "Add cue",
 	"rigging.cues.empty": "No cues yet",
@@ -49,6 +50,7 @@ export const enDepartments = {
 	"doc.section.rigging.soffits": "Rigging: soffit heights",
 	"doc.section.rigging.crew": "Rigging: crew",
 	"doc.section.rigging.plots": "Rigging: plots",
+	"doc.section.rigging.gallery": "Rigging: photos",
 	"doc.section.rigging.cues": "Rigging: cue list",
 	"doc.section.rigging.notes": "Rigging: notes",
 };
