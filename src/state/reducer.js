@@ -37,6 +37,14 @@ const newCue = (cueNumber) => ({ id: uid(), num: cueNumber, name: "", info: "", 
 const withStaff = (state, staff) => ({ ...state, times: { ...state.times, staff } });
 const withPlot = (state, which, value) => ({ ...state, plots: { ...state.plots, [which]: value } });
 
+const withVideo = (state, patch) => ({
+  ...state,
+  departments: {
+    ...state.departments,
+    video: { ...state.departments.video, ...patch },
+  },
+});
+
 const HANDLERS = new Map(Object.entries({
   META: (state, a) => ({ ...state, meta: { ...state.meta, ...a.patch } }),
   TIMES: (state, a) => ({ ...state, times: { ...state.times, ...a.patch } }),
@@ -92,6 +100,10 @@ const HANDLERS = new Map(Object.entries({
       fade: c.fade || "",
       trigger: c.trigger || "Go",
     })),
+  }),
+
+  VIDEO_SETUP: (state, a) => withVideo(state, {
+    setup: { ...state.departments.video.setup, ...a.patch },
   }),
 
   DEPT_TOGGLE: (state, a) => {

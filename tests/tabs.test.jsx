@@ -121,8 +121,8 @@ describe("editor: department tabs", () => {
 
 	it("another department shows a 'coming soon' note; back to Lighting keeps the data", async () => {
 		const { editor, tab, panel, openPanel } = await mountApp();
-		await run(() => tab("video").click());
-		expect(openPanel()).toBe("dept-tab-video");
+		await run(() => tab("sound").click());
+		expect(openPanel()).toBe("dept-tab-sound");
 		expect(panel().textContent).toContain(t("dept.soon.title"));
 		expect(editor.querySelector("input[value='Hamlet']")).toBeNull();
 		await run(() => tab("lighting").click());

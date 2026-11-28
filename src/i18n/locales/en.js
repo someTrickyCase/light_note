@@ -70,6 +70,18 @@ export const en = {
 	"dept.soon.title": "Coming soon",
 	"dept.soon.text": "This department is still being built. For now, fill in Lighting.",
 
+	"video.setup": "Setup",
+	"video.setup.time": "Setup time",
+	"video.setup.time.ph": "e.g. 2 h",
+	"video.setup.crew": "Crew",
+	"video.setup.crew.ph": "e.g. 2 video techs",
+	"video.setup.server": "Media server",
+	"video.setup.server.ph": "e.g. QLab, Resolume",
+	"video.setup.source": "Source location",
+	"video.setup.source.ph": "e.g. stored in the general show folder",
+	"video.setup.notes": "Notes",
+	"video.setup.notes.ph": "Anything the video crew should know",
+
 	"editor.heading": "Show details",
 	"editor.meta": "General",
 	"editor.times": "Time",
@@ -218,6 +230,7 @@ export const en = {
 	"doc.section.fixtures": "Additional fixtures",
 	"doc.section.cues": "Cue list",
 	"doc.section.commentary": "Designer's notes",
+	"doc.section.video.setup": "Video: setup",
 	"doc.foot.left": (name) => name || "Untitled",
 	"doc.foot.right": "",
 

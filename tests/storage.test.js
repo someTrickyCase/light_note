@@ -583,7 +583,7 @@ describe("storage: schema v3 to v4 (video part)", () => {
 		});
 		const { loadedProject, errors } = await loaded();
 		expect(errors).toEqual([]);
-		expect(loadedProject.version).toBe(4);
+		expect(loadedProject.version).toBe(SCHEMA_VERSION);
 		expect(loadedProject.departments.video).toEqual(emptyVideo());
 	});
 });

@@ -30,6 +30,8 @@ export default defineConfig({
 				"src/state/storage.js",
 				"src/state/model.js",
 				"src/state/departments.js",
+				"src/editor/VideoSetupSection.jsx",
+				"src/doc/DocVideoSetup.jsx",
 				"src/state/idb.js",
 				"src/utils/storageQuota.js",
 				"src/utils/useSpaceWarning.js",

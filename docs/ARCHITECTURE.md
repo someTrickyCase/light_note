@@ -32,11 +32,15 @@ src/
 ├── editor/                  # LEFT panel: input forms, read useProject(), write useDispatch()
 │   ├── MetaSection, TimesSection, StaffSection, PlotsSection,
 │   ├── GallerySection, FixturesSection, CuesSection, CommentarySection
+│   ├── VideoSetupSection    # Video tab: setup time, crew, media server, source location, notes
+│   │                        # every notes field uses MarkdownEditor (exported by CommentarySection)
 │   └── GroupTitle.jsx
 ├── doc/                     # RIGHT panel: the document. Pure function of `project`
 │   ├── DocumentView.jsx     # composes all Doc* sections; used by preview AND export
 │   ├── DocHeader, DocTimes, DocStaff, DocPlots, DocGallery,
 │   ├── DocFixtures, DocCues, DocCommentary, DocFooter
+│   ├── DocVideoSetup        # "Video: setup" tiles + source location + notes; hidden when empty or Video is off
+│   │                        # notes render with MarkdownText (exported by DocCommentary)
 │   ├── ZoomImage.jsx        # <button class="doc__zoom" data-title data-caption> around an image; opens the Lightbox
 │   └── markdown.js          # tiny markdown → HTML renderer for commentary (escapes HTML first)
 ├── state/
@@ -100,7 +104,7 @@ Defined in `state/model.js#emptyProject`:
 
 ```js
 {
-  version: 4,                                                          // SCHEMA_VERSION
+  version: 5,                                                          // SCHEMA_VERSION
   meta:     { showName, venue, date, ld, director, console, logo },   // logo: dataURL | null
   times:    { installation, focus, runtime, staff: [{ id, role, qty }] },
   plots:    { base, show },                                           // dataURL | null
@@ -113,11 +117,11 @@ Defined in `state/model.js#emptyProject`:
 }
 ```
 
-The video part (v4, `emptyVideo()` in `model.js`; every value is text except `qty`):
+The video part (v4, v5 added `setup.source`; `emptyVideo()` in `model.js`; every value is text except `qty`):
 
 ```js
 video: {
-  setup:     { time, crew, server, notes },
+  setup:     { time, crew, server, source, notes },                   // source: where the files are, plain text
   equipment: [{ id, device, qty, position, specs, power, notes }],    // qty: number
   plot:      [{ id, src, caption }],                                  // images only
   content:   [{ id, file, format, length, output, notes }],          // metadata only, never the media file
@@ -125,7 +129,7 @@ video: {
 }
 ```
 
-The top-level fields above **are** the Lighting department; `DEPARTMENTS` in `model.js` lists all four in tab order. Schema history: v1 → v2 added `departments` (migration in `storage.js#migrateProject`: missing or broken → empty, unknown names dropped); v2 → v3 added `departmentsOff` (`state/departments.js#migrateDepartmentsOff`: not a list → `[]`, unknown names and repeats dropped, kept in tab order; all four off → `[]`); v3 → v4 gave the video part its shape (`departments.js#migrateVideo`: known fields only, as text, every row gets an `id`, broken rows and plot items without an image dropped).
+The top-level fields above **are** the Lighting department; `DEPARTMENTS` in `model.js` lists all four in tab order. Schema history: v1 → v2 added `departments` (migration in `storage.js#migrateProject`: missing or broken → empty, unknown names dropped); v2 → v3 added `departmentsOff` (`state/departments.js#migrateDepartmentsOff`: not a list → `[]`, unknown names and repeats dropped, kept in tab order; all four off → `[]`); v3 → v4 gave the video part its shape (`departments.js#migrateVideo`: known fields only, as text, every row gets an `id`, broken rows and plot items without an image dropped); v4 → v5 added `video.setup.source` (the same `migrateVideo` fills it with "").
 
 In memory, `src` / `plots.*` / `meta.logo` are always dataURLs. Only the **saved** JSON holds markers `"__blob:<key>"` instead (see below).
 
@@ -203,7 +207,7 @@ The document grows into a show passport with four departments: **Lighting** (tod
 
 - **Output:** Print and Export open a dialog with a checkbox per department. All ticked = the full passport; one ticked = a document for that department only. Departments with no content start unticked.
 - **Incomplete parts are hidden silently:** an empty block or an empty department doesn't appear in the document. No warnings.
-- **Editor tabs** (`Editor` in `App.jsx`, `components/Tabs.jsx`): one tab per entry of `DEPARTMENTS`. Lighting shows today's sections; a department without blocks yet shows a "coming soon" note. The chosen tab is React state only: not project data, not saved.
+- **Editor tabs** (`Editor` in `App.jsx`, `components/Tabs.jsx`): one tab per entry of `DEPARTMENTS`. Each department's editor comes from `DEPARTMENT_EDITORS` (Lighting: today's sections; Video: its blocks); a department without blocks yet shows a "coming soon" note. The chosen tab is React state only: not project data, not saved.
 - **On/off per project** (#45): the burger menu has a "Departments" part with a checkbox per department (`DEPT_TOGGLE` in `reducer.js`). Any department can be off, Lighting too, but at least one stays on: the last one on has a disabled checkbox and the reducer refuses to switch it off. An off department's tab is hidden (if it was open, the editor opens the first one still on) and it is left out of the output; its data is kept.
 - Video, Sound and Rigging are built from a reusable table block and gallery block (#19).
 

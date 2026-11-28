@@ -23,6 +23,7 @@ import { FixturesSection } from "./editor/FixturesSection.jsx";
 import { CuesSection } from "./editor/CuesSection.jsx";
 import { CommentarySection } from "./editor/CommentarySection.jsx";
 import { StaffSection } from "./editor/StaffSection.jsx";
+import { VideoSetupSection } from "./editor/VideoSetupSection.jsx";
 
 import { DocumentView } from "./doc/DocumentView.jsx";
 
@@ -43,6 +44,18 @@ function LightingEditor() {
 	);
 }
 
+function VideoEditor() {
+	const { t } = useT();
+	return (
+		<>
+			<h1 className="doc__title editor__heading">{t("dept.video")}</h1>
+			<VideoSetupSection />
+		</>
+	);
+}
+
+const DEPARTMENT_EDITORS = { lighting: LightingEditor, video: VideoEditor };
+
 function ComingSoon() {
 	const { t } = useT();
 	return <EmptyState title={t("dept.soon.title")}>{t("dept.soon.text")}</EmptyState>;
@@ -60,6 +73,7 @@ function Editor() {
 	const department = visible.includes(chosenDepartment)
 		? chosenDepartment
 		: visible[0];
+	const DepartmentEditor = DEPARTMENT_EDITORS[department] ?? ComingSoon;
 	const tabs = visible.map((id) => ({ id, label: t(`dept.${id}`) }));
 	return (
 		<aside className="editor">
@@ -72,7 +86,7 @@ function Editor() {
 				className="editor__tabs"
 			/>
 			<div role="tabpanel" id={`dept-panel-${department}`} aria-labelledby={`dept-tab-${department}`}>
-				{department === "lighting" ? <LightingEditor /> : <ComingSoon />}
+				<DepartmentEditor />
 			</div>
 		</aside>
 	);
