@@ -293,6 +293,21 @@ describe("Menu: flyout submenus", () => {
 		expect(container.querySelector("[role=menu]")).not.toBeNull();
 	});
 
+	it("a checkbox item is plain text: bold and accent when on", async () => {
+		const items = [
+			{ label: "On", checked: true, checkbox: true, onSelect: () => {} },
+			{ label: "Off", checked: false, checkbox: true, onSelect: () => {} },
+		];
+		const { container } = render(<Menu label="Menu" items={items} />);
+		await run(() => container.querySelector(".menu__button").click());
+		const [on, off] = container.querySelectorAll("[role=menuitemcheckbox]");
+		const marker = (element) => getComputedStyle(element, "::before").content;
+		expect([marker(on), marker(off)]).toEqual(["none", "none"]);
+		expect(getComputedStyle(on).fontWeight).toBe("700");
+		expect(getComputedStyle(off).fontWeight).not.toBe("700");
+		expect(getComputedStyle(on).color).not.toBe(getComputedStyle(off).color);
+	});
+
 	it("an action in a flyout runs and closes everything; a choice keeps it open and is marked", async () => {
 		const { container, button, parent, flyout, calls } = setup();
 		await run(() => button.click());
