@@ -8,7 +8,8 @@ import { DocCues } from "./DocCues.jsx";
 import { DocCommentary } from "./DocCommentary.jsx";
 import { DocVideoSetup } from "./DocVideoSetup.jsx";
 import { DocVideoCues } from "./DocVideoCues.jsx";
-import { DocVideoNotes } from "./DocVideoNotes.jsx";
+import { DocDepartmentNotes } from "./DocDepartmentNotes.jsx";
+import { DocRiggingSetup } from "./DocRiggingSetup.jsx";
 import { DocFooter } from "./DocFooter.jsx";
 
 export function DocumentView({ project }) {
@@ -24,7 +25,9 @@ export function DocumentView({ project }) {
       <DocCommentary project={project} />
       <DocVideoSetup project={project} />
       <DocVideoCues project={project} />
-      <DocVideoNotes project={project} />
+      <DocDepartmentNotes project={project} department="video" />
+      <DocRiggingSetup project={project} />
+      <DocDepartmentNotes project={project} department="rigging" />
       <DocFooter project={project} />
     </article>
   );

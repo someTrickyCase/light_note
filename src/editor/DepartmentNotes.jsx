@@ -3,17 +3,18 @@ import { useDispatch, useProject } from "../state/ProjectProvider.jsx";
 import { MarkdownEditor } from "./CommentarySection.jsx";
 import { GroupTitle } from "./GroupTitle.jsx";
 
-export function VideoNotesSection() {
+export function DepartmentNotes({ department, num }) {
 	const { t } = useT();
-	const { notes } = useProject().departments.video;
+	const { notes } = useProject().departments[department];
 	const dispatch = useDispatch();
 	return (
 		<div className="editor__group">
-			<GroupTitle num="3">{t("video.notes")}</GroupTitle>
+			<GroupTitle num={num}>{t(`${department}.notes`)}</GroupTitle>
 			<MarkdownEditor
 				value={notes}
-				onChange={(value) => dispatch({ type: "VIDEO_NOTES", value })}
-				placeholder={t("video.notes.ph")}
+				onChange={(value) =>
+					dispatch({ type: "DEPT_NOTES", department, value })}
+				placeholder={t(`${department}.notes.ph`)}
 				rows={6}
 			/>
 		</div>

@@ -1,5 +1,12 @@
-import { DEPARTMENTS, emptyProject, emptyVideo, uid } from "./model.js";
+import {
+	DEPARTMENTS,
+	emptyProject,
+	emptyRigging,
+	emptyVideo,
+	uid,
+} from "./model.js";
 import { VIDEO_CUE_COLUMNS } from "../doc/videoColumns.js";
+import { SOFFIT_COLUMNS } from "../doc/riggingColumns.js";
 
 const isPlainObject = (value) =>
 	typeof value === "object" && value !== null && !Array.isArray(value);
@@ -20,10 +27,23 @@ const textRow = (fields) => (saved) =>
 const VIDEO_SETUP = ["time", "crew", "server", "source"];
 const VIDEO_EQUIPMENT = ["device", "position", "specs", "power", "notes"];
 const VIDEO_CONTENT = ["file", "format", "length", "output", "notes"];
-const VIDEO_CUES = VIDEO_CUE_COLUMNS.map((column) => column.key);
-const VIDEO_ROWS = { cues: VIDEO_CUES };
+const keysOf = (columns) => columns.map((column) => column.key);
+const VIDEO_CUES = keysOf(VIDEO_CUE_COLUMNS);
+const SOFFITS = keysOf(SOFFIT_COLUMNS);
+const ROW_FIELDS = {
+	video: { cues: VIDEO_CUES },
+	rigging: { soffits: SOFFITS },
+};
 
-export const newVideoRow = (list) => textRow(VIDEO_ROWS[list])({});
+export const newRow = (department, list) =>
+	textRow(ROW_FIELDS[department][list])({});
+
+export const migrateRigging = (saved) => ({
+	...emptyRigging(),
+	time: textOf(saved?.time),
+	soffits: rowsOf(saved?.soffits, textRow(SOFFITS)),
+	notes: textOf(saved?.notes),
+});
 
 const equipmentRow = (saved) =>
 	({ ...textRow(VIDEO_EQUIPMENT)(saved), qty: Number(saved.qty) || 1 });
@@ -52,6 +72,7 @@ export function migrateDepartments(saved) {
 		if (isPlainObject(saved?.[name])) { departments[name] = saved[name]; }
 	}
 	departments.video = migrateVideo(departments.video);
+	departments.rigging = migrateRigging(departments.rigging);
 	return departments;
 }
 

@@ -20,7 +20,8 @@ const withCues = (cues) => ({
 	video: { ...emptyVideo(), cues },
 });
 
-describe("reducer: video rows", () => {
+describe("reducer: department rows", () => {
+	const CUES = { department: "video", list: "cues" };
 	const act = (state, action) => projectReducer(state, action);
 	const cuesOf = (state) => state.departments.video.cues;
 
@@ -30,13 +31,13 @@ describe("reducer: video rows", () => {
 			{ id: "b", num: "2" },
 		]) };
 		state = act(state, {
-			type: "VIDEO_ROW_UPDATE", list: "cues", id: "b", patch: { num: "1.5" },
+			type: "DEPT_ROW_UPDATE", ...CUES, id: "b", patch: { num: "1.5" },
 		});
-		const moveUp = { type: "VIDEO_ROW_MOVE", list: "cues", id: "b", step: -1 };
+		const moveUp = { type: "DEPT_ROW_MOVE", ...CUES, id: "b", step: -1 };
 		state = act(state, moveUp);
 		expect(cuesOf(state).map((cue) => cue.num)).toEqual(["1.5", "1"]);
 		expect(act(state, moveUp)).toBe(state);
-		state = act(state, { type: "VIDEO_ROW_DELETE", list: "cues", id: "a" });
+		state = act(state, { type: "DEPT_ROW_DELETE", ...CUES, id: "a" });
 		expect(cuesOf(state).map((cue) => cue.id)).toEqual(["b"]);
 	});
 });
