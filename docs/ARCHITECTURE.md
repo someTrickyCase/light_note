@@ -24,6 +24,7 @@ src/
 │   ├── ConfirmButton.jsx    # two-click confirm (used instead of window.confirm)
 │   ├── ChoiceDialog.jsx     # modal question on <dialog> with several choices + cancel
 │   ├── Menu.jsx             # dropdown menu: button + role="menu", full keyboard support
+│   ├── Tabs.jsx             # WAI-ARIA tabs (← → wrap, Home/End); the caller renders the panel
 │   ├── FileDrop.jsx         # drag & drop / picker; files as is (no compression) + pixel size
 │   ├── GrowTextarea.jsx     # auto-height textarea (forwardRef)
 │   ├── Lightbox.jsx         # full-screen carousel on <dialog>: ‹ › / ← → / swipe, wraps around
@@ -188,6 +189,7 @@ The document grows into a show passport with four departments: **Lighting** (tod
 
 - **Output:** Print and Export open a dialog with a checkbox per department. All ticked = the full passport; one ticked = a document for that department only. Departments with no content start unticked.
 - **Incomplete parts are hidden silently:** an empty block or an empty department doesn't appear in the document. No warnings.
+- **Editor tabs** (`Editor` in `App.jsx`, `components/Tabs.jsx`): one tab per entry of `DEPARTMENTS`. Lighting shows today's sections; a department without blocks yet shows a "coming soon" note. The chosen tab is React state only: not project data, not saved.
 - **On/off per project** (#45): a show can switch a department off (Lighting is always on). Its tab is hidden in the editor and it is left out of the output; its data is kept.
 - Video, Sound and Rigging are built from a reusable table block and gallery block (#19).
 

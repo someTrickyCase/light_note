@@ -1,4 +1,4 @@
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { I18nProvider, useT } from "./i18n/I18nProvider.jsx";
 import {
 	ProjectProvider,
@@ -6,10 +6,13 @@ import {
 	useProjectLoading,
 } from "./state/ProjectProvider.jsx";
 import { storage } from "./state/storage.js";
+import { DEPARTMENTS } from "./state/model.js";
 import { pushToast } from "./utils/toast.js";
 import { useSpaceWarning } from "./utils/useSpaceWarning.js";
 
 import { Toaster } from "./components/Toaster.jsx";
+import { Tabs } from "./components/Tabs.jsx";
+import { EmptyState } from "./components/EmptyState.jsx";
 import { Topbar } from "./Topbar.jsx";
 
 import { MetaSection } from "./editor/MetaSection.jsx";
@@ -23,14 +26,10 @@ import { StaffSection } from "./editor/StaffSection.jsx";
 
 import { DocumentView } from "./doc/DocumentView.jsx";
 
-function Editor() {
+function LightingEditor() {
 	const { t } = useT();
-	const loading = useProjectLoading();
-	if (loading) {
-		return <aside className="editor editor__loading">{t("app.loading")}</aside>;
-	}
 	return (
-		<aside className="editor">
+		<>
 			<h1 className="doc__title editor__heading">{t("editor.heading")}</h1>
 			<MetaSection />
 			<TimesSection />
@@ -40,6 +39,31 @@ function Editor() {
 			<FixturesSection />
 			<CuesSection />
 			<CommentarySection />
+		</>
+	);
+}
+
+// Отделы, у которых ещё нет своих блоков (появятся в эпиках #25, #32, #38)
+function ComingSoon() {
+	const { t } = useT();
+	return <EmptyState title={t("dept.soon.title")}>{t("dept.soon.text")}</EmptyState>;
+}
+
+function Editor() {
+	const { t } = useT();
+	const loading = useProjectLoading();
+	// выбранная вкладка — настройка интерфейса, не данные проекта
+	const [department, setDepartment] = useState(DEPARTMENTS[0]);
+	if (loading) {
+		return <aside className="editor editor__loading">{t("app.loading")}</aside>;
+	}
+	const tabs = DEPARTMENTS.map((id) => ({ id, label: t(`dept.${id}`) }));
+	return (
+		<aside className="editor">
+			<Tabs label={t("dept.tabs")} idPrefix="dept" tabs={tabs} active={department} onChange={setDepartment} className="editor__tabs" />
+			<div role="tabpanel" id={`dept-panel-${department}`} aria-labelledby={`dept-tab-${department}`}>
+				{department === "lighting" ? <LightingEditor /> : <ComingSoon />}
+			</div>
 		</aside>
 	);
 }

@@ -275,3 +275,7 @@ button.chip { font-family: var(--ff-mono); }
   .menu__list { left: 0; right: auto; width: 100%; }
   .choice-dialog__actions { flex-direction: column; }
 }
+
+/* ---- tabs (вкладки отделов) ---- */
+.tabs { display: flex; flex-wrap: wrap; gap: var(--s-2); }
+.editor__tabs { margin-bottom: var(--s-6); }

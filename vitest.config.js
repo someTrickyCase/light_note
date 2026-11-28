@@ -42,6 +42,7 @@ export default defineConfig({
 				"src/i18n/translate.js",
 				"src/doc/DocHeader.jsx",
 				"src/components/Menu.jsx",
+				"src/components/Tabs.jsx",
 				"src/components/ChoiceDialog.jsx",
 				"src/Topbar.jsx",
 				"src/utils/exportHtml.jsx",
