@@ -44,11 +44,21 @@ const ROW_FIELDS = {
 export const newRow = (department, list) =>
 	textRow(ROW_FIELDS[department][list])({});
 
+const imageItem = (saved) =>
+	({ id: saved.id || uid(), src: saved.src, caption: textOf(saved.caption) });
+
+export const newImage = (source) => imageItem({ src: source });
+
+const imagesOf = (saved) =>
+	rowsOf(saved, imageItem).filter((item) => typeof item.src === "string");
+
 export const migrateRigging = (saved) => ({
 	...emptyRigging(),
 	time: textOf(saved?.time),
 	soffits: rowsOf(saved?.soffits, textRow(SOFFITS)),
 	crew: rowsOf(saved?.crew, textRow(CREW)),
+	plots: imagesOf(saved?.plots),
+	gallery: imagesOf(saved?.gallery),
 	cues: rowsOf(saved?.cues, textRow(RIGGING_CUES)),
 	notes: textOf(saved?.notes),
 });
@@ -56,23 +66,15 @@ export const migrateRigging = (saved) => ({
 const equipmentRow = (saved) =>
 	({ ...textRow(VIDEO_EQUIPMENT)(saved), qty: Number(saved.qty) || 1 });
 
-const plotItem = (saved) =>
-	({ id: saved.id || uid(), src: saved.src, caption: textOf(saved.caption) });
-
-export function migrateVideo(saved) {
-	const plot = Array.isArray(saved?.plot)
-		? saved.plot.filter((item) => typeof item?.src === "string")
-		: [];
-	return {
-		...emptyVideo(),
-		setup: textFields(saved?.setup, VIDEO_SETUP),
-		equipment: rowsOf(saved?.equipment, equipmentRow),
-		plot: plot.map((item) => plotItem(item)),
-		content: rowsOf(saved?.content, textRow(VIDEO_CONTENT)),
-		cues: rowsOf(saved?.cues, textRow(VIDEO_CUES)),
-		notes: textOf(saved?.notes ?? saved?.setup?.notes),
-	};
-}
+export const migrateVideo = (saved) => ({
+	...emptyVideo(),
+	setup: textFields(saved?.setup, VIDEO_SETUP),
+	equipment: rowsOf(saved?.equipment, equipmentRow),
+	plot: imagesOf(saved?.plot),
+	content: rowsOf(saved?.content, textRow(VIDEO_CONTENT)),
+	cues: rowsOf(saved?.cues, textRow(VIDEO_CUES)),
+	notes: textOf(saved?.notes ?? saved?.setup?.notes),
+});
 
 export function migrateDepartments(saved) {
 	const departments = emptyProject().departments;

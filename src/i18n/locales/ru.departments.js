@@ -32,6 +32,9 @@ export const ruDepartments = {
 	"rigging.soffits.col.name": "Софит",
 	"rigging.soffits.col.height": "Высота",
 	"rigging.crew": "Персонал по специальностям",
+	"rigging.plots": "Планировки",
+	"rigging.plots.help": "PNG · JPG · сколько угодно, у каждой своя подпись",
+	"rigging.gallery": "Фотогалерея",
 	"rigging.cues.title": "Список перемен",
 	"rigging.cues.add": "Добавить перемену",
 	"rigging.cues.empty": "Перемен пока нет",
@@ -46,6 +49,8 @@ export const ruDepartments = {
 	"doc.section.rigging.setup": "Монтировка: монтаж",
 	"doc.section.rigging.soffits": "Монтировка: высота софитов",
 	"doc.section.rigging.crew": "Монтировка: персонал",
+	"doc.section.rigging.plots": "Монтировка: планировки",
+	"doc.section.rigging.gallery": "Монтировка: фото",
 	"doc.section.rigging.cues": "Монтировка: список перемен",
 	"doc.section.rigging.notes": "Монтировка: заметки",
 };

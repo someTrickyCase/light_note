@@ -73,6 +73,14 @@
 .doc__plot { margin-bottom: var(--s-6); }
 .doc__plot img { width: 100%; height: auto; display: block; }
 .doc__plot-cap { margin-top: 8px; font-family: var(--ff-mono); font-size: var(--fs-xs); color: var(--c-soft); text-transform: uppercase; letter-spacing: .05em; }
+.doc__images--grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+  gap: var(--s-3);
+  align-items: start;
+}
+.doc__images--grid .doc__plot { margin-bottom: 0; }
+.doc__images--grid img { aspect-ratio: 4 / 3; object-fit: contain; }
 
 /* кнопка-обёртка картинки: клик/Enter открывает lightbox (и в превью, и в экспорте) */
 .doc__zoom { display: block; width: 100%; padding: 0; border: 0; background: none; cursor: zoom-in; }

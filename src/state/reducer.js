@@ -5,7 +5,7 @@
 // =====================================================================
 
 import { uid, emptyProject, DEPARTMENTS } from "./model.js";
-import { newRow } from "./departments.js";
+import { newImage, newRow } from "./departments.js";
 
 // Извлекает имя из имени файла для авто-заполнения поля "название".
 // "Mac_Quantum_05.jpg" → "Mac Quantum 05"
@@ -117,6 +117,8 @@ const HANDLERS = new Map(Object.entries({
     withDepartment(state, a.department, { notes: a.value }),
   DEPT_ROW_ADD: (state, a) => withRows(state, a, (rows) =>
     [...rows, newRow(a.department, a.list)]),
+  DEPT_ROW_IMAGES_ADD: (state, a) => withRows(state, a, (rows) =>
+    [...rows, ...a.sources.map((source) => newImage(source))]),
   DEPT_ROW_UPDATE: (state, a) => withRows(state, a, (rows) =>
     patchById(rows, a.id, a.patch)),
   DEPT_ROW_DELETE: (state, a) => withRows(state, a, (rows) =>

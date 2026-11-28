@@ -33,7 +33,8 @@ src/
 │   ├── MetaSection, TimesSection, StaffSection (CrewBlock: role + qty list with a total, any department), PlotsSection,
 │   ├── GallerySection, FixturesSection, CuesSection, CommentarySection
 │   ├── VideoSetupSection    # Video tab, 1: setup time, crew, media server, source location (2 VideoCuesSection, 3 DepartmentNotes)
-│   ├── RiggingSetupSection  # Rigging tab, 1: time to rig, 2: soffit heights (TableBlock), 3: crew (CrewBlock), 4: cue list (TableBlock), 5: DepartmentNotes
+│   ├── RiggingSetupSection  # Rigging tab, 1: time to rig, 2: soffit heights (TableBlock), 3: crew (CrewBlock), 4: plots, 5: gallery (ImageListBlock), 6: cue list (TableBlock), 7: DepartmentNotes
+│   ├── ImageListBlock.jsx   # any number of images with captions (drop / pick, caption, delete; `grid` = tiles); DEPT_ROW_IMAGES_ADD
 │   ├── DepartmentNotes.jsx  # numbered markdown notes block of any department (DEPT_NOTES)
 │   ├── TableBlock.jsx       # reusable list editor: rows fold open, add / edit / move / delete; `long` columns are multi-line and take the whole row; labels from one i18n prefix (VideoCuesSection, RiggingSetupSection use it; rows change via DEPT_ROW_*)
 │   │                        # every notes field uses MarkdownEditor (exported by CommentarySection)
@@ -44,7 +45,8 @@ src/
 │   ├── DocFixtures, DocCues, DocCommentary, DocFooter
 │   ├── DocTable.jsx         # reusable document table, empty columns hidden (DocVideoCues, DocRiggingSetup use it; columns in videoColumns.js, riggingColumns.js)
 │   ├── DocVideoSetup        # "Video: setup" tiles + source location (then DocVideoCues, DocDepartmentNotes); hidden when empty or Video is off
-│   ├── DocRiggingSetup      # "Rigging: setup" time tile + soffit table + crew + cue list; hidden when empty or Rigging is off
+│   ├── DocRiggingSetup      # "Rigging: setup" time tile + soffit table + crew + plots + gallery + cue list; hidden when empty or Rigging is off
+│   ├── DocImageList.jsx     # figures with captions + carousel (data-zoom-group; `grid` = tiles); data-ln-ref from imageKey.department
 │   ├── DocDepartmentNotes   # "<Department>: notes" section of any department
 │   │                        # every notes section renders with MarkdownText (exported by DocCommentary)
 │   ├── ZoomImage.jsx        # <button class="doc__zoom" data-title data-caption> around an image; opens the Lightbox
@@ -65,7 +67,7 @@ src/
 │   ├── ma2.js               # parseMA2(xml): grandMA2 XML → { cues, fixtures, warnings: [{ code }] }
 │   ├── exportHtml.jsx       # renderExportHTML(project) → Promise<string>; exportDocument() downloads it
 │   ├── projectFile.js       # project data inside the export: renderProjectData(), readProjectFromHTML()
-│   ├── imageKey.js          # stable image keys (photo:<id>, plot:<which>, logo) shared by IDB, data-ln-ref, export
+│   ├── imageKey.js          # stable image keys (photo:<id>, plot:<which>, logo, <department>.<list>:<id>) shared by IDB, data-ln-ref, export
 │   ├── useHtmlDrop.js       # hook: an .html dropped on the window (outside drop zones)
 │   ├── appearance.js        # theme (5) and font (sans/serif): <html data-theme data-font>, saved in localStorage, useAppearance()
 │   ├── exportScript.js      # EXPORT_RUNTIME_JS: vanilla JS twin of Lightbox for the export
@@ -110,7 +112,7 @@ Defined in `state/model.js#emptyProject`:
 
 ```js
 {
-  version: 10,                                                         // SCHEMA_VERSION
+  version: 11,                                                         // SCHEMA_VERSION
   meta:     { showName, venue, date, ld, director, console, logo },   // logo: dataURL | null
   times:    { installation, focus, runtime, staff: [{ id, role, qty }] },
   plots:    { base, show },                                           // dataURL | null
@@ -136,13 +138,15 @@ video: {
 }
 ```
 
-The rigging part (v8, v9 added `crew`, v10 `cues`; `emptyRigging()` in `model.js`; all text):
+The rigging part (v8, v9 added `crew`, v10 `cues`, v11 `plots` and `gallery`; `emptyRigging()` in `model.js`; all text):
 
 ```js
 rigging: {
   time:    "",                                                       // time to rig
   soffits: [{ id, name, height }],                                    // columns from doc/riggingColumns.js
   crew:    [{ id, role, qty }],                                       // same block as Lighting crew (CrewBlock / DocCrew)
+  plots:   [{ id, src, caption }],                                    // images only; ImageListBlock / DocImageList
+  gallery: [{ id, src, caption }],                                    // same blocks with `grid` (tiles)
   cues:    [{ id, num, when, what }],                                 // TableBlock / DocTable, columns from doc/riggingColumns.js
   notes:   "",                                                       // markdown, always the last block
 }
@@ -150,9 +154,9 @@ rigging: {
 
 Department lists and notes change through generic actions in `reducer.js`: `DEPT_ROW_ADD / UPDATE / DELETE / MOVE` with `{ department, list }` (a new row's fields come from `departments.js#newRow`) and `DEPT_NOTES` with `{ department, value }`.
 
-The top-level fields above **are** the Lighting department; `DEPARTMENTS` in `model.js` lists all four in tab order. Schema history: v1 → v2 added `departments` (migration in `storage.js#migrateProject`: missing or broken → empty, unknown names dropped); v2 → v3 added `departmentsOff` (`state/departments.js#migrateDepartmentsOff`: not a list → `[]`, unknown names and repeats dropped, kept in tab order; all four off → `[]`); v3 → v4 gave the video part its shape (`departments.js#migrateVideo`: known fields only, as text, every row gets an `id`, broken rows and plot items without an image dropped); v4 → v5 added `video.setup.source` ; v6 → v7 moved `setup.notes` to `video.notes`; and v5 → v6 the cue columns `lxCue`, `output`, `fadeIn`, `notes` (the same `migrateVideo` fills new fields with ""); v7 → v8 gave the rigging part its shape (`departments.js#migrateRigging`, same rules); v8 → v9 added `rigging.crew`; v9 → v10 added `rigging.cues`.
+The top-level fields above **are** the Lighting department; `DEPARTMENTS` in `model.js` lists all four in tab order. Schema history: v1 → v2 added `departments` (migration in `storage.js#migrateProject`: missing or broken → empty, unknown names dropped); v2 → v3 added `departmentsOff` (`state/departments.js#migrateDepartmentsOff`: not a list → `[]`, unknown names and repeats dropped, kept in tab order; all four off → `[]`); v3 → v4 gave the video part its shape (`departments.js#migrateVideo`: known fields only, as text, every row gets an `id`, broken rows and plot items without an image dropped); v4 → v5 added `video.setup.source` ; v6 → v7 moved `setup.notes` to `video.notes`; and v5 → v6 the cue columns `lxCue`, `output`, `fadeIn`, `notes` (the same `migrateVideo` fills new fields with ""); v7 → v8 gave the rigging part its shape (`departments.js#migrateRigging`, same rules); v8 → v9 added `rigging.crew`; v9 → v10 added `rigging.cues`; v10 → v11 added `rigging.plots` and `rigging.gallery` (items without an image dropped).
 
-In memory, `src` / `plots.*` / `meta.logo` are always dataURLs. Only the **saved** JSON holds markers `"__blob:<key>"` instead (see below).
+In memory, `src` / `plots.*` / `meta.logo` (and department image lists, `DEPARTMENT_IMAGES` in `storage.js`) are always dataURLs. Only the **saved** JSON holds markers `"__blob:<key>"` instead (see below).
 
 ## Storage flow
 
@@ -161,7 +165,7 @@ Everything lives in **IndexedDB** (database `tld`, version 2). Schema version of
 | Store | Key | Value |
 |---|---|---|
 | `project` | `"current"` | project JSON; every image replaced by `"__blob:<key>"` |
-| `blobs` | `photo:<photo.id>`, `plot:base`, `plot:show`, `logo` | `{ id, blob, mime, bytes }` |
+| `blobs` | `photo:<photo.id>`, `plot:base`, `plot:show`, `logo`, `rigging.plots:<id>`, `rigging.gallery:<id>` | `{ id, blob, mime, bytes }` |
 
 - **Save** (`storage.save`): runs from `ProjectProvider` on every `project` change (the first change after load is skipped). Saves are **queued and coalesced**: while one write runs, newer projects only replace the pending one, and only the latest gets written. One write = **one transaction over both stores** (all or nothing): the JSON, new/changed images, and deletes of removed images. An image is re-encoded only if its dataURL changed (compared with `===` against what was written). Errors go to the handler from `storage.setErrorHandler` (toasts in `App.jsx`).
 - **Load** (`storage.load`, async, runs once): read `project`, swap `__blob:` markers back to dataURLs, apply migrations and sanitization (`programmer → director`, add `logo`, add `staff`, normalize `photos`, `cues`, `fixtures`), measure `width`/`height` of photos that don't have them yet (projects before v0.4), then delete blobs nothing refers to. It also calls `navigator.storage.persist()` so the browser doesn't evict the data.

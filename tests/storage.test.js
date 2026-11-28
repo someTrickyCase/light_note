@@ -3,8 +3,10 @@ import { createStorage } from "../src/state/storage.js";
 import {
 	SCHEMA_VERSION,
 	emptyProject,
+	emptyRigging,
 	emptyVideo,
 } from "../src/state/model.js";
+import { imageKey } from "../src/utils/imageKey.js";
 import {
 	LEGACY_KEY, blobToDataURL, dataURLToBlob, dumpDB, makePng, override, patch, putRaw, resetBrowserStorage,
 } from "./helpers.js";
@@ -82,6 +84,31 @@ describe("storage: save + load round trip", () => {
 		await (await loaded()).storage.save(original);
 		const { loadedProject } = await loaded();
 		expect(loadedProject).toEqual(original);
+	});
+
+	it("rigging plots and gallery are saved as Blobs, own keys", async () => {
+		const rigging = {
+			...emptyRigging(),
+			plots: [{ id: "r1", src: RED, caption: "Act 1" }],
+			gallery: [{ id: "g1", src: BLUE, caption: "" }],
+		};
+		const original = project({
+			departments: { ...emptyProject().departments, rigging },
+		});
+		await (await loaded()).storage.save(original);
+		const snapshot = await dumpDB();
+		const key = imageKey.department("rigging", "plots", "r1");
+		expect(snapshot.project.departments.rigging.plots[0].src)
+			.toBe(`__blob:${key}`);
+		expect(Object.keys(snapshot.blobs).toSorted()).toEqual([
+			imageKey.department("rigging", "gallery", "g1"), key,
+		]);
+		expect((await loaded()).loadedProject).toEqual(original);
+		await putRaw(undefined, undefined, (t) => {
+			t.objectStore("blobs").clear();
+		});
+		const { loadedProject } = await loaded();
+		expect(loadedProject.departments.rigging.plots[0].src).toBe("");
 	});
 
 	it("images survive byte for byte", async () => {
