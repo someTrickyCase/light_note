@@ -37,7 +37,7 @@ export function Tabs({ label, idPrefix, tabs, active, onChange, className }) {
 						aria-selected={selected}
 						aria-controls={`${idPrefix}-panel-${tab.id}`}
 						tabIndex={selected ? 0 : -1}
-						className={cn("chip", selected && "is-on")}
+						className={cn("tabs__tab", selected && "is-on")}
 						onClick={() => onChange(tab.id)}
 						onKeyDown={onKeyDown}
 					>

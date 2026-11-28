@@ -24,7 +24,7 @@ src/
 │   ├── ConfirmButton.jsx    # two-click confirm (used instead of window.confirm)
 │   ├── ChoiceDialog.jsx     # modal question on <dialog> with several choices + cancel
 │   ├── Menu.jsx             # dropdown menu: button + role="menu", full keyboard support
-│   ├── Tabs.jsx             # WAI-ARIA tabs (← → wrap, Home/End); the caller renders the panel
+│   ├── Tabs.jsx             # WAI-ARIA tabs, underline style (← → wrap, Home/End); the caller renders the panel
 │   ├── FileDrop.jsx         # drag & drop / picker; files as is (no compression) + pixel size
 │   ├── GrowTextarea.jsx     # auto-height textarea (forwardRef)
 │   ├── Lightbox.jsx         # full-screen carousel on <dialog>: ‹ › / ← → / swipe, wraps around
