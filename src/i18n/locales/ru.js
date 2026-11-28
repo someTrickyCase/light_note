@@ -73,7 +73,7 @@ export const ru = {
 	"video.setup": "Монтаж",
 	"video.setup.time": "Время монтажа",
 	"video.setup.time.ph": "например, 2 ч",
-	"video.setup.crew": "Люди",
+	"video.setup.crew": "Персонал",
 	"video.setup.crew.ph": "например, 2 видеоинженера",
 	"video.setup.server": "Медиасервер",
 	"video.setup.server.ph": "например, QLab, Resolume",
