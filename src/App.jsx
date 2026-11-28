@@ -65,7 +65,7 @@ function RiggingEditor() {
 		<>
 			<h1 className="doc__title editor__heading">{t("dept.rigging")}</h1>
 			<RiggingSetupSection />
-			<DepartmentNotes department="rigging" num="6" />
+			<DepartmentNotes department="rigging" num="3" />
 		</>
 	);
 }

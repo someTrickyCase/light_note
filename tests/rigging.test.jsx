@@ -54,14 +54,14 @@ describe("rigging tab", () => {
 		return { editor, headings, section, save };
 	}
 
-	it("reads 1 setup, 1.2 soffit heights, 6 notes", async () => {
+	it("reads 1 setup, 2 soffit heights, 3 notes", async () => {
 		const { editor } = await mountApp();
 		const titles = [...editor.querySelectorAll(".editor__title")]
 			.map((title) => title.textContent);
 		expect(titles).toEqual([
 			`1${ru["rigging.setup"]}`,
-			`1.2${ru["rigging.soffits.title"]}`,
-			`6${ru["rigging.notes"]}`,
+			`2${ru["rigging.soffits.title"]}`,
+			`3${ru["rigging.notes"]}`,
 		]);
 		expect(editor.textContent).not.toContain(ru["dept.soon.title"]);
 	});

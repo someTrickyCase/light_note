@@ -33,7 +33,7 @@ src/
 │   ├── MetaSection, TimesSection, StaffSection, PlotsSection,
 │   ├── GallerySection, FixturesSection, CuesSection, CommentarySection
 │   ├── VideoSetupSection    # Video tab, 1: setup time, crew, media server, source location (2 VideoCuesSection, 3 DepartmentNotes)
-│   ├── RiggingSetupSection  # Rigging tab, 1: time to rig, 1.2 soffit heights (TableBlock); 6 DepartmentNotes
+│   ├── RiggingSetupSection  # Rigging tab, 1: time to rig, 2: soffit heights (TableBlock), 3: DepartmentNotes
 │   ├── DepartmentNotes.jsx  # numbered markdown notes block of any department (DEPT_NOTES)
 │   ├── TableBlock.jsx       # reusable list editor: rows fold open, add / edit / move / delete; labels from one i18n prefix (VideoCuesSection, RiggingSetupSection use it; rows change via DEPT_ROW_*)
 │   │                        # every notes field uses MarkdownEditor (exported by CommentarySection)
@@ -142,7 +142,7 @@ The rigging part (v8; `emptyRigging()` in `model.js`; all text):
 rigging: {
   time:    "",                                                       // time to rig
   soffits: [{ id, name, height }],                                    // columns from doc/riggingColumns.js
-  notes:   "",                                                       // markdown, block 6
+  notes:   "",                                                       // markdown, always the last block
 }
 ```
 

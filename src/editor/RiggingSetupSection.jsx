@@ -27,7 +27,7 @@ export function RiggingSetupSection() {
 				</Field>
 			</div>
 			<TableBlock
-				num="1.2"
+				num="2"
 				prefix="rigging.soffits"
 				rows={soffits}
 				columns={SOFFIT_COLUMNS}
