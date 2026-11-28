@@ -33,12 +33,14 @@ src/
 │   ├── MetaSection, TimesSection, StaffSection, PlotsSection,
 │   ├── GallerySection, FixturesSection, CuesSection, CommentarySection
 │   ├── VideoSetupSection    # Video tab: setup time, crew, media server, notes
+│   │                        # every notes field uses MarkdownEditor (exported by CommentarySection)
 │   └── GroupTitle.jsx
 ├── doc/                     # RIGHT panel: the document. Pure function of `project`
 │   ├── DocumentView.jsx     # composes all Doc* sections; used by preview AND export
 │   ├── DocHeader, DocTimes, DocStaff, DocPlots, DocGallery,
 │   ├── DocFixtures, DocCues, DocCommentary, DocFooter
 │   ├── DocVideoSetup        # "Video: setup" tiles + notes; hidden when empty or Video is off
+│   │                        # notes render with MarkdownText (exported by DocCommentary)
 │   ├── ZoomImage.jsx        # <button class="doc__zoom" data-title data-caption> around an image; opens the Lightbox
 │   └── markdown.js          # tiny markdown → HTML renderer for commentary (escapes HTML first)
 ├── state/

@@ -79,26 +79,38 @@ function MarkdownHint() {
   );
 }
 
+export function MarkdownEditor({ value, onChange, placeholder, rows = 10 }) {
+  const ref = useRef(null);
+  return (
+    <>
+      <MarkdownToolbar value={value} onChange={onChange} textareaRef={ref} />
+      <Textarea
+        ref={ref}
+        className="md-textarea--with-toolbar"
+        rows={rows}
+        value={value}
+        onChange={(event) => onChange(event.target.value)}
+        placeholder={placeholder}
+      />
+      <MarkdownHint />
+    </>
+  );
+}
+
 export function CommentarySection() {
   const { t } = useT();
   const p = useProject();
   const d = useDispatch();
-  const ref = useRef(null);
   const update = (value) => d({ type: "COMMENTARY", value });
 
   return (
     <div className="editor__group">
       <GroupTitle num="7">{t("editor.commentary")}</GroupTitle>
-      <MarkdownToolbar value={p.commentary} onChange={update} textareaRef={ref} />
-      <Textarea
-        ref={ref}
-        className="md-textarea--with-toolbar"
-        rows={10}
+      <MarkdownEditor
         value={p.commentary}
-        onChange={(event) => update(event.target.value)}
+        onChange={update}
         placeholder={t("commentary.ph")}
       />
-      <MarkdownHint />
     </div>
   );
 }
