@@ -70,6 +70,16 @@ export const ru = {
 	"dept.soon.title": "Скоро здесь",
 	"dept.soon.text": "Этот отдел ещё в работе. Пока заполняйте раздел «Свет».",
 
+	"video.setup": "Монтаж",
+	"video.setup.time": "Время монтажа",
+	"video.setup.time.ph": "например, 2 ч",
+	"video.setup.crew": "Люди",
+	"video.setup.crew.ph": "например, 2 видеоинженера",
+	"video.setup.server": "Медиасервер",
+	"video.setup.server.ph": "например, QLab, Resolume",
+	"video.setup.notes": "Заметки",
+	"video.setup.notes.ph": "Всё, что важно знать видеоцеху",
+
 	"editor.heading": "Параметры шоу",
 	"editor.meta": "Общие сведения",
 	"editor.times": "Время",
@@ -218,6 +228,7 @@ export const ru = {
 	"doc.section.fixtures": "Приборы для довеса",
 	"doc.section.cues": "Список сцен",
 	"doc.section.commentary": "Заметки художника",
+	"doc.section.video.setup": "Видео: монтаж",
 	"doc.foot.left": (name) => name || "Без названия",
 	"doc.foot.right": "",
 

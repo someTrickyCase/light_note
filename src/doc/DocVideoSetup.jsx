@@ -1,0 +1,27 @@
+import { useT } from "../i18n/I18nProvider.jsx";
+
+const TILES = ["time", "crew", "server"];
+const EM_DASH = 0x20_14;
+const EMPTY_VALUE = String.fromCodePoint(EM_DASH);
+
+export function DocVideoSetup({ project }) {
+	const { t } = useT();
+	const { setup } = project.departments.video;
+	const isOff = project.departmentsOff.includes("video");
+	const isEmpty = Object.values(setup).every((value) => value === "");
+	if (isOff || isEmpty) { return null; }
+	return (
+		<section className="doc__section">
+			<h2 className="doc__h2">{t("doc.section.video.setup")}</h2>
+			<div className="doc__times">
+				{TILES.map((key) => (
+					<div className="doc__time" key={key}>
+						<div className="doc__time-l">{t(`video.setup.${key}`)}</div>
+						<div className="doc__time-v">{setup[key] || EMPTY_VALUE}</div>
+					</div>
+				))}
+			</div>
+			{setup.notes ? <p className="doc__note">{setup.notes}</p> : null}
+		</section>
+	);
+}

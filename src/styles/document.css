@@ -39,6 +39,9 @@
 .doc__time-l { font-family: var(--ff-mono); font-size: var(--fs-xs); text-transform: uppercase; letter-spacing: .05em; color: var(--c-soft); margin-bottom: 6px; }
 .doc__time-v { font-family: var(--ff-display); font-size: var(--fs-2xl); font-weight: 700; }
 .doc__time-note { font-size: var(--fs-xs); color: var(--c-soft); margin-top: 6px; font-family: var(--ff-mono); }
+.doc__note {
+  margin-top: var(--s-3); white-space: pre-wrap; color: var(--c-soft);
+}
 
 /* table: тонкие разделительные линии, без внешнего контура */
 .doc__table {
