@@ -28,6 +28,12 @@ describe("departments: migrateVideo", () => {
 		});
 	});
 
+	it("a v5 cue keeps its data and gets the new columns", () => {
+		const cues = [{ id: "c1", num: "1", shows: "Sea", length: "2:30" }];
+		expect(migrateVideo({ cues }).cues[0]).toMatchObject({ shows: "Sea",
+			length: "2:30", lxCue: "", output: "", fadeIn: "", notes: "" });
+	});
+
 	it("rows keep their id; broken rows and lists are dropped", () => {
 		const cues = [{ id: "c1", num: "1" }, null, "bad"];
 		const video = migrateVideo({ cues, content: "bad" });

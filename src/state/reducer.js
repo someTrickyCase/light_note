@@ -5,6 +5,7 @@
 // =====================================================================
 
 import { uid, emptyProject, DEPARTMENTS } from "./model.js";
+import { newVideoRow } from "./departments.js";
 
 // Извлекает имя из имени файла для авто-заполнения поля "название".
 // "Mac_Quantum_05.jpg" → "Mac Quantum 05"
@@ -44,6 +45,9 @@ const withVideo = (state, patch) => ({
     video: { ...state.departments.video, ...patch },
   },
 });
+
+const withVideoList = (state, list, change) =>
+  withVideo(state, { [list]: change(state.departments.video[list]) });
 
 const HANDLERS = new Map(Object.entries({
   META: (state, a) => ({ ...state, meta: { ...state.meta, ...a.patch } }),
@@ -105,6 +109,19 @@ const HANDLERS = new Map(Object.entries({
   VIDEO_SETUP: (state, a) => withVideo(state, {
     setup: { ...state.departments.video.setup, ...a.patch },
   }),
+  VIDEO_ROW_ADD: (state, a) => withVideoList(state, a.list, (rows) =>
+    [...rows, newVideoRow(a.list)]),
+  VIDEO_ROW_UPDATE: (state, a) => withVideoList(state, a.list, (rows) =>
+    patchById(rows, a.id, a.patch)),
+  VIDEO_ROW_DELETE: (state, a) => withVideoList(state, a.list, (rows) =>
+    removeById(rows, a.id)),
+  VIDEO_ROW_MOVE: (state, a) => {
+    const rows = state.departments.video[a.list];
+    const index = rows.findIndex((row) => row.id === a.id);
+    const target = rows[index + a.step];
+    if (!target) { return state; }
+    return withVideo(state, { [a.list]: moveById(rows, a.id, target.id) });
+  },
 
   DEPT_TOGGLE: (state, a) => {
     const off = state.departmentsOff;

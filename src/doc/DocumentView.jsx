@@ -7,6 +7,7 @@ import { DocFixtures } from "./DocFixtures.jsx";
 import { DocCues } from "./DocCues.jsx";
 import { DocCommentary } from "./DocCommentary.jsx";
 import { DocVideoSetup } from "./DocVideoSetup.jsx";
+import { DocVideoCues } from "./DocVideoCues.jsx";
 import { DocFooter } from "./DocFooter.jsx";
 
 export function DocumentView({ project }) {
@@ -21,6 +22,7 @@ export function DocumentView({ project }) {
       <DocCues project={project} />
       <DocCommentary project={project} />
       <DocVideoSetup project={project} />
+      <DocVideoCues project={project} />
       <DocFooter project={project} />
     </article>
   );

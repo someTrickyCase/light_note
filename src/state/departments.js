@@ -1,4 +1,5 @@
 import { DEPARTMENTS, emptyProject, emptyVideo, uid } from "./model.js";
+import { VIDEO_CUE_COLUMNS } from "../doc/videoColumns.js";
 
 const isPlainObject = (value) =>
 	typeof value === "object" && value !== null && !Array.isArray(value);
@@ -19,7 +20,10 @@ const textRow = (fields) => (saved) =>
 const VIDEO_SETUP = ["time", "crew", "server", "source", "notes"];
 const VIDEO_EQUIPMENT = ["device", "position", "specs", "power", "notes"];
 const VIDEO_CONTENT = ["file", "format", "length", "output", "notes"];
-const VIDEO_CUES = ["num", "moment", "shows", "source", "trigger", "length"];
+const VIDEO_CUES = VIDEO_CUE_COLUMNS.map((column) => column.key);
+const VIDEO_ROWS = { cues: VIDEO_CUES };
+
+export const newVideoRow = (list) => textRow(VIDEO_ROWS[list])({});
 
 const equipmentRow = (saved) =>
 	({ ...textRow(VIDEO_EQUIPMENT)(saved), qty: Number(saved.qty) || 1 });
