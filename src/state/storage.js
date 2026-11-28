@@ -84,9 +84,13 @@ function migrateMeta(saved) {
 
 function migrateTimes(saved) {
 	const times = { ...emptyProject().times, ...saved };
+	delete times.runtime;
 	if (!Array.isArray(times.staff)) { times.staff = []; }
 	return times;
 }
+
+const withRuntime = (meta, times) =>
+	({ ...meta, runtime: String(meta.runtime || times?.runtime || "") });
 
 const normalizeCue = (c) => ({
 	id: c.id || uid(),
@@ -121,7 +125,7 @@ export function migrateProject(parsed) {
 		version: SCHEMA_VERSION,
 		departments: migrateDepartments(parsed.departments),
 		departmentsOff: migrateDepartmentsOff(parsed.departmentsOff),
-		meta: migrateMeta(parsed.meta),
+		meta: withRuntime(migrateMeta(parsed.meta), parsed.times),
 		times: migrateTimes(parsed.times),
 		photos: normalizeList(parsed.photos, normalizePhoto),
 		cues: normalizeList(parsed.cues, normalizeCue),

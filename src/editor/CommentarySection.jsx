@@ -105,7 +105,7 @@ export function CommentarySection() {
 
   return (
     <div className="editor__group">
-      <GroupTitle num="7">{t("editor.commentary")}</GroupTitle>
+      <GroupTitle num="6">{t("editor.commentary")}</GroupTitle>
       <MarkdownEditor
         value={p.commentary}
         onChange={update}

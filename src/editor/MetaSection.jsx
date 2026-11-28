@@ -19,25 +19,25 @@ export function MetaSection() {
         <Field label={t("meta.showName")}>
           <Input value={p.meta.showName} onChange={(event) => set({ showName: event.target.value })} placeholder={t("meta.showName.ph")} />
         </Field>
-        <Field label={t("meta.venue")}>
-          <Input value={p.meta.venue} onChange={(event) => set({ venue: event.target.value })} placeholder={t("meta.venue.ph")} />
-        </Field>
+        <div className="editor__row">
+          <Field label={t("meta.city")}>
+            <Input value={p.meta.city} onChange={(event) => set({ city: event.target.value })} placeholder={t("meta.city.ph")} />
+          </Field>
+          <Field label={t("meta.venue")}>
+            <Input value={p.meta.venue} onChange={(event) => set({ venue: event.target.value })} placeholder={t("meta.venue.ph")} />
+          </Field>
+        </div>
         <div className="editor__row">
           <Field label={t("meta.date")}>
             <Input type="date" value={p.meta.date} onChange={(event) => set({ date: event.target.value })} />
           </Field>
-          <Field label={t("meta.ld")}>
-            <Input value={p.meta.ld} onChange={(event) => set({ ld: event.target.value })} placeholder={t("meta.ld.ph")} />
+          <Field label={t("meta.runtime")}>
+            <Input value={p.meta.runtime} onChange={(event) => set({ runtime: event.target.value })} placeholder={t("meta.runtime.ph")} />
           </Field>
         </div>
-        <div className="editor__row">
-          <Field label={t("meta.director")}>
-            <Input value={p.meta.director} onChange={(event) => set({ director: event.target.value })} placeholder={t("meta.director.ph")} />
-          </Field>
-          <Field label={t("meta.console")}>
-            <Input value={p.meta.console} onChange={(event) => set({ console: event.target.value })} placeholder={t("meta.console.ph")} />
-          </Field>
-        </div>
+        <Field label={t("meta.director")}>
+          <Input value={p.meta.director} onChange={(event) => set({ director: event.target.value })} placeholder={t("meta.director.ph")} />
+        </Field>
         <Field label={t("meta.logo")} hint={t("meta.logo.help")}>
           {p.meta.logo ? (
             <div className="logo-preview">

@@ -48,7 +48,7 @@ export function GallerySection() {
 
   return (
     <div className="editor__group">
-      <GroupTitle num="4">
+      <GroupTitle num="3">
         {t("editor.gallery")}
         {hasPhotos ? (
           <Badge tone="neutral" className="editor__title-badge">{tn("gallery.count", p.photos.length)}</Badge>

@@ -14,8 +14,8 @@ const PNGS = [makePng(40, 30, "#c00"), makePng(32, 18, "#0c0"), makePng(20, 30, 
 
 const fullProject = () => ({
 	...emptyProject(),
-	meta: { ...emptyProject().meta, showName: "Щелкунчик", venue: "МХТ", date: "2026-12-25", ld: "Kirk", director: "Н. Н.", console: "grandMA2", logo: PNGS[3] },
-	times: { installation: "4 ч", focus: "2 ч", runtime: "1:45", staff: [{ id: "s1", role: "Светорежиссёр", name: "Кирк", phone: "+7" }] },
+	meta: { ...emptyProject().meta, showName: "Щелкунчик", city: "Москва", venue: "МХТ", runtime: "1:45", date: "2026-12-25", ld: "Lee", director: "Н. Н.", console: "grandMA2", logo: PNGS[3] },
+	times: { installation: "4 ч", focus: "2 ч", staff: [{ id: "s1", role: "Светорежиссёр", name: "Ли", phone: "+7" }] },
 	plots: { base: PNGS[1], show: PNGS[2] },
 	photos: [
 		{ id: "p1", src: PNGS[0], tag: "Mac Aura", caption: "задний план", order: 0, width: 40, height: 30 },

@@ -5,8 +5,8 @@ Single static HTML file as output — no backend, no CDN, no external resources 
 
 ## Features
 
-- **Show metadata** — title, venue, date, lighting designer, director, console, logo
-- **Time** — installation, focus, runtime, staff (per role, with auto-sum and capacity notes)
+- **General** — always-on first tab: title, city, stage / venue, document date, running time, director, logo
+- **Lighting setup** — lighting designer, console, installation and focus time, staff (per role, with auto-sum and capacity notes)
 - **Plots** — base + show (JPG/PNG capture)
 - **Fixture gallery** — mosaic that keeps every photo's shape (no cropping), tags and captions; click opens a full-screen carousel (‹ ›, arrow keys, swipe)
 - **Fixtures for additional rig** — name, quantity, free-form info, with reorder and auto-sum
