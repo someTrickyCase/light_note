@@ -9,6 +9,7 @@ These shape every decision in the codebase. Breaking one breaks the product.
    - That is why all CSS is inlined into `<style>` (see `inlineCssPlugin` in `vite.config.js` and `scripts/postbuild.js`).
 2. **The exported document is one self-contained `.html` file**: inlined CSS, base64 images, and a small vanilla-JS runtime. No React in the export.
 3. **No data leaves the browser.** No backend, no analytics.
+4. **A document, not a media store.** A project holds only text and images. Video, audio, PDF and other files are never embedded; lists of them keep metadata only (file name, format, length).
 
 ## Code map
 
@@ -180,6 +181,15 @@ Five themes: **Графит** (default), **Полночь**, **Вольфрам*
 ## Language
 
 Russian (default) and English, switched in "Меню" → Язык / Language; the names are always written in their own language. Phrases live in `i18n/locales/<lang>.js`. The choice is saved (`tld.locale.v1`) only when the user picks one. `I18nProvider` sets `<html lang>` and the tab title. The export is rendered in the current language (`renderExportHTML(project, { locale, font })`, called from `Topbar`), so a document made in English reads in English; opening it again works in either language. Dates from `<input type="date">` are shown with `utils/formatDate.js` (`Intl`, offline). Details: `docs/I18N.md`.
+
+## Departments (planned, #14)
+
+The document grows into a show passport with four departments: **Lighting** (today's data), **Video**, **Sound**, **Rigging**. Decided in #16:
+
+- **Output:** Print and Export open a dialog with a checkbox per department. All ticked = the full passport; one ticked = a document for that department only. Departments with no content start unticked.
+- **Incomplete parts are hidden silently:** an empty block or an empty department doesn't appear in the document. No warnings.
+- **On/off per project** (#45): a show can switch a department off (Lighting is always on). Its tab is hidden in the editor and it is left out of the output; its data is kept.
+- Video, Sound and Rigging are built from a reusable table block and gallery block (#19).
 
 ## Recipe: add a new document section
 
