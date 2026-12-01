@@ -204,7 +204,7 @@ Everything lives in **IndexedDB** (database `tld`, version 2). Schema version of
 
 `exportDocument(project)` in `utils/exportHtml.jsx`:
 
-1. `renderExportHTML(project)`: `renderToStaticMarkup(<I18nProvider initialLocale="ru"><DocumentView/></I18nProvider>)`. Images are already dataURLs in memory, so they end up inline.
+1. `renderExportHTML(project, { locale, font, theme })` (options from Topbar = what the app shows): `renderToStaticMarkup(<I18nProvider initialLocale="ru"><DocumentView/></I18nProvider>)`. Images are already dataURLs in memory, so they end up inline.
 2. `renderProjectData(project, markup)` (`utils/projectFile.js`): the project itself as `<script type="application/json" id="light-note-project">{ app: "light-note", format: 1, project }</script>`. Every image the markup already shows (`data-ln-ref`) is replaced by `"__ref:<key>"`, so no picture is stored twice; an image the document didn't show stays inline. `<` is written as `\u003c`, so user text like `</script>` can't close the block.
 3. Wrap in a full HTML page with the CSS from `window.__INJECTED_CSS__` (snapshot taken in `main.jsx`), `<meta name="generator" content="Light Note">`, the data block and `EXPORT_RUNTIME_JS`.
 4. Download as `<showName>.html`.
@@ -246,7 +246,7 @@ All print rules live in `src/styles/print.css`. A4 portrait, 14mm margins, page 
 
 ## Theme
 
-Five themes: **Графит** (default), **Полночь**, **Вольфрам** (dark), **Светлая**, **Бумага** (light), and two fonts: **Без засечек** (default, Arimo) / **С засечками** (Old Standard TT), chosen in the header menu (☰ → Тема / Шрифт). Only `tokens.css` knows colors and fonts: `:root` = light + sans; `:root[data-theme="…"]` blocks sit inside `@media screen`, so print and export stay light; `:root[data-font="serif"]` sits outside, and the export gets the same `data-font`, so both follow the font. The dark themes share one base block (graphite), then each overrides its surfaces, text and accent. `utils/appearance.js` sets `<html data-theme data-font>` and saves a choice (`tld.theme.v1`, `tld.font.v1`) only when the user picks one; an old saved `"dark"` reads as graphite. A script in `index.html` `<head>` sets theme, font and `lang` before the first paint. Details and role tokens: `docs/TOKENS.md` → Themes.
+Five themes: **Графит** (default), **Полночь**, **Вольфрам** (dark), **Светлая**, **Бумага** (light), and two fonts: **Без засечек** (default, Arimo) / **С засечками** (Old Standard TT), chosen in the header menu (☰ → Тема / Шрифт). Only `tokens.css` knows colors and fonts: `:root` = light + sans; `:root[data-theme="…"]` blocks sit inside `@media screen`, so print stays light; the export gets the current `data-theme` (Topbar passes it), so it opens in the app theme; `:root[data-font="serif"]` sits outside, and the export gets the same `data-font`, so both follow the font. The dark themes share one base block (graphite), then each overrides its surfaces, text and accent. `utils/appearance.js` sets `<html data-theme data-font>` and saves a choice (`tld.theme.v1`, `tld.font.v1`) only when the user picks one; an old saved `"dark"` reads as graphite. A script in `index.html` `<head>` sets theme, font and `lang` before the first paint. Details and role tokens: `docs/TOKENS.md` → Themes.
 
 ## Language
 
@@ -284,7 +284,7 @@ See `docs/I18N.md`.
 - Gallery is a mosaic (justified rows, no cropping); click opens a full-screen carousel (buttons, arrow keys, swipe, counter), also in the export; plots use the same carousel
 - Images are stored as is: no compression, PNG stays PNG; photos store their pixel size
 - Storage indicator removed (the three quota dots); instead a sticky toast warns when less than 1 GB is left
-- Themes: Графит (default, dark), Полночь, Вольфрам, Светлая, Бумага; font: sans / serif. Whole app incl. preview follows; export and print stay white. All raw colors moved into tokens (role tokens like `--c-strong`, `--c-on-accent`)
+- Themes: Графит (default, dark), Полночь, Вольфрам, Светлая, Бумага; font: sans / serif. Whole app incl. preview follows; print stays white. Since #8 the export opens in the theme chosen at export time. All raw colors moved into tokens (role tokens like `--c-strong`, `--c-on-accent`)
 - Header: one "Меню" with groups Импорт (new, open HTML) / Экспорт (download HTML, print) / Тема / Шрифт / Язык, text only; choices keep the menu open for live comparison
 - English: full translation, switch in the menu (Russian stays the default); the export is written in the current language, the premiere date is formatted for it
 - Fonts bundled offline: Arimo (text), Oswald (headings), Yeseva One (show title), Old Standard TT (serif text); the export and print follow the chosen font

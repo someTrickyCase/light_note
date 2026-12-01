@@ -15,7 +15,7 @@ Single static HTML file as output — no backend, no CDN, no external resources 
 - **Export** — single-file HTML (CSS inlined, photos embedded as base64, interactive carousel via inline vanilla JS)
 - **Open & edit an export** — "Меню → Открыть HTML…" (or drop the .html on the window) loads the project back from an exported file, pictures included. Works for files exported by this version and newer.
 - **Autosave** — IndexedDB (project + images as Blobs), saves coalesced, nothing leaves the browser
-- **Themes and fonts** — five themes (Графит by default, Полночь, Вольфрам, Светлая, Бумага), chosen in the header menu (☰) and remembered. Fonts are built in (offline): Oswald headings, Yeseva One show title, Arimo or Old Standard TT text. The exported HTML and print always stay white and use the chosen font.
+- **Themes and fonts** — five themes (Графит by default, Полночь, Вольфрам, Светлая, Бумага), chosen in the header menu (☰) and remembered. Fonts are built in (offline): Oswald headings, Yeseva One show title, Arimo or Old Standard TT text. The exported HTML opens in the theme you chose; print always stays white. Both use the chosen font.
 - **Adaptive layout** — desktop and mobile (≤600px), tablet (≤900px)
 - **Print styles** — A4 portrait, each section on a new page
 - **Accessible** — images, chips, drop zones and the header menu work with the keyboard; destructive actions ask first

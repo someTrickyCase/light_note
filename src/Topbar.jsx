@@ -62,7 +62,7 @@ export function Topbar() {
 	const inputRef = useRef(null);
 	const { theme, font, setTheme, setFont } = useAppearance();
 	const dispatch = useDispatch();
-	const exportOptions = { locale, font };
+	const exportOptions = { locale, font, theme };
 	const { current, pending, request, openFile, apply, saveThenApply, cancel } = useProjectReplace(exportOptions);
 
 	useHtmlDrop((file) => {
