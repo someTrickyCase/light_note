@@ -27,32 +27,9 @@ const EDITOR = [
 	"src/editor/PlotsSection.jsx",
 ];
 
-const DOC_AND_I18N = [
-	"src/doc/DocCommentary.jsx",
-	"src/doc/DocCues.jsx",
-	"src/doc/DocFixtures.jsx",
-	"src/doc/DocFooter.jsx",
-	"src/doc/DocGallery.jsx",
-	"src/doc/DocHeader.jsx",
-	"src/doc/DocPlots.jsx",
-	"src/doc/DocTimes.jsx",
-	"src/doc/ZoomImage.jsx",
-	"src/doc/markdown.js",
-	"src/i18n/I18nProvider.jsx",
-	"src/i18n/dict.js",
-	"src/i18n/locales/en.js",
-	"src/i18n/locales/ru.js",
-	"src/i18n/translate.js",
-];
-
 const STYLES = [
-	"src/styles/base.css",
 	"src/styles/components.css",
-	"src/styles/document.css",
-	"src/styles/fonts.css",
 	"src/styles/layout.css",
-	"src/styles/print.css",
-	"src/styles/tokens.css",
 ];
 
 const TESTS_STORAGE_AND_HELPERS = [
@@ -92,7 +69,6 @@ const CONFIGS_AND_SCRIPTS = [
 export const LEGACY = [
 	...COMPONENTS_AND_SHELL,
 	...EDITOR,
-	...DOC_AND_I18N,
 	...STYLES,
 	...TESTS_STORAGE_AND_HELPERS,
 	...TESTS_TOPBAR_TABS_FILES,

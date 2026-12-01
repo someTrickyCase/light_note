@@ -1,4 +1,10 @@
-import { createContext, useContext, useEffect, useMemo, useState } from "react";
+import {
+  createContext,
+  useContext,
+  useEffect,
+  useMemo,
+  useState,
+} from "react";
 import { makeTranslator } from "./translate.js";
 import { SUPPORTED_LOCALES } from "./dict.js";
 
@@ -16,34 +22,44 @@ export function readSavedLocale() {
     const saved = localStorage.getItem(STORAGE_KEY);
     return SUPPORTED_LOCALES.includes(saved) ? saved : DEFAULT_LOCALE;
   } catch {
-    return DEFAULT_LOCALE; // localStorage недоступен (приватный режим, file:// в некоторых браузерах)
+    return DEFAULT_LOCALE;
   }
 }
 
-// initialLocale — для экспорта: язык задан снаружи, страницу и storage не трогаем
+function trySaveChosenLocale(locale) {
+  try {
+    localStorage.setItem(STORAGE_KEY, locale);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+function showLocaleOnPage(locale) {
+  document.documentElement.lang = locale;
+  document.title = makeTranslator(locale).t("app.title");
+}
+
 export function I18nProvider({ children, initialLocale }) {
-  const [locale, setLocale] = useState(() => initialLocale || readSavedLocale());
+  const isExport = Boolean(initialLocale);
+  const [locale, setLocale] = useState(
+    () => initialLocale || readSavedLocale(),
+  );
 
   useEffect(() => {
-    if (initialLocale) { return; }
-    // язык страницы: экранные дикторы, переносы, проверка орфографии
-    document.documentElement.lang = locale;
-    document.title = makeTranslator(locale).t("app.title");
-  }, [locale, initialLocale]);
+    if (!isExport) { showLocaleOnPage(locale); }
+  }, [locale, isExport]);
 
   const value = useMemo(() => {
-    // пишем только при выборе: кто не выбирал, следует умолчанию
     const choose = (next) => {
-      try {
-        localStorage.setItem(STORAGE_KEY, next);
-      } catch {
-        // не удалось сохранить — выбор останется до перезагрузки
-      }
+      trySaveChosenLocale(next);
       setLocale(next);
     };
     return { locale, setLocale: choose, ...makeTranslator(locale) };
   }, [locale]);
-  return <I18nContext.Provider value={value}>{children}</I18nContext.Provider>;
+  return (
+    <I18nContext.Provider value={value}>{children}</I18nContext.Provider>
+  );
 }
 
 export const useT = () => useContext(I18nContext);

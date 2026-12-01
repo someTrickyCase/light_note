@@ -56,7 +56,8 @@ src/
 │   ├── DocRiggingSetup      # "Rigging: setup" time tile + soffit table + crew + plots + gallery + cue list; hidden when empty or Rigging is off
 │   ├── DocImageList.jsx     # figures with captions + carousel (data-zoom-group; `grid` = tiles); data-ln-ref from imageKey.department
 │   ├── DocDepartmentNotes   # "<Department>: notes" section of any department
-│   │                        # every notes section renders with MarkdownText (exported by DocCommentary)
+│   │                        # every notes section renders with MarkdownText.jsx
+│   ├── MarkdownText.jsx     # <div class="doc__commentary"> with renderMarkdown output (commentary + every notes section)
 │   ├── ZoomImage.jsx        # <button class="doc__zoom" data-title data-caption> around an image; opens the Lightbox
 │   └── markdown.js          # tiny markdown → HTML renderer for commentary (escapes HTML first)
 ├── state/
@@ -224,6 +225,7 @@ Format versions: `FILE_FORMAT` is the wrapper, `SCHEMA_VERSION` the project. Cha
 
 - **Mosaic** (`doc/DocGallery.jsx`, `.doc__mosaic` / `.doc__tile`): "justified rows". Each tile has `--ar` = width / height and `flex: var(--ar) 1 calc(var(--ar) * var(--gallery-row-h))`. Free space in a row is shared in proportion to `--ar`, so all tiles in a row get the same height and no photo is cropped. `.doc__mosaic::after` with a huge `flex-grow` keeps the last row from stretching. `max-width` is also proportional to `--ar` (× `--gallery-row-max`), so tiles of a row hit it together and a lonely photo in a row doesn't blow up. Photos without a size use 4:3.
 - **Carousel** (`components/Lightbox.jsx`): `items` + `index` (or `null` = closed). The `<dialog>` markup is always rendered, also in the export, where `exportScript.js` drives it. Gallery and plots are separate groups, each with its own carousel.
+- **Carousel CSS** (`document.css`): `.lightbox` sets `display` only on `[open]`, so a closed `<dialog>` stays hidden. `touch-action: pan-y pinch-zoom` leaves vertical scroll and pinch-zoom to the browser; the horizontal move is our swipe. `-webkit-user-drag: none` on the image stops a drag from stealing the swipe.
 
 ## grandMA2 import
 
@@ -243,7 +245,7 @@ Warnings are codes, not text: `{ code: "empty" | "invalidXml" | "noCues", detail
 
 ## Print
 
-All print rules live in `src/styles/print.css`. A4 portrait, 14mm margins, page break before each `.doc__section`. Print is always light (theme rules live inside `@media screen`) and uses the chosen font.
+All print rules live in `src/styles/print.css`. A4 portrait, 14mm margins. Sections follow each other (a page break only when one does not fit); headings stay with the content below them; table rows and gallery tiles are never split, and `thead` repeats on each page. Print is always light (theme rules live inside `@media screen`) and uses the chosen font.
 
 ## Theme
 
