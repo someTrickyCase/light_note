@@ -52,6 +52,11 @@ const MA2_NAMESPACE_IS_NOT_A_URL = {
 	rules: { "unicorn/prefer-https": "off" },
 };
 
+const MARKDOWN_IS_ESCAPED_BEFORE_INJECTION = {
+	files: ["src/doc/MarkdownText.jsx"],
+	rules: { "react/no-danger": "off" },
+};
+
 export default [
 	{ ignores: ["dist/**", "node_modules/**", "coverage/**"] },
 
@@ -255,6 +260,7 @@ export default [
 	},
 
 	MA2_NAMESPACE_IS_NOT_A_URL,
+	MARKDOWN_IS_ESCAPED_BEFORE_INJECTION,
 
 	{
 		files: ["src/i18n/locales/*.js"],
