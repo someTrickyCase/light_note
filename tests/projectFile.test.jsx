@@ -36,6 +36,10 @@ const fullProject = () => ({
 			}],
 			plots: [{ id: "sp1", src: PNGS[1], caption: "Мониторы" }],
 			gallery: [{ id: "sg1", src: PNGS[2], caption: "" }],
+			cues: [{
+				id: "sq1", num: "1", moment: "Пролог", source: "Ветер.wav",
+				level: "-6 dB", length: "2:35",
+			}],
 			notes: "**Радио** в 18:00",
 		},
 	},

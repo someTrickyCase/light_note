@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { userEvent } from "@vitest/browser/context";
+import { page, userEvent } from "@vitest/browser/context";
 import "../src/styles/index.css";
 import App from "../src/App.jsx";
 import { storage } from "../src/state/storage.js";
@@ -21,7 +21,8 @@ describe("sound model", () => {
 	it("an empty sound part: every block, empty", () => {
 		expect(emptySound())
 			.toEqual({
-				time: "", crew: [], equipment: [], plots: [], gallery: [], notes: "",
+				time: "", crew: [], equipment: [], plots: [], gallery: [], cues: [],
+				notes: "",
 			});
 	});
 
@@ -31,7 +32,10 @@ describe("sound model", () => {
 		const equipment = [{ id: "e1", device: "CL5", qty: 1, x: 1 }, "bad"];
 		const plots = [{ id: "p1", src: PNG, caption: 2, x: 1 }, { caption: "a" }];
 		const gallery = [{ id: "g1", src: PNG }, { src: 7 }];
-		const saved = { time: 3, crew, equipment, plots, gallery, notes: 7 };
+		const cues = [{ id: "q1", num: 1, moment: "Act 1", level: -6, x: 1 }, 3];
+		const saved = {
+			time: 3, crew, equipment, plots, gallery, cues, notes: 7,
+		};
 		expect(migrateSound(saved)).toEqual({
 			time: "3",
 			crew: [{ id: "c1", role: "Sound engineer", qty: "2" }],
@@ -41,6 +45,9 @@ describe("sound model", () => {
 			}],
 			plots: [{ id: "p1", src: PNG, caption: "2" }],
 			gallery: [{ id: "g1", src: PNG, caption: "" }],
+			cues: [{
+				id: "q1", num: "1", moment: "Act 1", source: "", level: "-6", length: "",
+			}],
 			notes: "7",
 		});
 	});
@@ -71,7 +78,7 @@ describe("sound tab", () => {
 		return { editor, headings, section, save };
 	}
 
-	it("reads 1 setup, 2 crew, 3 equipment, 4 plots, 5 gallery, 6 notes",
+	it("reads 1 setup, 2 crew, 3 equipment, 4 plots, 5 gallery, 6 cues, 7 notes",
 		async () => {
 		const { editor } = await mountApp();
 		const titles = [...editor.querySelectorAll(".editor__title")]
@@ -82,7 +89,8 @@ describe("sound tab", () => {
 			`3${ru["sound.equipment.title"]}`,
 			`4${ru["sound.plots"]}`,
 			`5${ru["sound.gallery"]}`,
-			`6${ru["sound.notes"]}`,
+			`6${ru["sound.cues.title"]}`,
+			`7${ru["sound.notes"]}`,
 		]);
 	});
 
@@ -155,6 +163,51 @@ describe("sound tab", () => {
 		expect(figures[0].querySelector("img").src).toMatch(/^data:image\/png/);
 		const saved = save.mock.lastCall[0].departments.sound[list];
 		expect(saved.map((item) => item.caption)).toEqual(["FOH", "Monitors"]);
+	});
+
+	async function addCue(editor) {
+		await run(() => [...editor.querySelectorAll("button")]
+			.find((button) => button.textContent.includes(ru["sound.cues.add"]))
+			.click());
+		const grid = editor
+			.querySelector(".fixture-row.is-expanded .fixture-row__grid");
+		const label = (key) => [...grid.querySelectorAll(".fixture-row__field")]
+			.find((field) => field.querySelector(".fixture-row__label")
+				.textContent === ru[`sound.cues.col.${key}`]);
+		return { grid, label };
+	}
+
+	it("the moment is a text area and the source a line across the row",
+		async () => {
+		await page.viewport(1000, 800);
+		const { editor } = await mountApp();
+		const { grid, label } = await addCue(editor);
+		expect(label("moment").querySelector("textarea")).not.toBeNull();
+		expect(label("source").querySelector("input")).not.toBeNull();
+		for (const key of ["moment", "source"]) {
+			expect(label(key).offsetWidth).toBe(grid.clientWidth);
+		}
+		expect(label("level").offsetWidth).toBeLessThan(grid.clientWidth);
+	});
+
+	it("a cue list goes to the document with every column", async () => {
+		const { editor, section, save } = await mountApp();
+		const { label } = await addCue(editor);
+		const values = {
+			num: "1", moment: "Act 1, after the storm", source: "Rain_loop.wav",
+			level: "-6 dB", length: "2:35",
+		};
+		const fill = (key) =>
+			userEvent.fill(label(key).querySelector("input, textarea"), values[key]);
+		await fill("num");
+		await fill("moment");
+		await fill("source");
+		await fill("level");
+		await fill("length");
+		await settle(50);
+		expect(cellsOf(section("cues"))).toEqual(Object.values(values));
+		expect(save.mock.lastCall[0].departments.sound.cues)
+			.toMatchObject([values]);
 	});
 
 	it("nothing in the document while empty or while Sound is off", async () => {

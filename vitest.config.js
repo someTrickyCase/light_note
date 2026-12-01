@@ -51,6 +51,7 @@ export default defineConfig({
 				"src/editor/SoundSection.jsx",
 				"src/doc/DocSound.jsx",
 				"src/doc/equipmentColumns.js",
+				"src/doc/soundColumns.js",
 				"src/doc/DocStaff.jsx",
 				"src/doc/DocImageList.jsx",
 				"src/state/idb.js",
