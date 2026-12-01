@@ -6,7 +6,10 @@ import { ChoiceDialog } from "../src/components/ChoiceDialog.jsx";
 import { isHtmlFile, useHtmlDrop } from "../src/utils/useHtmlDrop.js";
 import { Topbar } from "../src/Topbar.jsx";
 import { I18nProvider } from "../src/i18n/I18nProvider.jsx";
-import { ProjectProvider, useProject } from "../src/state/ProjectProvider.jsx";
+import {
+	ProjectProvider,
+	useProject,
+} from "../src/state/ProjectProvider.jsx";
 import { storage } from "../src/state/storage.js";
 import { emptyProject } from "../src/state/model.js";
 import { renderExportHTML } from "../src/utils/exportHtml.jsx";
@@ -18,14 +21,29 @@ import { chooseInMenu, render, run, settle, waitFor } from "./react.jsx";
 
 const { t, tn } = makeTranslator("ru");
 
+const HAMLET = "\u0413\u0430\u043C\u043B\u0435\u0442";
+const NUTCRACKER = "\u0429\u0435\u043B\u043A\u0443\u043D\u0447\u0438\u043A";
+const NEW_SHOW = "\u041D\u043E\u0432\u043E\u0435";
+const OLD_SHOW = "\u0421\u0442\u0430\u0440\u043E\u0435";
+
 afterEach(() => {
 	vi.restoreAllMocks();
 	for (const toast of getToastQueue()) { dismissToast(toast.id); }
 });
 
 const keydown = (element, key) => run(() => {
-	element.dispatchEvent(new KeyboardEvent("keydown", { key, bubbles: true, cancelable: true }));
+	const init = { key, bubbles: true, cancelable: true };
+	element.dispatchEvent(new KeyboardEvent("keydown", init));
 });
+
+const dispatchIn = (element, event) =>
+	run(() => { element.dispatchEvent(event); });
+
+const pointerdown = (element) =>
+	dispatchIn(element, new PointerEvent("pointerdown", { bubbles: true }));
+
+const textsOf = (elements) =>
+	[...elements].map((element) => element.textContent);
 
 describe("Menu", () => {
 	function setup() {
@@ -36,26 +54,31 @@ describe("Menu", () => {
 			{ label: "Two", onSelect: () => calls.push("two") },
 			{ label: "Three", onSelect: () => calls.push("three") },
 		];
-		const { container } = render(<Menu label="File" items={items} className="extra" />);
+		const { container } = render(
+			<Menu label="File" items={items} className="extra" />,
+		);
 		const button = container.querySelector(".menu__button");
 		const list = () => container.querySelector("[role=menu]");
 		const focused = () => document.activeElement.textContent;
 		return { container, button, list, focused, calls };
 	}
 
-	it("is closed at first; click opens it with focus on the first item", async () => {
+	it("is closed at first; click opens it with focus on the first "
+		+ "item", async () => {
 		const { container, button, list, focused } = setup();
 		expect(container.firstChild.className).toBe("menu extra");
 		expect(button.getAttribute("aria-label")).toBe("File");
 		expect(button.textContent).toBe("");
-		expect(button.querySelector(".menu__burger").getAttribute("aria-hidden")).toBe("true");
+		const burger = button.querySelector(".menu__burger");
+		expect(burger.getAttribute("aria-hidden")).toBe("true");
 		expect(button.getAttribute("aria-haspopup")).toBe("menu");
 		expect(button.getAttribute("aria-expanded")).toBe("false");
 		expect(list()).toBeNull();
 		await run(() => button.click());
 		expect(button.getAttribute("aria-expanded")).toBe("true");
 		expect(button.getAttribute("aria-controls")).toBe(list().id);
-		expect([...list().querySelectorAll("[role=menuitem]")].map((item) => item.textContent)).toEqual(["One", "Two", "Three"]);
+		expect(textsOf(list().querySelectorAll("[role=menuitem]")))
+			.toEqual(["One", "Two", "Three"]);
 		expect(list().querySelectorAll("[role=separator]")).toHaveLength(1);
 		expect(focused()).toBe("One");
 		await run(() => button.click());
@@ -70,7 +93,8 @@ describe("Menu", () => {
 		expect(list()).toBeNull();
 	});
 
-	it("keyboard: ↓ on the button opens; ↑ ↓ Home End move and wrap; Esc closes back to the button", async () => {
+	it("keyboard: Down on the button opens; Up, Down, Home, End move "
+		+ "and wrap; Esc closes back to the button", async () => {
 		const { button, list, focused } = setup();
 		await keydown(button, "a");
 		expect(list()).toBeNull();
@@ -81,7 +105,7 @@ describe("Menu", () => {
 		await keydown(list(), "End");
 		expect(focused()).toBe("Three");
 		await keydown(list(), "ArrowDown");
-		expect(focused()).toBe("One"); // по кругу
+		expect(focused()).toBe("One");
 		await keydown(list(), "ArrowUp");
 		expect(focused()).toBe("Three");
 		await keydown(list(), "Home");
@@ -93,19 +117,21 @@ describe("Menu", () => {
 		expect(document.activeElement).toBe(button);
 	});
 
-	it("Tab or a click outside closes it; a click inside doesn't", async () => {
+	it("Tab or a click outside closes it; a click inside "
+		+ "doesn't", async () => {
 		const { button, list } = setup();
 		await run(() => button.click());
 		await keydown(list(), "Tab");
 		expect(list()).toBeNull();
 		await run(() => button.click());
-		await run(() => { list().dispatchEvent(new PointerEvent("pointerdown", { bubbles: true })); });
+		await pointerdown(list());
 		expect(list()).not.toBeNull();
-		await run(() => { document.body.dispatchEvent(new PointerEvent("pointerdown", { bubbles: true })); });
+		await pointerdown(document.body);
 		expect(list()).toBeNull();
 	});
 
-	it("headings are labels (not focusable); choices are radios that keep the menu open", async () => {
+	it("headings are labels (not focusable); "
+		+ "choices are radios that keep the menu open", async () => {
 		const picked = [];
 		const items = [
 			{ heading: "Theme", id: "h" },
@@ -114,23 +140,30 @@ describe("Menu", () => {
 			{ label: "Act", onSelect: () => picked.push("act") },
 		];
 		const { container } = render(<Menu label="Menu" items={items} />);
+		const menu = () => container.querySelector("[role=menu]");
 		await run(() => container.querySelector(".menu__button").click());
 		const heading = container.querySelector(".menu__heading");
 		expect(heading.textContent).toBe("Theme");
 		expect(heading.getAttribute("role")).toBe("presentation");
 		const radios = [...container.querySelectorAll("[role=menuitemradio]")];
-		expect(radios.map((radio) => [radio.textContent, radio.getAttribute("aria-checked"), radio.classList.contains("is-checked")]))
+		const radioState = (radio) => [
+			radio.textContent,
+			radio.getAttribute("aria-checked"),
+			radio.classList.contains("is-checked"),
+		];
+		expect(radios.map((radio) => radioState(radio)))
 			.toEqual([["Dark", "true", true], ["Light", "false", false]]);
-		expect(container.querySelector("[role=menuitem]").hasAttribute("aria-checked")).toBe(false);
-		expect(document.activeElement.textContent).toBe("Dark"); // заголовок пропущен
-		await keydown(container.querySelector("[role=menu]"), "ArrowUp");
-		expect(document.activeElement.textContent).toBe("Act"); // по кругу, тоже мимо заголовка
+		const action = () => container.querySelector("[role=menuitem]");
+		expect(action().hasAttribute("aria-checked")).toBe(false);
+		expect(document.activeElement.textContent).toBe("Dark");
+		await keydown(menu(), "ArrowUp");
+		expect(document.activeElement.textContent).toBe("Act");
 		await run(() => radios[1].click());
 		expect(picked).toEqual(["light"]);
-		expect(container.querySelector("[role=menu]")).not.toBeNull(); // выбор не закрывает
-		await run(() => container.querySelector("[role=menuitem]").click());
+		expect(menu()).not.toBeNull();
+		await run(() => action().click());
 		expect(picked).toEqual(["light", "act"]);
-		expect(container.querySelector("[role=menu]")).toBeNull(); // действие закрывает
+		expect(menu()).toBeNull();
 	});
 });
 
@@ -149,18 +182,24 @@ describe("Menu: flyout submenus", () => {
 		];
 		const { container } = render(<Menu label="Menu" items={items} />);
 		const button = container.querySelector(".menu__button");
-		const parent = (label) => [...container.querySelectorAll("[role=menuitem][aria-haspopup=menu]")]
-			.find((element) => element.textContent === label);
+		const parentSelector = "[role=menuitem][aria-haspopup=menu]";
+		const parent = (label) =>
+			[...container.querySelectorAll(parentSelector)]
+				.find((element) => element.textContent === label);
 		const flyout = () => container.querySelector(".menu__flyout");
-		const flyoutItems = () => [...flyout().querySelectorAll("[role^=menuitem]")].map((element) => element.textContent);
+		const flyoutItems = () =>
+			textsOf(flyout().querySelectorAll("[role^=menuitem]"));
 		const focused = () => document.activeElement.textContent;
 		const hover = (element) => run(() => {
 			element.dispatchEvent(new PointerEvent("pointerover", { bubbles: true }));
 		});
-		return { container, button, parent, flyout, flyoutItems, focused, hover, calls };
+		return {
+			container, button, parent, flyout, flyoutItems, focused, hover, calls,
+		};
 	}
 
-	it("top items announce their submenu; none is open at first", async () => {
+	it("top items announce their submenu; none is open at "
+		+ "first", async () => {
 		const { button, parent, flyout } = setup();
 		await run(() => button.click());
 		expect(parent("File").getAttribute("aria-expanded")).toBe("false");
@@ -168,7 +207,8 @@ describe("Menu: flyout submenus", () => {
 		expect(flyout()).toBeNull();
 	});
 
-	it("the flyout closes when the pointer leaves its top item", async () => {
+	it("the flyout closes when the pointer leaves its top "
+		+ "item", async () => {
 		const { container, button, parent, flyout, hover } = setup();
 		const leave = (from, to) => run(() => {
 			const init = { bubbles: true, relatedTarget: to };
@@ -185,7 +225,8 @@ describe("Menu: flyout submenus", () => {
 		expect(parent("Theme").getAttribute("aria-expanded")).toBe("false");
 	});
 
-	it("the gap between a top item and its flyout is part of it", async () => {
+	it("the gap between a top item and its flyout is part of "
+		+ "it", async () => {
 		await page.viewport(1000, 800);
 		const items = [{ id: "file", label: "File", items: [{ label: "New" }] }];
 		const { container } = render(
@@ -205,7 +246,8 @@ describe("Menu: flyout submenus", () => {
 		expect(flyout.contains(atGap)).toBe(true);
 	});
 
-	it("hover opens a flyout without moving focus; hovering another one switches", async () => {
+	it("hover opens a flyout without moving focus; "
+		+ "hovering another one switches", async () => {
 		const { button, parent, flyout, flyoutItems, focused, hover } = setup();
 		await run(() => button.click());
 		await hover(parent("Theme"));
@@ -228,7 +270,9 @@ describe("Menu: flyout submenus", () => {
 		expect(flyout()).toBeNull();
 	});
 
-	it("keyboard: right, Enter, Space open and go inside; up/down stay inside; left and Escape go back; Escape again closes all", async () => {
+	it("keyboard: right, Enter, Space open and go inside; "
+		+ "up/down stay inside; left and Escape go back; "
+		+ "Escape again closes all", async () => {
 		const { button, parent, flyout, focused } = setup();
 		await keydown(button, "ArrowDown");
 		await keydown(document.activeElement, "ArrowRight");
@@ -308,12 +352,16 @@ describe("Menu: flyout submenus", () => {
 		expect(getComputedStyle(on).color).not.toBe(getComputedStyle(off).color);
 	});
 
-	it("an action in a flyout runs and closes everything; a choice keeps it open and is marked", async () => {
+	it("an action in a flyout runs and closes everything; "
+		+ "a choice keeps it open and is marked", async () => {
 		const { container, button, parent, flyout, calls } = setup();
 		await run(() => button.click());
 		await run(() => parent("Theme").click());
 		const dark = flyout().querySelector("[role=menuitemradio]");
-		expect([dark.getAttribute("aria-checked"), dark.classList.contains("is-checked")]).toEqual(["true", true]);
+		expect([
+			dark.getAttribute("aria-checked"),
+			dark.classList.contains("is-checked"),
+		]).toEqual(["true", true]);
 		await run(() => flyout().querySelectorAll("[role=menuitemradio]")[1].click());
 		expect(flyout()).not.toBeNull();
 		await run(() => parent("File").click());
@@ -328,17 +376,25 @@ describe("Menu: flyout submenus", () => {
 describe("ChoiceDialog", () => {
 	const BODY = "Body text";
 	function Harness({ open, onA = () => {}, onCancel = () => {} }) {
+		const choices = [
+			{ label: "A", variant: "primary", onSelect: onA },
+			{ label: "B", variant: "danger", onSelect: () => {} },
+		];
 		return (
 			<ChoiceDialog
-				open={open} title="Replace?" cancelLabel="Cancel" onCancel={onCancel}
-				choices={[{ label: "A", variant: "primary", onSelect: onA }, { label: "B", variant: "danger", onSelect: () => {} }]}
+				open={open}
+				title="Replace?"
+				cancelLabel="Cancel"
+				onCancel={onCancel}
+				choices={choices}
 			>
 				<p>{BODY}</p>
 			</ChoiceDialog>
 		);
 	}
 
-	it("closed: an empty <dialog>; open: modal with title, body, choices, cancel; focus on the first choice", async () => {
+	it("closed: an empty <dialog>; open: modal with title, body, choices, "
+		+ "cancel; focus on the first choice", async () => {
 		const { container, rerender } = render(<Harness open={false} />);
 		const dialog = container.querySelector("dialog");
 		expect(dialog.open).toBe(false);
@@ -347,35 +403,44 @@ describe("ChoiceDialog", () => {
 		await settle();
 		expect(dialog.open).toBe(true);
 		expect(dialog.matches(":modal")).toBe(true);
-		expect(dialog.querySelector("#choice-dialog-title").textContent).toBe("Replace?");
+		expect(dialog.querySelector("#choice-dialog-title").textContent)
+			.toBe("Replace?");
 		expect(dialog.getAttribute("aria-labelledby")).toBe("choice-dialog-title");
-		expect([...dialog.querySelectorAll("button")].map((button) => button.textContent)).toEqual(["A", "B", "Cancel"]);
+		expect(textsOf(dialog.querySelectorAll("button")))
+			.toEqual(["A", "B", "Cancel"]);
 		expect(document.activeElement.textContent).toBe("A");
 		rerender(<Harness open={false} />);
 		expect(dialog.open).toBe(false);
 	});
 
-	it("buttons call their handlers; Esc and Cancel call onCancel and leave closing to the owner", async () => {
+	it("buttons call their handlers; Esc and Cancel call onCancel "
+		+ "and leave closing to the owner", async () => {
 		const onA = vi.fn();
 		const onCancel = vi.fn();
-		const { container } = render(<Harness open onA={onA} onCancel={onCancel} />);
+		const { container } = render(
+			<Harness open onA={onA} onCancel={onCancel} />,
+		);
 		const dialog = container.querySelector("dialog");
 		await run(() => dialog.querySelector("button").click());
 		expect(onA).toHaveBeenCalledOnce();
-		await run(() => { dialog.dispatchEvent(new Event("cancel", { cancelable: true })); });
+		await dispatchIn(dialog, new Event("cancel", { cancelable: true }));
 		expect(onCancel).toHaveBeenCalledOnce();
-		expect(dialog.open).toBe(true); // закрывает владелец через open={false}
+		expect(dialog.open).toBe(true);
 		await run(() => [...dialog.querySelectorAll("button")].at(-1).click());
 		expect(onCancel).toHaveBeenCalledTimes(2);
 	});
 });
 
 describe("useHtmlDrop", () => {
-	const drop = (target, files, { prevented = false } = {}) => {
+	const drop = (target, files, { handledByFileDrop = false } = {}) => {
 		const transfer = new DataTransfer();
 		for (const file of files) { transfer.items.add(file); }
-		const event = new DragEvent("drop", { bubbles: true, cancelable: true, dataTransfer: transfer });
-		if (prevented) { event.preventDefault(); }
+		const event = new DragEvent("drop", {
+			bubbles: true,
+			cancelable: true,
+			dataTransfer: transfer,
+		});
+		if (handledByFileDrop) { event.preventDefault(); }
 		target.dispatchEvent(event);
 		return event;
 	};
@@ -385,6 +450,8 @@ describe("useHtmlDrop", () => {
 	}
 	const html = new File(["<p>x</p>"], "show.HTML", { type: "" });
 	const png = new File(["x"], "a.png", { type: "image/png" });
+	const drag = (type, dataTransfer) =>
+		new DragEvent(type, { bubbles: true, cancelable: true, dataTransfer });
 
 	it("isHtmlFile: by type or by extension", () => {
 		expect(isHtmlFile(new File([""], "a", { type: "text/html" }))).toBe(true);
@@ -393,7 +460,8 @@ describe("useHtmlDrop", () => {
 		expect(isHtmlFile(png)).toBe(false);
 	});
 
-	it("files dropped on the window: the first HTML, or null if none; the browser doesn't open them", () => {
+	it("files dropped on the window: the first HTML, or null if none; "
+		+ "the browser doesn't open them", () => {
 		const onDrop = vi.fn();
 		render(<Probe onDrop={onDrop} />);
 		const event = drop(document.body, [png, html]);
@@ -403,21 +471,22 @@ describe("useHtmlDrop", () => {
 		expect(onDrop).toHaveBeenLastCalledWith(null);
 	});
 
-	it("dragover with files is allowed (needed for drop); text drags and handled drops are left alone", () => {
+	it("dragover with files is allowed (needed for drop); "
+		+ "text drags and handled drops are left alone", () => {
 		const onDrop = vi.fn();
 		render(<Probe onDrop={onDrop} />);
 		const files = new DataTransfer();
 		files.items.add(png);
-		const over = new DragEvent("dragover", { bubbles: true, cancelable: true, dataTransfer: files });
+		const over = drag("dragover", files);
 		document.body.dispatchEvent(over);
 		expect(over.defaultPrevented).toBe(true);
 		const text = new DataTransfer();
 		text.setData("text/plain", "hi");
-		const textOver = new DragEvent("dragover", { bubbles: true, cancelable: true, dataTransfer: text });
+		const textOver = drag("dragover", text);
 		document.body.dispatchEvent(textOver);
 		expect(textOver.defaultPrevented).toBe(false);
-		document.body.dispatchEvent(new DragEvent("drop", { bubbles: true, cancelable: true, dataTransfer: text }));
-		drop(document.body, [html], { prevented: true }); // уже обработал FileDrop
+		document.body.dispatchEvent(drag("drop", text));
+		drop(document.body, [html], { handledByFileDrop: true });
 		expect(onDrop).not.toHaveBeenCalled();
 	});
 
@@ -436,13 +505,18 @@ describe("useHtmlDrop", () => {
 });
 
 describe("Topbar: open / new / export", () => {
-	const loaded = (overrides = {}) => ({ ...emptyProject(), ...overrides, meta: { ...emptyProject().meta, ...overrides.meta } });
+	const loaded = (overrides = {}) => ({
+		...emptyProject(),
+		...overrides,
+		meta: { ...emptyProject().meta, ...overrides.meta },
+	});
 
 	let current;
 	function Probe() {
 		current = useProject();
 		return null;
 	}
+	const finishLoadingInsideAct = () => settle();
 	async function mount(project) {
 		vi.spyOn(storage, "load").mockResolvedValue(project);
 		const save = vi.spyOn(storage, "save").mockImplementation(() => {});
@@ -454,59 +528,95 @@ describe("Topbar: open / new / export", () => {
 				</ProjectProvider>
 			</I18nProvider>,
 		);
-		// пока идёт загрузка, useProject() отдаёт пустую заглушку. settle() сразу
-		// открывает act — загрузка (промис мока) завершается внутри него.
-		await settle();
+		await finishLoadingInsideAct();
 		expect(current).toEqual(project);
 		const menuItem = (group, label) => chooseInMenu(view.container, group, label);
 		const dialog = () => view.container.querySelector(".choice-dialog");
-		const choose = (label) => run(() => [...dialog().querySelectorAll("button")].find((button) => button.textContent === label).click());
+		const choose = (label) => run(() => [...dialog()
+			.querySelectorAll("button")]
+			.find((button) => button.textContent === label)
+			.click());
 		const pick = async (file) => {
 			const input = view.container.querySelector("input[type=file]");
 			const transfer = new DataTransfer();
 			transfer.items.add(file);
 			input.files = transfer.files;
-			await run(() => { input.dispatchEvent(new Event("change", { bubbles: true })); });
+			await dispatchIn(input, new Event("change", { bubbles: true }));
 		};
 		return { ...view, menuItem, dialog, choose, pick, save };
 	}
 	function captureDownloads() {
 		const names = [];
-		vi.spyOn(HTMLAnchorElement.prototype, "click").mockImplementation(function click() { names.push(this.download); });
+		vi.spyOn(HTMLAnchorElement.prototype, "click")
+			.mockImplementation(function click() { names.push(this.download); });
 		return names;
 	}
-	const exported = async (project, name = "show.html") => new File([await renderExportHTML(project)], name, { type: "text/html" });
-	const toasts = () => getToastQueue().map((toast) => ({ tone: toast.tone, msg: toast.msg }));
+	const exported = async (project, name = "show.html") => new File(
+		[await renderExportHTML(project)],
+		name,
+		{ type: "text/html" },
+	);
+	const toasts = () => getToastQueue()
+		.map((toast) => ({ tone: toast.tone, msg: toast.msg }));
+	const dropOnWindow = (transfer) => dispatchIn(
+		document.body,
+		new DragEvent("drop", {
+			bubbles: true,
+			cancelable: true,
+			dataTransfer: transfer,
+		}),
+	);
 
-	it("one burger menu in the header: import, export, theme, font, language, each with a flyout, text only", async () => {
+	it("one burger menu in the header: import, export, theme, font, "
+		+ "language, each with a flyout, text only", async () => {
 		const names = captureDownloads();
-		const { container, menuItem } = await mount(loaded({ meta: { showName: "Гамлет" } }));
-		expect(container.querySelectorAll(".topbar__actions button")).toHaveLength(1);
+		const { container, menuItem } =
+			await mount(loaded({ meta: { showName: HAMLET } }));
+		expect(container.querySelectorAll(".topbar__actions button"))
+			.toHaveLength(1);
 		const button = container.querySelector(".menu__button");
 		expect(button.getAttribute("aria-label")).toBe(t("menu.main"));
 		await run(() => button.click());
-		const parents = [...container.querySelectorAll(".menu__list > .menu__entry > [role=menuitem]")];
-		expect(parents.map((parent) => parent.textContent))
-			.toEqual([t("menu.import"), t("menu.exportGroup"), t("menu.theme"), t("menu.font"), t("menu.language")]);
+		const parents = [...container.querySelectorAll(
+			".menu__list > .menu__entry > [role=menuitem]",
+		)];
+		expect(parents.map((parent) => parent.textContent)).toEqual([
+			t("menu.import"),
+			t("menu.exportGroup"),
+			t("menu.theme"),
+			t("menu.font"),
+			t("menu.language"),
+		]);
 		const flyout = async (parent) => {
 			await run(() => parent.click());
-			return [...container.querySelectorAll(".menu__flyout > *")].map((row) => `${row.getAttribute("role")}:${row.textContent}`);
+			return [...container.querySelectorAll(".menu__flyout > *")]
+				.map((row) => `${row.getAttribute("role")}:${row.textContent}`);
 		};
-		expect(await flyout(parents[0])).toEqual([`menuitem:${t("menu.new")}`, `menuitem:${t("menu.open")}`]);
-		expect(await flyout(parents[1])).toEqual([`menuitem:${t("menu.export")}`, `menuitem:${t("menu.print")}`]);
-		expect(await flyout(parents[2]))
-			.toEqual(["graphite", "midnight", "tungsten", "light", "paper"].map((id) => `menuitemradio:${t(`appearance.theme.${id}`)}`));
-		expect(await flyout(parents[3])).toEqual(["sans", "serif"].map((id) => `menuitemradio:${t(`appearance.font.${id}`)}`));
-		expect(await flyout(parents[4])).toEqual([`menuitemradio:${LOCALE_NAMES.ru}`, `menuitemradio:${LOCALE_NAMES.en}`]);
+		const items = (keys) => keys.map((key) => `menuitem:${t(key)}`);
+		const radios = (labels) =>
+			labels.map((label) => `menuitemradio:${label}`);
+		const themes = ["graphite", "midnight", "tungsten", "light", "paper"];
+		expect(await flyout(parents[0]))
+			.toEqual(items(["menu.new", "menu.open"]));
+		expect(await flyout(parents[1]))
+			.toEqual(items(["menu.export", "menu.print"]));
+		expect(await flyout(parents[2])).toEqual(
+			radios(themes.map((id) => t(`appearance.theme.${id}`))),
+		);
+		expect(await flyout(parents[3])).toEqual(
+			radios(["sans", "serif"].map((id) => t(`appearance.font.${id}`))),
+		);
+		expect(await flyout(parents[4]))
+			.toEqual(radios([LOCALE_NAMES.ru, LOCALE_NAMES.en]));
 		await run(() => button.click());
 		await menuItem(t("menu.exportGroup"), t("menu.export"));
-		await waitFor(() => expect(names).toEqual(["Гамлет.html"]));
+		await waitFor(() => expect(names).toEqual([`${HAMLET}.html`]));
 		const print = vi.spyOn(globalThis, "print").mockImplementation(() => {});
 		await menuItem(t("menu.exportGroup"), t("menu.print"));
 		expect(print).toHaveBeenCalledOnce();
 	});
 
-	it("'Open HTML…' clicks the hidden file input", async () => {
+	it("'Open HTML...' clicks the hidden file input", async () => {
 		const { container, menuItem } = await mount(loaded());
 		const input = container.querySelector("input[type=file]");
 		expect(input.accept).toBe(".html,.htm,text/html");
@@ -515,8 +625,12 @@ describe("Topbar: open / new / export", () => {
 		expect(picker).toHaveBeenCalledOnce();
 	});
 
-	it("empty project: an opened file replaces it right away, with a success toast", async () => {
-		const project = loaded({ meta: { showName: "Щелкунчик" }, plots: { base: makePng(30, 20), show: null } });
+	it("empty project: an opened file replaces it right away, "
+		+ "with a success toast", async () => {
+		const project = loaded({
+			meta: { showName: NUTCRACKER },
+			plots: { base: makePng(30, 20), show: null },
+		});
 		const { pick, dialog, save } = await mount(emptyProject());
 		await pick(await exported(project, "nut.html"));
 		await waitFor(() => expect(current).toEqual(project));
@@ -525,27 +639,32 @@ describe("Topbar: open / new / export", () => {
 		expect(save).toHaveBeenLastCalledWith(project);
 	});
 
-	it("project with data: asks first; 'continue without saving' replaces", async () => {
-		const opened = loaded({ meta: { showName: "Новое" } });
-		const { pick, dialog, choose } = await mount(loaded({ meta: { showName: "Старое" } }));
+	it("project with data: asks first; 'continue without saving' "
+		+ "replaces", async () => {
+		const opened = loaded({ meta: { showName: NEW_SHOW } });
+		const { pick, dialog, choose } =
+			await mount(loaded({ meta: { showName: OLD_SHOW } }));
 		await pick(await exported(opened, "new.html"));
 		await waitFor(() => expect(dialog().open).toBe(true));
-		expect(dialog().textContent).toContain(tn("replace.text.open", "new.html", "Старое"));
-		expect(current.meta.showName).toBe("Старое");
+		expect(dialog().textContent)
+			.toContain(tn("replace.text.open", "new.html", OLD_SHOW));
+		expect(current.meta.showName).toBe(OLD_SHOW);
 		await choose(t("replace.discard"));
 		expect(current).toEqual(opened);
 		expect(dialog().open).toBe(false);
 	});
 
-	it("'download current and continue' saves the old project as HTML first", async () => {
+	it("'download current and continue' saves the old project "
+		+ "as HTML first", async () => {
 		const names = captureDownloads();
-		const opened = loaded({ meta: { showName: "Новое" } });
-		const { pick, dialog, choose } = await mount(loaded({ meta: { showName: "Старое" } }));
+		const opened = loaded({ meta: { showName: NEW_SHOW } });
+		const { pick, dialog, choose } =
+			await mount(loaded({ meta: { showName: OLD_SHOW } }));
 		await pick(await exported(opened));
 		await waitFor(() => expect(dialog().open).toBe(true));
 		await choose(t("replace.save"));
 		await waitFor(() => expect(current).toEqual(opened));
-		expect(names).toEqual(["Старое.html"]);
+		expect(names).toEqual([`${OLD_SHOW}.html`]);
 	});
 
 	it("cancel keeps the current project", async () => {
@@ -559,24 +678,35 @@ describe("Topbar: open / new / export", () => {
 		expect(dialog().open).toBe(false);
 	});
 
-	it("'New project' on a project with data asks; on an empty project it just resets", async () => {
-		const { menuItem, dialog, choose } = await mount(loaded({ meta: { showName: "Старое" } }));
+	it("'New project' on a project with data asks; "
+		+ "on an empty project it just resets", async () => {
+		const { menuItem, dialog, choose } =
+			await mount(loaded({ meta: { showName: OLD_SHOW } }));
 		await menuItem(t("menu.import"), t("menu.new"));
 		expect(dialog().open).toBe(true);
-		expect(dialog().textContent).toContain(tn("replace.text.new", "Старое"));
+		expect(dialog().textContent).toContain(tn("replace.text.new", OLD_SHOW));
 		await choose(t("replace.discard"));
 		expect(current).toEqual(emptyProject());
-		expect(toasts()).toEqual([]); // без «Открыт проект…»
+		expect(toasts()).toEqual([]);
 		await menuItem(t("menu.import"), t("menu.new"));
 		expect(dialog().open).toBe(false);
 	});
 
-	it("a file that can't be opened: sticky error, the project and the dialog untouched", async () => {
+	it("a file that can't be opened: sticky error, "
+		+ "the project and the dialog untouched", async () => {
 		const old = loaded({ commentary: "keep me" });
 		const { pick, dialog } = await mount(old);
-		await pick(new File(["<html><body>hello</body></html>"], "other.html", { type: "text/html" }));
+		await pick(new File(
+			["<html><body>hello</body></html>"],
+			"other.html",
+			{ type: "text/html" },
+		));
 		await waitFor(() => expect(toasts()).toHaveLength(1));
-		expect(getToastQueue()[0]).toMatchObject({ tone: "err", ttl: 0, msg: t("open.error.noData") });
+		expect(getToastQueue()[0]).toMatchObject({
+			tone: "err",
+			ttl: 0,
+			msg: t("open.error.noData"),
+		});
 		expect(dialog().open).toBe(false);
 		expect(current).toEqual(old);
 	});
@@ -586,26 +716,32 @@ describe("Topbar: open / new / export", () => {
 		const file = new File(["x"], "bad.html", { type: "text/html" });
 		vi.spyOn(file, "text").mockRejectedValue(new Error("disk gone"));
 		await pick(file);
-		await waitFor(() => expect(toasts()).toEqual([{ tone: "err", msg: tn("open.error.failed", "disk gone") }]));
+		await waitFor(() => expect(toasts()).toEqual([
+			{ tone: "err", msg: tn("open.error.failed", "disk gone") },
+		]));
 		vi.spyOn(file, "text").mockRejectedValue("plain");
 		await pick(file);
-		await waitFor(() => expect(toasts().at(-1).msg).toBe(tn("open.error.failed", "plain")));
+		await waitFor(() => expect(toasts().at(-1).msg)
+			.toBe(tn("open.error.failed", "plain")));
 	});
 
-	it("dropping an HTML on the window opens it; dropping something else explains what to do", async () => {
+	it("dropping an HTML on the window opens it; "
+		+ "dropping something else explains what to do", async () => {
 		const opened = loaded({ meta: { showName: "Drop" } });
 		await mount(emptyProject());
 		const transfer = new DataTransfer();
 		transfer.items.add(await exported(opened));
-		await run(() => { document.body.dispatchEvent(new DragEvent("drop", { bubbles: true, cancelable: true, dataTransfer: transfer })); });
+		await dropOnWindow(transfer);
 		await waitFor(() => expect(current).toEqual(opened));
 		const images = new DataTransfer();
 		images.items.add(new File(["x"], "a.png", { type: "image/png" }));
-		await run(() => { document.body.dispatchEvent(new DragEvent("drop", { bubbles: true, cancelable: true, dataTransfer: images })); });
-		expect(toasts().at(-1)).toEqual({ tone: "err", msg: t("open.error.notHtml") });
+		await dropOnWindow(images);
+		expect(toasts().at(-1))
+			.toEqual({ tone: "err", msg: t("open.error.notHtml") });
 	});
 
-	it("a non-HTML file picked via 'Open HTML…' gets the 'not HTML' message, not 'no data'", async () => {
+	it("a non-HTML file picked via 'Open HTML...' gets the 'not HTML' "
+		+ "message, not 'no data'", async () => {
 		const old = loaded({ commentary: "keep me" });
 		const { pick } = await mount(old);
 		await pick(new File(["x"], "photo.png", { type: "image/png" }));
@@ -613,10 +749,12 @@ describe("Topbar: open / new / export", () => {
 		expect(current).toEqual(old);
 	});
 
-	it("the same file can be picked twice in a row (input is reset)", async () => {
+	it("the same file can be picked twice in a row (input is "
+		+ "reset)", async () => {
 		const { container, pick } = await mount(emptyProject());
 		await pick(await exported(loaded({ meta: { showName: "A" } })));
 		await waitFor(() => expect(current.meta.showName).toBe("A"));
-		expect(container.querySelector("input[type=file]").value).toBe("");
+		expect(container.querySelector("input[type=file]").value)
+			.toBe("");
 	});
 });

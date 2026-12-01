@@ -1,17 +1,13 @@
 const TESTS_STORAGE_AND_HELPERS = [
-	"tests/storage.test.js",
 ];
 
 const TESTS_TOPBAR_TABS_FILES = [
-	"tests/topbar.test.jsx",
 ];
 
 const TESTS_GALLERY_AND_EXPORT = [
-	"tests/gallery.test.jsx",
 ];
 
 const TESTS = [
-	"tests/i18n.test.jsx",
 ];
 
 const CONFIGS_AND_SCRIPTS = [
