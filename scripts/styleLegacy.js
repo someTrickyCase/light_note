@@ -1,11 +1,4 @@
 
-const STATE = [
-	"src/state/ProjectProvider.jsx",
-	"src/state/idb.js",
-	"src/state/model.js",
-	"src/state/reducer.js",
-];
-
 const UTILS_MA2_AND_PROJECT_FILE = [
 	"src/utils/imageKey.js",
 	"src/utils/ma2.js",
@@ -119,7 +112,6 @@ const CONFIGS_AND_SCRIPTS = [
 ];
 
 export const LEGACY = [
-	...STATE,
 	...UTILS_MA2_AND_PROJECT_FILE,
 	...UTILS_EXPORT_AND_APPEARANCE,
 	...UTILS,

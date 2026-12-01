@@ -187,7 +187,7 @@ In memory, `src` / `plots.*` / `meta.logo` (and department image lists, `DEPARTM
 
 ## Storage flow
 
-Everything lives in **IndexedDB** (database `tld`, version 2). Schema version of the project: `SCHEMA_VERSION`.
+Everything lives in **IndexedDB** (database `tld`, version 2: v1 had only `blobs`, v2 added `project`). Schema version of the project: `SCHEMA_VERSION`. When another tab (a newer app version) upgrades the database, this tab closes its connection (`versionchange`), and the next call opens it again; otherwise the other tab would wait forever.
 
 | Store | Key | Value |
 |---|---|---|

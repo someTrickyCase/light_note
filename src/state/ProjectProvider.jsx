@@ -1,8 +1,11 @@
-// =====================================================================
-// STATE · PROVIDER
-// =====================================================================
-
-import { createContext, useContext, useEffect, useReducer, useRef, useState } from "react";
+import {
+	createContext,
+	useContext,
+	useEffect,
+	useReducer,
+	useRef,
+	useState,
+} from "react";
 import { projectReducer } from "./reducer.js";
 import { storage } from "./storage.js";
 import { emptyProject } from "./model.js";
@@ -11,30 +14,29 @@ const ProjectContext = createContext(null);
 const DispatchContext = createContext(null);
 const LoadingContext = createContext(false);
 
-// пустой проект, созданный один раз, чтобы ссылка была стабильной между рендерами
 const emptyProjectPlaceholder = emptyProject();
 
 export function ProjectProvider({ children }) {
 	const [project, dispatch] = useReducer(projectReducer, null, () => null);
 	const [ready, setReady] = useState(false);
 
-	// Первая загрузка — async (IDB resolve)
 	useEffect(() => {
 		let alive = true;
-		storage.load().then((p) => {
+		storage.load().then((loaded) => {
 			if (!alive) { return; }
-			dispatch({ type: "REPLACE", project: p });
+			dispatch({ type: "REPLACE", project: loaded });
 			setReady(true);
 		});
 		return () => { alive = false; };
 	}, []);
 
-	// Каждое изменение после ready — save. Не сохраняем во время первичной загрузки,
-	// чтобы не зациклиться (REPLACE → save → load → ...).
-	const firstSaveRef = useRef(true);
+	const skipFirstSave = useRef(true);
 	useEffect(() => {
 		if (!ready) { return; }
-		if (firstSaveRef.current) { firstSaveRef.current = false; return; }
+		if (skipFirstSave.current) {
+			skipFirstSave.current = false;
+			return;
+		}
 		storage.save(project);
 	}, [project, ready]);
 
@@ -49,13 +51,8 @@ export function ProjectProvider({ children }) {
 	);
 }
 
-export const useProject = () => {
-	const p = useContext(ProjectContext);
-	// На время асинхронной IDB-загрузки проект = null.
-	// Возвращаем пустой проект как fallback, чтобы компоненты
-	// не падали на обращениях к p.meta/p.fixtures/etc.
-	return p || emptyProjectPlaceholder;
-};
+export const useProject = () =>
+	useContext(ProjectContext) || emptyProjectPlaceholder;
 
 export const useDispatch = () => useContext(DispatchContext);
 export const useProjectLoading = () => useContext(LoadingContext);

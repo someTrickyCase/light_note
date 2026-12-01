@@ -1,14 +1,12 @@
-// =====================================================================
-// STATE · МОДЕЛЬ ДАННЫХ И РЕДЬЮСЕР
-// =====================================================================
-
 export const STORAGE_KEY = "tld.project.v1";
 export const SCHEMA_VERSION = 20;
 
 export const DEPARTMENTS = ["lighting", "video", "sound", "rigging"];
 
+const randomPart = () => Math.random().toString(36).slice(2, 9);
+
 export function uid() {
-  return `id-${Math.random().toString(36).slice(2, 9)}-${Date.now().toString(36)}`;
+  return `id-${randomPart()}-${Date.now().toString(36)}`;
 }
 
 export function emptyVideo() {
@@ -58,9 +56,8 @@ export function emptyProject() {
   };
 }
 
-// Проект пустой — как после «Новый»: заменять его можно без вопросов.
-// version не сравниваем: пустой проект старой схемы тоже пустой.
-const withoutVersion = (project) => JSON.stringify({ ...project, version: undefined });
+const withoutVersion = (project) =>
+  JSON.stringify({ ...project, version: undefined });
 
 export function isEmptyProject(project) {
   return withoutVersion(project) === withoutVersion(emptyProject());

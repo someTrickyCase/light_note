@@ -1,26 +1,16 @@
-// =====================================================================
-// STATE · РЕДЬЮСЕР
-// Все мутации через диспатч — единая точка входа для изменений.
-// Каждый тип экшена — маленький обработчик в таблице HANDLERS.
-// =====================================================================
-
 import { uid, emptyProject, DEPARTMENTS } from "./model.js";
 import { newImage, newRow } from "./departments.js";
 
-// Извлекает имя из имени файла для авто-заполнения поля "название".
-// "Mac_Quantum_05.jpg" → "Mac Quantum 05"
-function guessTag(filename) {
+function tagFromFileName(filename) {
   if (!filename) { return ""; }
   const base = filename.replace(/\.[^.]+$/, "");
   return base.replaceAll(/[_-]+/g, " ").trim();
 }
 
-// ---- общие помощники для списков с id ----
-
-const patchById = (list, id, patch) => list.map((item) => (item.id === id ? { ...item, ...patch } : item));
+const patchById = (list, id, patch) =>
+  list.map((item) => (item.id === id ? { ...item, ...patch } : item));
 const removeById = (list, id) => list.filter((item) => item.id !== id);
 
-// Переставляет элемент fromId на место toId. null — если id не найдены.
 function moveById(list, fromId, toId) {
   const fromIndex = list.findIndex((item) => item.id === fromId);
   const toIndex = list.findIndex((item) => item.id === toId);
@@ -37,14 +27,41 @@ function moveByStep(list, id, step) {
   return target ? moveById(list, id, target.id) : null;
 }
 
-const newCue = (cueNumber) => ({ id: uid(), num: cueNumber, name: "", info: "", cmd: "", fade: "", trigger: "Go" });
+const newCue = (cueNumber) => ({
+  id: uid(), num: cueNumber, name: "", info: "", cmd: "", fade: "",
+  trigger: "Go",
+});
 
-// ---- обработчики по слайсам ----
+const toNewCue = (cue) => ({
+  ...newCue(cue.num),
+  name: cue.name || "",
+  info: cue.info || "",
+  cmd: cue.cmd || "",
+  fade: cue.fade || "",
+  trigger: cue.trigger || "Go",
+});
+
+const nextCueNumber = (cues) => (cues.length > 0
+  ? Math.max(...cues.map((cue) => Number(cue.num) || 0)) + 1
+  : 1);
+
+const newPhotos = (state, items) => items.map((item, index) => ({
+  id: uid(), src: item.src, tag: tagFromFileName(item.name), caption: "",
+  order: state.photos.length + index, width: item.width, height: item.height,
+}));
+
+const withOrder = (photos) =>
+  photos.map((photo, index) => ({ ...photo, order: index }));
 
 const withTeam = (state, team) => ({ ...state, meta: { ...state.meta, team } });
 const newTeamRow = () => ({ id: uid(), role: "", name: "" });
-const withStaff = (state, staff) => ({ ...state, times: { ...state.times, staff } });
-const withPlot = (state, which, value) => ({ ...state, plots: { ...state.plots, [which]: value } });
+const withStaff = (state, staff) =>
+  ({ ...state, times: { ...state.times, staff } });
+const withPlot = (state, which, value) =>
+  ({ ...state, plots: { ...state.plots, [which]: value } });
+const withPhotos = (state, photos) => ({ ...state, photos });
+const withFixtures = (state, fixtures) => ({ ...state, fixtures });
+const withCues = (state, cues) => ({ ...state, cues });
 
 const withDepartment = (state, department, patch) => ({
   ...state,
@@ -64,57 +81,46 @@ const HANDLERS = new Map(Object.entries({
   TIMES: (state, a) => ({ ...state, times: { ...state.times, ...a.patch } }),
   COMMENTARY: (state, a) => ({ ...state, commentary: a.value }),
 
-  STAFF_ADD: (state) => withStaff(state, [...state.times.staff, { id: uid(), role: "", qty: 1 }]),
-  STAFF_UPDATE: (state, a) => withStaff(state, patchById(state.times.staff, a.id, a.patch)),
-  STAFF_DELETE: (state, a) => withStaff(state, removeById(state.times.staff, a.id)),
+  STAFF_ADD: (state) => withStaff(state,
+    [...state.times.staff, { id: uid(), role: "", qty: 1 }]),
+  STAFF_UPDATE: (state, a) =>
+    withStaff(state, patchById(state.times.staff, a.id, a.patch)),
+  STAFF_DELETE: (state, a) =>
+    withStaff(state, removeById(state.times.staff, a.id)),
 
   PLOT_SET: (state, a) => withPlot(state, a.which, a.dataURL),
   PLOT_CLEAR: (state, a) => withPlot(state, a.which, null),
 
-  PHOTOS_ADD: (state, a) => {
-    const startOrder = state.photos.length;
-    const added = a.items.map((it, index) => ({
-      id: uid(), src: it.src, tag: guessTag(it.name), caption: "", order: startOrder + index,
-      width: it.width, height: it.height,
-    }));
-    return { ...state, photos: [...state.photos, ...added] };
-  },
-  PHOTO_UPDATE: (state, a) => ({ ...state, photos: patchById(state.photos, a.id, a.patch) }),
-  PHOTO_DELETE: (state, a) => ({ ...state, photos: removeById(state.photos, a.id) }),
-  PHOTOS_CLEAR: (state) => ({ ...state, photos: [] }),
+  PHOTOS_ADD: (state, a) =>
+    withPhotos(state, [...state.photos, ...newPhotos(state, a.items)]),
+  PHOTO_UPDATE: (state, a) =>
+    withPhotos(state, patchById(state.photos, a.id, a.patch)),
+  PHOTO_DELETE: (state, a) =>
+    withPhotos(state, removeById(state.photos, a.id)),
+  PHOTOS_CLEAR: (state) => withPhotos(state, []),
   PHOTO_REORDER: (state, a) => {
     const photos = moveById(state.photos, a.fromId, a.toId);
-    return photos ? { ...state, photos: photos.map((p, index) => ({ ...p, order: index })) } : state;
+    return photos ? withPhotos(state, withOrder(photos)) : state;
   },
 
-  FIX_ADD: (state) => ({ ...state, fixtures: [...state.fixtures, { id: uid(), type: "", qty: 1, info: "" }] }),
-  FIX_UPDATE: (state, a) => ({ ...state, fixtures: patchById(state.fixtures, a.id, a.patch) }),
-  FIX_DELETE: (state, a) => ({ ...state, fixtures: removeById(state.fixtures, a.id) }),
+  FIX_ADD: (state) => withFixtures(state,
+    [...state.fixtures, { id: uid(), type: "", qty: 1, info: "" }]),
+  FIX_UPDATE: (state, a) =>
+    withFixtures(state, patchById(state.fixtures, a.id, a.patch)),
+  FIX_DELETE: (state, a) =>
+    withFixtures(state, removeById(state.fixtures, a.id)),
   FIX_REORDER: (state, a) => {
     const fixtures = moveById(state.fixtures, a.fromId, a.toId);
-    return fixtures ? { ...state, fixtures } : state;
+    return fixtures ? withFixtures(state, fixtures) : state;
   },
 
-  CUE_ADD: (state) => {
-    const nextNumber = state.cues.length > 0
-      ? Math.max(...state.cues.map((c) => Number(c.num) || 0)) + 1
-      : 1;
-    return { ...state, cues: [...state.cues, newCue(nextNumber)] };
-  },
-  CUE_UPDATE: (state, a) => ({ ...state, cues: patchById(state.cues, a.id, a.patch) }),
-  CUE_DELETE: (state, a) => ({ ...state, cues: removeById(state.cues, a.id) }),
-  // заменяет весь список cues, генерируя новый внутренний id для key
-  CUES_REPLACE: (state, a) => ({
-    ...state,
-    cues: a.cues.map((c) => ({
-      ...newCue(c.num),
-      name: c.name || "",
-      info: c.info || "",
-      cmd: c.cmd || "",
-      fade: c.fade || "",
-      trigger: c.trigger || "Go",
-    })),
-  }),
+  CUE_ADD: (state) =>
+    withCues(state, [...state.cues, newCue(nextCueNumber(state.cues))]),
+  CUE_UPDATE: (state, a) =>
+    withCues(state, patchById(state.cues, a.id, a.patch)),
+  CUE_DELETE: (state, a) => withCues(state, removeById(state.cues, a.id)),
+  CUES_REPLACE: (state, a) =>
+    withCues(state, a.cues.map((cue) => toNewCue(cue))),
 
   DEPT_TIME: (state, a) =>
     withDepartment(state, a.department, { time: a.value }),

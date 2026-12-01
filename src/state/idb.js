@@ -1,71 +1,68 @@
-// =====================================================================
-// STATE · IndexedDB: ПРОЕКТ + БИНАРНЫЕ ДАННЫЕ
-// =====================================================================
-// Лёгкая обёртка над IndexedDB без внешних зависимостей. Два хранилища:
-//   project — JSON проекта под ключом "current" (картинки заменены маркерами)
-//   blobs   — картинки как Blob по стабильному ключу: photo:<id>, plot:base, logo
-// Все методы возвращают Promise.
-
 const DB_NAME = "tld";
-// v1 — только blobs (offload из localStorage), v2 — добавлен project
 const DB_VERSION = 2;
 const PROJECT_STORE = "project";
-const BLOB_STORE = "blobs"; // { id: string, blob: Blob, mime: string, bytes: number }
+const BLOB_STORE = "blobs";
 const PROJECT_KEY = "current";
+const UNKNOWN_MIME = "application/octet-stream";
 
-let _databasePromise = null;
+let databasePromise = null;
+
+function createStores(database) {
+	if (!database.objectStoreNames.contains(BLOB_STORE)) {
+		database.createObjectStore(BLOB_STORE, { keyPath: "id" });
+	}
+	if (!database.objectStoreNames.contains(PROJECT_STORE)) {
+		database.createObjectStore(PROJECT_STORE);
+	}
+}
+
+function closeWhenAnotherTabUpgrades(database) {
+	database.addEventListener("versionchange", () => {
+		database.close();
+		databasePromise = null;
+	});
+}
 
 function openDB() {
-	if (_databasePromise) { return _databasePromise; }
-	_databasePromise = new Promise((resolve, reject) => {
+	databasePromise ??= new Promise((resolve, reject) => {
 		const request = indexedDB.open(DB_NAME, DB_VERSION);
 		request.addEventListener("upgradeneeded", () => {
-			const database = request.result;
-			if (!database.objectStoreNames.contains(BLOB_STORE)) {
-				database.createObjectStore(BLOB_STORE, { keyPath: "id" });
-			}
-			if (!database.objectStoreNames.contains(PROJECT_STORE)) {
-				database.createObjectStore(PROJECT_STORE);
-			}
+			createStores(request.result);
 		});
 		request.addEventListener("success", () => {
-			const database = request.result;
-			// Другая вкладка (новая версия приложения) хочет обновить или удалить базу —
-			// закрываемся, иначе она будет ждать вечно. Следующий вызов откроет заново.
-			database.addEventListener("versionchange", () => {
-				database.close();
-				_databasePromise = null;
-			});
-			resolve(database);
+			closeWhenAnotherTabUpgrades(request.result);
+			resolve(request.result);
 		});
 		request.addEventListener("error", () => {
-			_databasePromise = null; // дать шанс открыть снова
+			databasePromise = null;
 			reject(request.error);
 		});
 	});
-	return _databasePromise;
+	return databasePromise;
 }
 
-// Запускает транзакцию по stores. work(store1, store2, ...) может вернуть
-// функцию-«результат», которая вызывается после complete — так читаем
-// значения request.result только когда транзакция точно завершилась.
+const abortError = (transaction) =>
+	transaction.error ?? new Error("IndexedDB transaction aborted");
+
 async function tx(stores, mode, work) {
 	const database = await openDB();
 	return new Promise((resolve, reject) => {
-		const t = database.transaction(stores, mode);
-		let getResult;
+		const transaction = database.transaction(stores, mode);
+		let readWhenComplete;
 		try {
-			getResult = work(...stores.map((name) => t.objectStore(name)));
+			readWhenComplete = work(
+				...stores.map((name) => transaction.objectStore(name)),
+			);
 		} catch (error) {
-			t.abort();
+			transaction.abort();
 			reject(error);
 			return;
 		}
-		t.addEventListener("complete", () => resolve(getResult ? getResult() : undefined));
-		// после abort() t.error бывает null — отдаём настоящую ошибку, тосту нужен message
-		const fail = () => reject(t.error ?? new Error("IndexedDB transaction aborted"));
-		t.addEventListener("error", fail);
-		t.addEventListener("abort", fail);
+		transaction.addEventListener("complete", () =>
+			resolve(readWhenComplete?.()));
+		const fail = () => reject(abortError(transaction));
+		transaction.addEventListener("error", fail);
+		transaction.addEventListener("abort", fail);
 	});
 }
 
@@ -76,15 +73,17 @@ export function getProject() {
 	});
 }
 
-// Одна транзакция на всё: JSON проекта + новые/изменённые картинки + удаление
-// лишних. Либо применяется всё, либо ничего (atomic) — проект не может
-// сослаться на картинку, которая не записалась.
-// puts: [{ id, blob, mime }], deletes: [id]
+const blobRecord = ({ id, blob, mime }) => ({
+	id,
+	blob,
+	mime: mime || blob.type || UNKNOWN_MIME,
+	bytes: blob.size || 0,
+});
+
 export function writeProject(project, puts = [], deletes = []) {
-	return tx([PROJECT_STORE, BLOB_STORE], "readwrite", (projectStore, blobStore) => {
-		for (const { id, blob, mime } of puts) {
-			blobStore.put({ id, blob, mime: mime || blob.type || "application/octet-stream", bytes: blob.size || 0 });
-		}
+	const stores = [PROJECT_STORE, BLOB_STORE];
+	return tx(stores, "readwrite", (projectStore, blobStore) => {
+		for (const put of puts) { blobStore.put(blobRecord(put)); }
 		for (const id of deletes) { blobStore.delete(id); }
 		projectStore.put(project, PROJECT_KEY);
 	});
