@@ -11,7 +11,6 @@ const TESTS_STORAGE_AND_HELPERS = [
 	"tests/idb.test.js",
 	"tests/quota.test.jsx",
 	"tests/react.jsx",
-	"tests/storage.test.js",
 ];
 
 const TESTS_TOPBAR_TABS_FILES = [
