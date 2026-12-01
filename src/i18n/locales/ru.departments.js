@@ -39,6 +39,7 @@ export const ruDepartments = {
 	"sound.plots": "Планировки",
 	"sound.plots.help": "Схемы микрофонов, мониторов, коммутации · PNG · JPG · у каждой своя подпись",
 	"sound.gallery": "Фотогалерея",
+	"sound.gallery.help": "PNG · JPG · сколько угодно, у каждой своя подпись",
 	"sound.cues.title": "Список фонограмм",
 	"sound.cues.add": "Добавить фонограмму",
 	"sound.cues.empty": "Фонограмм пока нет",
