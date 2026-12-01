@@ -21,7 +21,6 @@ const COMPONENTS_AND_SHELL = [
 
 const EDITOR = [
 	"src/editor/CommentarySection.jsx",
-	"src/editor/CuesSection.jsx",
 	"src/editor/FixturesSection.jsx",
 	"src/editor/GallerySection.jsx",
 	"src/editor/MetaSection.jsx",
