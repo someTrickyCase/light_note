@@ -48,10 +48,8 @@ const DOC_AND_I18N = [
 
 const STYLES = [
 	"src/styles/base.css",
-	"src/styles/components.css",
 	"src/styles/document.css",
 	"src/styles/fonts.css",
-	"src/styles/layout.css",
 	"src/styles/print.css",
 	"src/styles/tokens.css",
 ];
