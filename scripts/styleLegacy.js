@@ -7,10 +7,6 @@ const EDITOR = [
 ];
 
 const TESTS_STORAGE_AND_HELPERS = [
-	"tests/helpers.js",
-	"tests/idb.test.js",
-	"tests/quota.test.jsx",
-	"tests/react.jsx",
 	"tests/storage.test.js",
 ];
 
