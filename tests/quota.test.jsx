@@ -1,5 +1,7 @@
 import { afterEach, describe, expect, it } from "vitest";
-import { LOW_SPACE_BYTES, formatBytes, freeBytes, isSpaceLow } from "../src/utils/storageQuota.js";
+import {
+	LOW_SPACE_BYTES, formatBytes, freeBytes, isSpaceLow,
+} from "../src/utils/storageQuota.js";
 import { useSpaceWarning } from "../src/utils/useSpaceWarning.js";
 import { getToastQueue, dismissToast } from "../src/utils/toast.js";
 import { makeTranslator } from "../src/i18n/translate.js";
@@ -12,6 +14,10 @@ const { t, tn } = RU;
 const KB = 1024;
 const MB = KB * 1024;
 const GB = MB * 1024;
+const STICKY_UNTIL_CLOSED = 0;
+const FREE_AMOUNT = "<free amount>";
+const [LOW_SPACE_START] = tn("storage.lowSpace", FREE_AMOUNT)
+	.split(FREE_AMOUNT);
 
 afterEach(() => {
 	for (const toast of getToastQueue()) { dismissToast(toast.id); }
@@ -19,28 +25,30 @@ afterEach(() => {
 
 describe("storageQuota", () => {
 	it("formatBytes picks the unit", () => {
-		expect(formatBytes(0, t)).toBe("0 Б");
-		expect(formatBytes(1023, t)).toBe("1023 Б");
-		expect(formatBytes(1536, t)).toBe("1.5 КБ");
-		expect(formatBytes(5 * MB, t)).toBe("5.00 МБ");
-		expect(formatBytes(2.5 * GB, t)).toBe("2.50 ГБ");
+		expect(formatBytes(0, t)).toBe(`0 ${t("unit.b")}`);
+		expect(formatBytes(1023, t)).toBe(`1023 ${t("unit.b")}`);
+		expect(formatBytes(1536, t)).toBe(`1.5 ${t("unit.kb")}`);
+		expect(formatBytes(5 * MB, t)).toBe(`5.00 ${t("unit.mb")}`);
+		expect(formatBytes(2.5 * GB, t)).toBe(`2.50 ${t("unit.gb")}`);
 	});
 
 	it("the warning line is 1 GB", () => {
 		expect(LOW_SPACE_BYTES).toBe(GB);
 	});
 
-	it("freeBytes: what the browser still allows, never negative, null if unknown", () => {
+	it("freeBytes: what the browser still allows, "
+		+ "never negative, null if unknown", () => {
 		expect(freeBytes(300 * MB, GB)).toBe(724 * MB);
 		expect(freeBytes(3 * GB, GB)).toBe(0);
 		expect(freeBytes(5 * GB, 0)).toBeNull();
 	});
 
-	it("isSpaceLow: exact edge at 1 GB left", () => {
+	it("isSpaceLow: exact edge at 1 GB left (exactly 1 GB is not low), "
+		+ "a small quota is low at once", () => {
 		expect(isSpaceLow(0, 100 * GB)).toBe(false);
-		expect(isSpaceLow(99 * GB, 100 * GB)).toBe(false); // ровно 1 ГБ — ещё не мало
+		expect(isSpaceLow(99 * GB, 100 * GB)).toBe(false);
 		expect(isSpaceLow(99 * GB + 1, 100 * GB)).toBe(true);
-		expect(isSpaceLow(0, 500 * MB)).toBe(true); // маленький потолок — сразу мало
+		expect(isSpaceLow(0, 500 * MB)).toBe(true);
 		expect(isSpaceLow(200 * GB, 100 * GB)).toBe(true);
 	});
 
@@ -50,12 +58,13 @@ describe("storageQuota", () => {
 });
 
 describe("useSpaceWarning", () => {
-	// управляемый navigator.storage
 	function fakeStorage(initial) {
 		const state = { ...initial, calls: 0 };
-		override(navigator, "storage", {
-			estimate: () => { state.calls += 1; return Promise.resolve({ usage: state.usage, quota: state.quota }); },
-		});
+		const estimate = () => {
+			state.calls += 1;
+			return Promise.resolve({ usage: state.usage, quota: state.quota });
+		};
+		override(navigator, "storage", { estimate });
 		return state;
 	}
 
@@ -63,28 +72,32 @@ describe("useSpaceWarning", () => {
 		useSpaceWarning(project, i18n.t, i18n.tn);
 		return null;
 	}
-	const warnings = () => getToastQueue().filter((toast) => toast.msg.startsWith("Место в браузере"));
+	const warnings = () => getToastQueue()
+		.filter((toast) => toast.msg.startsWith(LOW_SPACE_START));
 
-	it("plenty of space → no warning", async () => {
+	it("plenty of space: no warning, "
+		+ "the first estimate runs at once on open", async () => {
 		const browser = fakeStorage({ usage: 10 * MB, quota: 300 * GB });
 		render(<Probe project={{}} />);
 		await settle(20);
-		expect(browser.calls).toBe(1); // первый замер — сразу при открытии
+		expect(browser.calls).toBe(1);
 		expect(getToastQueue()).toEqual([]);
 	});
 
-	it("already low at startup → one sticky warning with the free amount", async () => {
+	it("already low at startup: "
+		+ "one sticky warning with the free amount", async () => {
 		fakeStorage({ usage: 100 * GB - 700 * MB, quota: 100 * GB });
 		render(<Probe project={{}} />);
 		await settle(20);
 		expect(getToastQueue()).toHaveLength(1);
 		const [toast] = getToastQueue();
-		expect(toast.msg).toBe(tn("storage.lowSpace", "700.00 МБ"));
+		expect(toast.msg).toBe(tn("storage.lowSpace", `700.00 ${t("unit.mb")}`));
 		expect(toast.tone).toBe("warn");
-		expect(toast.ttl).toBe(0); // висит, пока не закроют
+		expect(toast.ttl).toBe(STICKY_UNTIL_CLOSED);
 	});
 
-	it("language switched → the open warning speaks the new language at once, still one toast", async () => {
+	it("language switched: the open warning speaks the new language "
+		+ "at once, still one toast", async () => {
 		fakeStorage({ usage: 100 * GB - 700 * MB, quota: 100 * GB });
 		const project = {};
 		const { rerender } = render(<Probe project={project} />);
@@ -95,10 +108,11 @@ describe("useSpaceWarning", () => {
 		expect(getToastQueue()).toHaveLength(1);
 		const [after] = getToastQueue();
 		expect(after.id).toBe(before.id);
-		expect(after.msg).toBe(EN.tn("storage.lowSpace", formatBytes(700 * MB, EN.t)));
+		expect(after.msg)
+			.toBe(EN.tn("storage.lowSpace", formatBytes(700 * MB, EN.t)));
 	});
 
-	it("closed warning + language switch → stays closed", async () => {
+	it("closed warning + language switch: stays closed", async () => {
 		fakeStorage({ usage: 100 * GB - 700 * MB, quota: 100 * GB });
 		const project = {};
 		const { rerender } = render(<Probe project={project} />);
@@ -109,7 +123,8 @@ describe("useSpaceWarning", () => {
 		expect(getToastQueue()).toEqual([]);
 	});
 
-	it("drops below 1 GB while working → warns once, not on every save", async () => {
+	it("drops below 1 GB while working: "
+		+ "warns once, not on every save", async () => {
 		const browser = fakeStorage({ usage: 10 * GB, quota: 12 * GB });
 		const { rerender } = render(<Probe project={{ v: 0 }} />);
 		await settle(20);
@@ -124,7 +139,8 @@ describe("useSpaceWarning", () => {
 		expect(warnings()).toHaveLength(1);
 	});
 
-	it("closed by the user → stays closed while space is still low", async () => {
+	it("closed by the user: "
+		+ "stays closed while space is still low", async () => {
 		const browser = fakeStorage({ usage: 11.5 * GB, quota: 12 * GB });
 		const { rerender } = render(<Probe project={{ v: 0 }} />);
 		await settle(20);
@@ -135,7 +151,7 @@ describe("useSpaceWarning", () => {
 		expect(warnings()).toHaveLength(0);
 	});
 
-	it("space freed → warning removed; low again → warns again", async () => {
+	it("space freed: warning removed; low again: warns again", async () => {
 		const browser = fakeStorage({ usage: 11.5 * GB, quota: 12 * GB });
 		const { rerender } = render(<Probe project={{ v: 0 }} />);
 		await settle(20);
@@ -148,29 +164,34 @@ describe("useSpaceWarning", () => {
 		rerender(<Probe project={{ v: 2 }} />);
 		await settle(1000);
 		expect(warnings()).toHaveLength(1);
-		expect(warnings()[0].msg).toBe(tn("storage.lowSpace", formatBytes(0.1 * GB, t)));
+		expect(warnings()[0].msg)
+			.toBe(tn("storage.lowSpace", formatBytes(0.1 * GB, t)));
 	});
 
-	it("after the first answer, changes are debounced: quick edits → one estimate", async () => {
+	it("after the first answer, changes are debounced: "
+		+ "quick edits give one estimate after the pause", async () => {
 		const browser = fakeStorage({ usage: 1, quota: 100 * GB });
 		const { rerender } = render(<Probe project={{ v: 0 }} />);
 		await settle(20);
 		expect(browser.calls).toBe(1);
-		for (let index = 1; index <= 5; index += 1) { rerender(<Probe project={{ v: index }} />); }
+		for (let index = 1; index <= 5; index += 1) {
+			rerender(<Probe project={{ v: index }} />);
+		}
 		await settle(300);
-		expect(browser.calls).toBe(1); // ещё пауза
+		expect(browser.calls).toBe(1);
 		await settle(700);
 		expect(browser.calls).toBe(2);
 	});
 
-	it("browser can't tell the quota → never warns", async () => {
+	it("browser can't tell the quota: never warns", async () => {
 		fakeStorage({ usage: 50 * GB, quota: 0 });
 		render(<Probe project={{}} />);
 		await settle(20);
 		expect(getToastQueue()).toEqual([]);
 	});
 
-	it("unmount before the first measure → estimate is never called", async () => {
+	it("unmount before the first measure: "
+		+ "estimate is never called", async () => {
 		const browser = fakeStorage({ usage: 1, quota: GB });
 		const { unmount } = render(<Probe project={{}} />);
 		unmount();
@@ -178,9 +199,11 @@ describe("useSpaceWarning", () => {
 		expect(browser.calls).toBe(0);
 	});
 
-	it("unmount while the browser is still answering → result is dropped", async () => {
+	it("unmount while the browser is still answering: "
+		+ "result is dropped", async () => {
 		let finish;
-		override(navigator, "storage", { estimate: () => new Promise((resolve) => { finish = resolve; }) });
+		const estimate = () => new Promise((resolve) => { finish = resolve; });
+		override(navigator, "storage", { estimate });
 		const { unmount } = render(<Probe project={{}} />);
 		await settle(20);
 		expect(finish).toBeTypeOf("function");

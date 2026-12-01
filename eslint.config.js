@@ -57,6 +57,11 @@ const MA2_NAMESPACE_IS_NOT_A_URL = {
 	rules: { "unicorn/prefer-https": "off" },
 };
 
+const HEAD_SCRIPT_IS_RUN_TO_TEST_IT = {
+	files: ["tests/appearance.test.jsx"],
+	rules: { "no-new-func": "off" },
+};
+
 const MARKDOWN_IS_ESCAPED_BEFORE_INJECTION = {
 	files: ["src/doc/MarkdownText.jsx"],
 	rules: { "react/no-danger": "off" },
@@ -267,6 +272,7 @@ export default [
 	MA2_NAMESPACE_IS_NOT_A_URL,
 	LIGHTBOX_BACKDROP_CLICK_AND_SWIPE_ARE_POINTER_EXTRAS,
 	MARKDOWN_IS_ESCAPED_BEFORE_INJECTION,
+	HEAD_SCRIPT_IS_RUN_TO_TEST_IT,
 
 	{
 		files: ["src/i18n/locales/*.js"],
