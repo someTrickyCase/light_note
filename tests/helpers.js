@@ -1,12 +1,8 @@
-// Общие помощники для тестов в настоящем браузере.
-
 import { afterEach } from "vitest";
 
 export const DB_NAME = "tld";
 export const LEGACY_KEY = "tld.project.v1";
 
-// Удаляет базу. Открытые соединения приложения закроются сами
-// (обработчик versionchange в idb.js), поэтому blocked не ждём вечно.
 export function deleteDB() {
 	return new Promise((resolve, reject) => {
 		const request = indexedDB.deleteDatabase(DB_NAME);
@@ -20,32 +16,41 @@ export async function resetBrowserStorage() {
 	await deleteDB();
 }
 
-// Открывает базу напрямую (мимо idb.js). version — для подготовки старых схем.
 export function openRaw(version, upgrade) {
 	return new Promise((resolve, reject) => {
-		const request = version ? indexedDB.open(DB_NAME, version) : indexedDB.open(DB_NAME);
-		request.addEventListener("upgradeneeded", () => upgrade?.(request.result));
+		const request = version
+			? indexedDB.open(DB_NAME, version)
+			: indexedDB.open(DB_NAME);
+		request.addEventListener(
+			"upgradeneeded",
+			() => upgrade?.(request.result),
+		);
 		request.addEventListener("success", () => resolve(request.result));
 		request.addEventListener("error", () => reject(request.error));
 	});
 }
 
-// Снимок того, что реально лежит в IndexedDB.
 export async function dumpDB() {
 	const database = await openRaw();
 	const names = [...database.objectStoreNames];
-	const out = { version: database.version, stores: names, project: null, blobs: {} };
+	const out = {
+		version: database.version, stores: names, project: null, blobs: {},
+	};
 	if (names.length === 0) { database.close(); return out; }
 	await new Promise((resolve, reject) => {
 		const t = database.transaction(names, "readonly");
 		if (names.includes("project")) {
 			const request = t.objectStore("project").get("current");
-			request.addEventListener("success", () => { out.project = request.result ?? null; });
+			request.addEventListener("success", () => {
+				out.project = request.result ?? null;
+			});
 		}
 		if (names.includes("blobs")) {
 			const request = t.objectStore("blobs").getAll();
 			request.addEventListener("success", () => {
-				for (const record of request.result) { out.blobs[record.id] = record; }
+				for (const record of request.result) {
+					out.blobs[record.id] = record;
+				}
 			});
 		}
 		t.addEventListener("complete", resolve);
@@ -58,7 +63,10 @@ export async function dumpDB() {
 export async function putRaw(version, upgrade, fill) {
 	const database = await openRaw(version, upgrade);
 	await new Promise((resolve, reject) => {
-		const t = database.transaction([...database.objectStoreNames], "readwrite");
+		const t = database.transaction(
+			[...database.objectStoreNames],
+			"readwrite",
+		);
 		fill(t);
 		t.addEventListener("complete", resolve);
 		t.addEventListener("error", () => reject(t.error));
@@ -66,7 +74,6 @@ export async function putRaw(version, upgrade, fill) {
 	database.close();
 }
 
-// Настоящий PNG через canvas — декодируется браузером.
 export function makePng(width = 40, height = 30, color = "#c00") {
 	const canvas = document.createElement("canvas");
 	canvas.width = width;
@@ -80,7 +87,8 @@ export function makePng(width = 40, height = 30, color = "#c00") {
 export function dataURLToBlob(dataURL) {
 	const [head, body] = dataURL.split(",");
 	const mime = /data:([^;]+)/.exec(head)[1];
-	return new Blob([Uint8Array.from(atob(body), (c) => c.codePointAt(0))], { type: mime });
+	const bytes = Uint8Array.from(atob(body), (c) => c.codePointAt(0));
+	return new Blob([bytes], { type: mime });
 }
 
 export function blobToDataURL(blob) {
@@ -91,24 +99,30 @@ export function blobToDataURL(blob) {
 	});
 }
 
-export const tick = (ms = 0) => new Promise((resolve) => { setTimeout(resolve, ms); });
+export const tick = (ms = 0) => new Promise((resolve) => {
+	setTimeout(resolve, ms);
+});
 
-// Временная подмена метода (например IDBObjectStore.prototype.put).
-// Всё подменённое возвращается на место после каждого теста.
-const restores = [];
+const restoresAfterEachTest = [];
+
 export function patch(target, name, makeReplacement) {
 	const original = target[name];
 	target[name] = makeReplacement(original);
-	restores.push(() => { target[name] = original; });
+	restoresAfterEachTest.push(() => { target[name] = original; });
 	return original;
 }
 
-// Подмена свойства через defineProperty (navigator.storage — getter на прототипе).
 export function override(target, name, value) {
-	Object.defineProperty(target, name, { value, configurable: true, writable: true });
-	restores.push(() => { delete target[name]; });
+	Object.defineProperty(
+		target,
+		name,
+		{ value, configurable: true, writable: true },
+	);
+	restoresAfterEachTest.push(() => { delete target[name]; });
 }
 
 afterEach(() => {
-	while (restores.length > 0) { restores.pop()(); }
+	while (restoresAfterEachTest.length > 0) {
+		restoresAfterEachTest.pop()();
+	}
 });
