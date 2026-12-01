@@ -1,6 +1,9 @@
 import { imageKey } from "../utils/imageKey.js";
 
-const DEPARTMENT_IMAGES = { rigging: ["plots", "gallery"] };
+const DEPARTMENT_IMAGES = {
+	sound: ["plots", "gallery"],
+	rigging: ["plots", "gallery"],
+};
 
 export const mapImageList = (items, keyOf, transform) => (Array.isArray(items)
 	? Promise.all(items.map(async (item) => {

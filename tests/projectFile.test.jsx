@@ -5,6 +5,7 @@ import {
 	SCHEMA_VERSION,
 	emptyProject,
 	emptyRigging,
+	emptySound,
 	isEmptyProject,
 } from "../src/state/model.js";
 import { imageKey } from "../src/utils/imageKey.js";
@@ -33,6 +34,8 @@ const fullProject = () => ({
 				id: "e1", device: "Yamaha CL5", qty: "1", position: "FOH",
 				specs: "", power: "", notes: "",
 			}],
+			plots: [{ id: "sp1", src: PNGS[1], caption: "Мониторы" }],
+			gallery: [{ id: "sg1", src: PNGS[2], caption: "" }],
 			notes: "**Радио** в 18:00",
 		},
 	},
@@ -61,18 +64,22 @@ describe("export → open round trip", () => {
 		expect(reopened).toEqual(project);
 	});
 
-	it("rigging plots round-trip, the picture only in the document", async () => {
-		const rigging = {
-			...emptyRigging(),
+	it.each([
+		["rigging", emptyRigging],
+		["sound", emptySound],
+	])("%s plots round-trip, the picture only in the document",
+		async (name, emptyPart) => {
+		const part = {
+			...emptyPart(),
 			plots: [{ id: "r1", src: PNGS[0], caption: "Act 1" }],
 		};
 		const project = {
 			...emptyProject(),
-			departments: { ...emptyProject().departments, rigging },
+			departments: { ...emptyProject().departments, [name]: part },
 		};
 		const html = await renderExportHTML(project);
-		const key = imageKey.department("rigging", "plots", "r1");
-		expect(dataOf(html).project.departments.rigging.plots[0].src)
+		const key = imageKey.department(name, "plots", "r1");
+		expect(dataOf(html).project.departments[name].plots[0].src)
 			.toBe(`__ref:${key}`);
 		expect(await readProjectFromHTML(html)).toEqual(project);
 	});

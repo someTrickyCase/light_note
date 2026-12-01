@@ -7,24 +7,13 @@ import { emptyProject, emptyRigging } from "../src/state/model.js";
 import { migrateRigging } from "../src/state/departments.js";
 import { DICT } from "../src/i18n/dict.js";
 import { render, run, settle, waitFor } from "./react.jsx";
-import { dataURLToBlob, makePng } from "./helpers.js";
+import { makePng } from "./helpers.js";
+import { chooseFiles, pngFile } from "./upload.jsx";
 import { addCrew, cellsOf } from "./crew.jsx";
 
 const ru = DICT.ru;
 const GB = 1024 ** 3;
 const PNG = makePng(20, 10, "#0a0");
-
-const pngFile = (name, color) =>
-	new File([dataURLToBlob(makePng(30, 20, color))], name, { type: "image/png" });
-
-function chooseFiles(input, files) {
-	const transfer = new DataTransfer();
-	for (const file of files) { transfer.items.add(file); }
-	input.files = transfer.files;
-	return run(() => {
-		input.dispatchEvent(new Event("change", { bubbles: true }));
-	});
-}
 
 afterEach(() => vi.restoreAllMocks());
 
