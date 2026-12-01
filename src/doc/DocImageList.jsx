@@ -10,8 +10,11 @@ export function DocImageList({ title, group, items, refOf, grid }) {
 	if (shown.length === 0) { return null; }
 	const slides = shown.map((item) =>
 		({ src: item.src, title: item.caption, caption: "" }));
+	const caption = (item) =>
+		<figcaption className="doc__plot-cap">{item.caption}</figcaption>;
 	const figures = shown.map((item, itemIndex) => (
 		<figure key={item.id} className="doc__plot">
+			{grid ? null : caption(item)}
 			<ZoomImage
 				src={item.src}
 				alt={item.caption}
@@ -20,7 +23,7 @@ export function DocImageList({ title, group, items, refOf, grid }) {
 				imageRef={refOf(item.id)}
 				onOpen={() => setIndex(itemIndex)}
 			/>
-			<figcaption className="doc__plot-cap">{item.caption}</figcaption>
+			{grid ? caption(item) : null}
 		</figure>
 	));
 	return (

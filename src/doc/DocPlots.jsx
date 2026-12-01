@@ -18,11 +18,11 @@ export function DocPlots({ project }) {
       <h2 className="doc__h2">{t("doc.section.plots")}</h2>
       {items.map((item, itemIndex) => (
         <figure key={item.which} className="doc__plot">
+          <div className="doc__plot-cap">{item.title}</div>
           <ZoomImage
             src={item.src} alt={item.title} title={item.title} caption=""
             imageRef={imageKey.plot(item.which)} onOpen={() => setIndex(itemIndex)}
           />
-          <div className="doc__plot-cap">{item.title}</div>
         </figure>
       ))}
       <Lightbox items={items} index={index} onIndex={setIndex} onClose={() => setIndex(null)} />
