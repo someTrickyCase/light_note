@@ -1,16 +1,28 @@
 import { useEffect, useId, useRef, useState } from "react";
 import { cn } from "./cn.js";
 
-const ITEM = "[role=menuitem], [role=menuitemradio], [role=menuitemcheckbox]";
+const ITEM = [
+	"[role=menuitem]",
+	"[role=menuitemradio]",
+	"[role=menuitemcheckbox]",
+].join(", ");
 const OPEN_KEYS = new Set(["ArrowRight", "Enter", " "]);
 
+const ownItemOf = (child) => (child.matches(ITEM)
+	? child
+	: child.querySelector(`:scope > ${ITEM}`));
+
 const itemsOf = (list) => [...list.children]
-	.map((child) => (child.matches(ITEM) ? child : child.querySelector(`:scope > ${ITEM}`)))
+	.map((child) => ownItemOf(child))
 	.filter(Boolean);
 
 function Leaf({ item, onClose }) {
 	if (item.separator) { return <div className="menu__sep" role="separator" />; }
-	if (item.heading) { return <div className="menu__heading" role="presentation">{item.heading}</div>; }
+	if (item.heading) {
+		return (
+			<div className="menu__heading" role="presentation">{item.heading}</div>
+		);
+	}
 	const isChoice = item.checked !== undefined;
 	const choiceRole = item.checkbox ? "menuitemcheckbox" : "menuitemradio";
 	return (
@@ -57,8 +69,14 @@ function Row({ item, onClose, sub, setSub }) {
 				{item.label}
 			</button>
 			{open ? (
-				<div className="menu__list menu__flyout" role="menu" aria-label={item.label}>
-					{item.items.map((child) => <Leaf key={child.id ?? child.label} item={child} onClose={onClose} />)}
+				<div
+					className="menu__list menu__flyout"
+					role="menu"
+					aria-label={item.label}
+				>
+					{item.items.map((child) => (
+						<Leaf key={child.id ?? child.label} item={child} onClose={onClose} />
+					))}
 				</div>
 			) : null}
 		</div>
@@ -88,7 +106,10 @@ export function Menu({ label, items, className }) {
 	}, [open]);
 
 	useEffect(() => {
-		if (sub?.focus) { itemsOf(listRef.current.querySelector(".menu__flyout"))[0].focus(); }
+		if (sub?.focus) {
+			const flyout = listRef.current.querySelector(".menu__flyout");
+			itemsOf(flyout)[0].focus();
+		}
 	}, [sub]);
 
 	const close = () => {
@@ -97,7 +118,8 @@ export function Menu({ label, items, className }) {
 	};
 
 	const closeSub = () => {
-		const parent = listRef.current.querySelector(`[data-sub="${CSS.escape(sub.id)}"]`);
+		const parentSelector = `[data-sub="${CSS.escape(sub.id)}"]`;
+		const parent = listRef.current.querySelector(parentSelector);
 		setSub(null);
 		parent.focus();
 	};
@@ -162,9 +184,22 @@ export function Menu({ label, items, className }) {
 				<span className="menu__burger" aria-hidden="true" />
 			</button>
 			{open ? (
-				<div id={listId} ref={listRef} className="menu__list" role="menu" tabIndex={-1} onKeyDown={onListKeyDown}>
+				<div
+					id={listId}
+					ref={listRef}
+					className="menu__list"
+					role="menu"
+					tabIndex={-1}
+					onKeyDown={onListKeyDown}
+				>
 					{items.map((item) => (
-						<Row key={item.id ?? item.label} item={item} onClose={dismiss} sub={sub} setSub={setSub} />
+						<Row
+							key={item.id ?? item.label}
+							item={item}
+							onClose={dismiss}
+							sub={sub}
+							setSub={setSub}
+						/>
 					))}
 				</div>
 			) : null}
