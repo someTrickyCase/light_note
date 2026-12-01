@@ -65,7 +65,8 @@ src/
 │   ├── meta.js              # migrations of meta (team, runtime) and times (used by storage.migrateProject)
 │   ├── departments.js       # migrations of departments / departmentsOff / the video part (used by storage.migrateProject)
 │   ├── ProjectProvider.jsx  # context: useProject(), useDispatch(), useProjectLoading()
-│   ├── storage.js           # createStorage(): load (migrations, one-time localStorage → IDB move) / save (queued, IDB only); `storage` = the app instance
+│   ├── storage.js           # createStorage(): load (migrations, one-time localStorage → IDB move) / save (queued, IDB only); `storage` = the app instance; a factory, so every test gets a fresh one
+│   ├── savedProject.js      # shared by storage.js and utils/projectFile.js: migrateProject (+ normalizers), isKnownVersion, addPhotoSizes, mapBinaries (visit every image of a project)
 │   └── idb.js               # minimal IndexedDB wrapper: "project" + "blobs" stores
 ├── i18n/
 │   ├── dict.js              # DICT, SUPPORTED_LOCALES (ru = default), LOCALE_NAMES
@@ -191,10 +192,10 @@ Everything lives in **IndexedDB** (database `tld`, version 2). Schema version of
 | Store | Key | Value |
 |---|---|---|
 | `project` | `"current"` | project JSON; every image replaced by `"__blob:<key>"` |
-| `blobs` | `photo:<photo.id>`, `plot:base`, `plot:show`, `logo`, `rigging.plots:<id>`, `rigging.gallery:<id>` | `{ id, blob, mime, bytes }` |
+| `blobs` | `photo:<photo.id>`, `plot:base`, `plot:show`, `logo`, `<department>.plots:<id>`, `<department>.gallery:<id>` (video, sound, rigging) | `{ id, blob, mime, bytes }` |
 
-- **Save** (`storage.save`): runs from `ProjectProvider` on every `project` change (the first change after load is skipped). Saves are **queued and coalesced**: while one write runs, newer projects only replace the pending one, and only the latest gets written. One write = **one transaction over both stores** (all or nothing): the JSON, new/changed images, and deletes of removed images. An image is re-encoded only if its dataURL changed (compared with `===` against what was written). Errors go to the handler from `storage.setErrorHandler` (toasts in `App.jsx`).
-- **Load** (`storage.load`, async, runs once): read `project`, swap `__blob:` markers back to dataURLs, apply migrations and sanitization (`state/meta.js`: `programmer → director → team`, add `logo`, add `staff`, normalize `photos`, `cues`, `fixtures`), measure `width`/`height` of photos that don't have them yet (projects before v0.4), then delete blobs nothing refers to. It also calls `navigator.storage.persist()` so the browser doesn't evict the data.
+- **Save** (`storage.save`): runs from `ProjectProvider` on every `project` change (the first change after load is skipped). Saves are **queued and coalesced**: while one write runs, newer projects only replace the pending one, and only the latest gets written. One write = **one transaction over both stores** (all or nothing): the JSON, new/changed images, and deletes of removed images. An image is re-encoded only if its dataURL changed (compared with `===` against what was written). A value that is not a base64 dataURL stays in the JSON as is. Errors go to the handler from `storage.setErrorHandler` (toasts in `App.jsx`).
+- **Load** (`storage.load`, async, runs **once**: React StrictMode calls effects twice in dev, and two parallel migrations would fight over what is written): read `project`, swap `__blob:` markers back to dataURLs (a lost photo becomes `""`, a lost plot or logo `null`), apply migrations and sanitization (`state/meta.js`: `programmer → director → team`, add `logo`, add `staff`, normalize `photos`, `cues`, `fixtures`), measure `width`/`height` of photos that don't have them yet (projects before v0.4), then delete blobs nothing refers to. It also calls `navigator.storage.persist()` so the browser doesn't evict the data.
 - **Versions:** `isKnownVersion` accepts any schema from 1 up to `SCHEMA_VERSION`; `migrateProject` upgrades it and sets the current version. A newer or missing version counts as a load failure.
 - **Load failure:** if the project can't be read (or has an unknown version), saving is **switched off** for the session and a toast asks for an HTML export. This way an empty project never overwrites the real one.
 - **Legacy migration (≤ v0.3):** the project used to live in localStorage (`tld.project.v1` = `STORAGE_KEY`), with images moved to IDB as `"__idbRef:<id>"` only on overflow. If that key exists, `load` resolves the old markers, writes the new layout, **reads it back and compares**, and only then removes the key and the old blobs. If anything fails, the key stays and the migration runs again next time.
@@ -214,7 +215,7 @@ Everything lives in **IndexedDB** (database `tld`, version 2). Schema version of
 `Topbar.jsx` → menu "Открыть HTML…" (hidden `<input type=file>`) or an `.html` dropped on the window (`useHtmlDrop`; drops on a `FileDrop` zone are already handled there).
 
 1. `readProjectFromHTML(text)`: `DOMParser` builds a document **without running its scripts**, so a foreign file can't do anything. Read the data block; no block → `ProjectFileError("noData")` (old export or another site), bad JSON / not ours → `"broken"`, `format` or `project.version` newer than the app → `"newer"`.
-2. Same repair as a load (`migrateProject` from `storage.js`), then `__ref:` → the `src` of `img[data-ln-ref]`. Only `data:image/…` is accepted; anything else (links, `javascript:`) becomes "missing". Photos without a size get measured.
+2. Same repair as a load (`migrateProject` from `state/savedProject.js`), then `__ref:` → the `src` of `img[data-ln-ref]`. Only `data:image/…` is accepted; anything else (links, `javascript:`) becomes "missing". Photos without a size get measured.
 3. Only after the file checks out: if the current project isn't empty (`isEmptyProject`), `ChoiceDialog` asks: download the current one first / continue without saving / cancel. Then `REPLACE` → autosave as usual.
 
 Format versions: `FILE_FORMAT` is the wrapper, `SCHEMA_VERSION` the project. Change the project shape → bump `SCHEMA_VERSION` and add a migration in `migrateProject` (old files keep opening). An app older than the file refuses it with "newer" instead of guessing.
