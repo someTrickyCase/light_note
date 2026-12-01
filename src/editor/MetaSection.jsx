@@ -11,28 +11,32 @@ export function MetaSection() {
   const p = useProject();
   const d = useDispatch();
   const set = (patch) => d({ type: "META", patch });
+  const bind = (key) => ({
+    value: p.meta[key],
+    onChange: (event) => set({ [key]: event.target.value }),
+  });
 
   return (
     <div className="editor__group">
       <GroupTitle num="1">{t("editor.meta")}</GroupTitle>
       <div className="editor__stack">
         <Field label={t("meta.showName")}>
-          <Input value={p.meta.showName} onChange={(event) => set({ showName: event.target.value })} placeholder={t("meta.showName.ph")} />
+          <Input {...bind("showName")} placeholder={t("meta.showName.ph")} />
         </Field>
         <div className="editor__row">
           <Field label={t("meta.city")}>
-            <Input value={p.meta.city} onChange={(event) => set({ city: event.target.value })} placeholder={t("meta.city.ph")} />
+            <Input {...bind("city")} placeholder={t("meta.city.ph")} />
           </Field>
           <Field label={t("meta.venue")}>
-            <Input value={p.meta.venue} onChange={(event) => set({ venue: event.target.value })} placeholder={t("meta.venue.ph")} />
+            <Input {...bind("venue")} placeholder={t("meta.venue.ph")} />
           </Field>
         </div>
         <div className="editor__row">
           <Field label={t("meta.date")}>
-            <Input type="date" value={p.meta.date} onChange={(event) => set({ date: event.target.value })} />
+            <Input type="date" {...bind("date")} />
           </Field>
           <Field label={t("meta.runtime")}>
-            <Input value={p.meta.runtime} onChange={(event) => set({ runtime: event.target.value })} placeholder={t("meta.runtime.ph")} />
+            <Input {...bind("runtime")} placeholder={t("meta.runtime.ph")} />
           </Field>
         </div>
         <Field label={t("meta.logo")} hint={t("meta.logo.help")}>
@@ -50,13 +54,19 @@ export function MetaSection() {
                   }}
                 />
               </label>
-              <Button size="sm" variant="danger" onClick={() => set({ logo: null })}>
+              <Button
+                size="sm"
+                variant="danger"
+                onClick={() => set({ logo: null })}
+              >
                 {t("common.delete")}
               </Button>
             </div>
           ) : (
             <FileDrop
-              onFiles={(items) => { if (items[0]) { set({ logo: items[0].src }); } }}
+              onFiles={(items) => {
+                if (items[0]) { set({ logo: items[0].src }); }
+              }}
               multiple={false} hint={t("meta.logo.help")}
             >
               {t("meta.logo.upload")}
