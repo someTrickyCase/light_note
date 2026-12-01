@@ -11,6 +11,8 @@ const executablePath = process.env.CHROMIUM_PATH || (fs.existsSync(BRAVE) ? BRAV
 
 export default defineConfig({
 	plugins: [react()],
+	define: { "process.env.TIMING": "undefined" },
+	resolve: { alias: { esquery: "esquery/dist/esquery.min.js" } },
 	test: {
 		include: ["tests/**/*.test.{js,jsx}"],
 		browser: {
@@ -28,6 +30,8 @@ export default defineConfig({
 			// Новые модули добавлять сюда вместе с тестами.
 			include: [
 				"src/state/storage.js",
+				"scripts/styleRules.js",
+				"scripts/eslintLocal.js",
 				"src/state/departmentImages.js",
 				"src/state/model.js",
 				"src/state/departments.js",

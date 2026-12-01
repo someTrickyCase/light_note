@@ -9,7 +9,7 @@
 		"build": "vite build",
 		"postbuild": "node scripts/postbuild.js",
 		"preview": "vite preview",
-		"lint": "eslint .",
+		"lint": "eslint . && node scripts/checkStyle.js",
 		"lint:fix": "eslint . --fix",
 		"test": "vitest run",
 		"test:watch": "vitest",

@@ -9,7 +9,7 @@ The built app and the exported document must work from `file://` with **no netwo
 npm run dev       # dev server, http://localhost:5173
 npm run build     # production build → dist/ (runs scripts/postbuild.js after)
 npm run preview   # serve dist/
-npm run lint      # strict ESLint (eslint.config.js): every rule is an error
+npm run lint      # strict ESLint (eslint.config.js) + scripts/checkStyle.js for CSS/HTML
 npm test          # Vitest in a real headless browser (Brave/Chromium via Playwright)
 npm run test:coverage  # same + coverage; thresholds 95% (vitest.config.js)
 ```
@@ -28,7 +28,7 @@ npm run test:coverage  # same + coverage; thresholds 95% (vitest.config.js)
 
 ## Before saying "done"
 
-1. `npm run lint`, `npm run test:coverage` and `npm run build` pass. Don't silence a rule with `eslint-disable` without a comment explaining why.
+1. `npm run lint`, `npm run test:coverage` and `npm run build` pass. Never use `eslint-disable` (the lint ignores it): rewrite the code, or turn the rule off for that file in `eslint.config.js`.
 2. For UI changes: check the preview, print, and an exported HTML opened from `file://`.
 3. Docs in `docs/` still match the code. Update them in the same commit.
 4. Tests live in `tests/` and run in a **real browser** (never linkedom/jsdom). Covered so far: storage, gallery/carousel, export, open HTML, Topbar menu/dialog, theme, file upload (list in `vitest.config.js` → `coverage.include`): when you add tests for a new module, add it there. For refactors of untested code, compare old vs new behavior on the same inputs.
@@ -63,4 +63,9 @@ Enforced by GitHub:
 - `docs/I18N.md`: dictionary and how to add a language
 - `docs/KNOWN_ISSUES.md`: known bugs and backlog. Check it before fixing "new" bugs; update it when you fix or find one
 
-Code comments are in Russian; docs are in English.
+## Code style (enforced)
+
+- **No comments** (a license note at the top is the only exception), **ASCII only** (build other characters from code points; the locale dictionaries `src/i18n/locales/*.js` may hold any text), **lines of 80 characters or fewer** (a tab counts as one).
+- Checked by the `local/*` rules in `eslint.config.js` (`scripts/eslintLocal.js`) and, for CSS and `index.html`, by `scripts/checkStyle.js`; both run in `npm run lint`. Inline `eslint-disable` does nothing in checked files.
+- Files not cleaned yet are listed in `scripts/styleLegacy.js` (epic #54). Never add a file there; a cleanup PR removes its group.
+- Docs are in English.
