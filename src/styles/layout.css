@@ -239,7 +239,7 @@
 .fixture-row.is-expanded { border-color: var(--c-steel); }
 .fixture-row__head {
   display: grid;
-  grid-template-columns: 44px 1fr 24px;
+  grid-template-columns: minmax(44px, max-content) 1fr 24px;
   gap: 8px;
   align-items: center;
   width: 100%;
@@ -253,6 +253,7 @@
 }
 .fixture-row__head:hover { background: var(--c-page); }
 .fixture-row__qty {
+  white-space: nowrap;
   font-family: var(--ff-mono);
   font-weight: 600;
   color: var(--c-accent);
@@ -317,7 +318,9 @@
 .fixture-row__actions .btn:disabled { opacity: 0.35; cursor: not-allowed; }
 
 @media (max-width: 600px) {
-  .fixture-row__head { grid-template-columns: 36px 1fr 20px; }
+  .fixture-row__head {
+    grid-template-columns: minmax(36px, max-content) 1fr 20px;
+  }
   .fixture-row__grid { grid-template-columns: 1fr; }
   .fixture-row__actions .btn { padding: 4px 8px; }
 }

@@ -35,9 +35,6 @@ export function MetaSection() {
             <Input value={p.meta.runtime} onChange={(event) => set({ runtime: event.target.value })} placeholder={t("meta.runtime.ph")} />
           </Field>
         </div>
-        <Field label={t("meta.director")}>
-          <Input value={p.meta.director} onChange={(event) => set({ director: event.target.value })} placeholder={t("meta.director.ph")} />
-        </Field>
         <Field label={t("meta.logo")} hint={t("meta.logo.help")}>
           {p.meta.logo ? (
             <div className="logo-preview">

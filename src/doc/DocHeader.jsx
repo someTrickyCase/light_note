@@ -30,16 +30,10 @@ export function DocHeader({ project }) {
       <div className="doc__byline-v">{meta.runtime}</div>
     </div>
   );}
-  if (meta.director) {rows.push(
-    <div key="dir" className="doc__byline-row">
-      <div className="doc__byline-k">{t("meta.director")}</div>
-      <div className="doc__byline-v">{meta.director}</div>
-    </div>
-  );}
-  if (meta.ld) {rows.push(
-    <div key="ld" className="doc__byline-row">
-      <div className="doc__byline-k">{t("meta.ld")}</div>
-      <div className="doc__byline-v">{meta.ld}</div>
+  for (const member of meta.team.filter((row) => row.name)) {rows.push(
+    <div key={member.id} className="doc__byline-row">
+      <div className="doc__byline-k">{member.role}</div>
+      <div className="doc__byline-v">{member.name}</div>
     </div>
   );}
   return (

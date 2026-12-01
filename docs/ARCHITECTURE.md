@@ -30,19 +30,20 @@ src/
 │   ├── Lightbox.jsx         # full-screen carousel on <dialog>: ‹ › / ← → / swipe, wraps around
 │   └── cn.js                # className joiner
 ├── editor/                  # LEFT panel: input forms, read useProject(), write useDispatch()
-│   ├── MetaSection          # General tab, 1: show name, city, stage, document date, runtime, director, logo
-│   ├── TimesSection (Lighting 1: designer, console, installation, focus), StaffSection (CrewBlock: role + qty list with a total, any department), PlotsSection,
+│   ├── MetaSection          # General tab, 1: show name, city, stage, document date, runtime, logo
+│   ├── TeamSection          # General tab, 2: creative team, role + name (TableBlock, rows change via TEAM_*)
+│   ├── TimesSection (Lighting 1: console, installation, focus), StaffSection (CrewBlock: role + qty list with a total, any department), PlotsSection,
 │   ├── GallerySection, FixturesSection, CuesSection, CommentarySection
 │   ├── VideoSetupSection    # Video tab, 1: setup time, crew, media server, source location (2 VideoCuesSection, 3 DepartmentNotes)
 │   ├── RiggingSetupSection  # Rigging tab, 1: time to rig, 2: soffit heights (TableBlock), 3: crew (CrewBlock), 4: plots, 5: gallery (ImageListBlock), 6: cue list (TableBlock), 7: DepartmentNotes
 │   ├── ImageListBlock.jsx   # any number of images with captions (drop / pick, caption, delete; `grid` = tiles); DEPT_ROW_IMAGES_ADD
 │   ├── DepartmentNotes.jsx  # numbered markdown notes block of any department (DEPT_NOTES)
-│   ├── TableBlock.jsx       # reusable list editor: rows fold open, add / edit / move / delete; `long` columns are multi-line and take the whole row; labels from one i18n prefix (VideoCuesSection, RiggingSetupSection use it; rows change via DEPT_ROW_*)
+│   ├── TableBlock.jsx       # reusable list editor: rows fold open, add / edit / move / delete; `long` columns are multi-line and take the whole row; labels from one i18n prefix (VideoCuesSection, RiggingSetupSection, TeamSection use it; rows change via DEPT_ROW_* or TEAM_*)
 │   │                        # every notes field uses MarkdownEditor (exported by CommentarySection)
 │   └── GroupTitle.jsx
 ├── doc/                     # RIGHT panel: the document. Pure function of `project`
 │   ├── DocumentView.jsx     # composes all Doc* sections; used by preview AND export
-│   ├── DocHeader (General: title + byline), DocTimes (Lighting tiles: installation, focus, console), DocStaff (DocCrew: crew table with a total, any department), DocPlots, DocGallery,
+│   ├── DocHeader (General: title + byline; team members with a name as "role: name"), DocTimes (Lighting tiles: installation, focus, console), DocStaff (DocCrew: crew table with a total, any department), DocPlots, DocGallery,
 │   ├── DocFixtures, DocCues, DocCommentary, DocFooter
 │   ├── DocTable.jsx         # reusable document table, empty columns hidden (DocVideoCues, DocRiggingSetup use it; columns in videoColumns.js, riggingColumns.js)
 │   ├── DocVideoSetup        # "Video: setup" tiles + source location (then DocVideoCues, DocDepartmentNotes); hidden when empty or Video is off
@@ -55,6 +56,7 @@ src/
 ├── state/
 │   ├── model.js             # emptyProject(), uid(), STORAGE_KEY, SCHEMA_VERSION
 │   ├── reducer.js           # projectReducer: table of handlers, the ONLY place project state changes
+│   ├── meta.js              # migrations of meta (team, runtime) and times (used by storage.migrateProject)
 │   ├── departments.js       # migrations of departments / departmentsOff / the video part (used by storage.migrateProject)
 │   ├── ProjectProvider.jsx  # context: useProject(), useDispatch(), useProjectLoading()
 │   ├── storage.js           # createStorage(): load (migrations, one-time localStorage → IDB move) / save (queued, IDB only); `storage` = the app instance
@@ -113,9 +115,9 @@ Defined in `state/model.js#emptyProject`:
 
 ```js
 {
-  version: 12,                                                         // SCHEMA_VERSION
+  version: 13,                                                         // SCHEMA_VERSION
   meta:     { showName, city, venue, date, runtime,                   // General tab; date = document date
-              director, ld, console, logo },                          // ld, console: Lighting; logo: dataURL | null
+              team: [{ id, role, name }], console, logo },            // team: columns from doc/teamColumns.js; console: Lighting; logo: dataURL | null
   times:    { installation, focus, staff: [{ id, role, qty }] },      // Lighting
   plots:    { base, show },                                           // dataURL | null
   photos:   [{ id, src, tag, caption, order, width, height }],       // width/height: pixels, for the mosaic
@@ -156,7 +158,7 @@ rigging: {
 
 Department lists and notes change through generic actions in `reducer.js`: `DEPT_ROW_ADD / UPDATE / DELETE / MOVE` with `{ department, list }` (a new row's fields come from `departments.js#newRow`) and `DEPT_NOTES` with `{ department, value }`.
 
-The top-level fields above **are** the Lighting department, except the General ones in `meta` (show name, city, venue, date, runtime, director, logo); `DEPARTMENTS` in `model.js` lists all four in tab order. Schema history: v1 → v2 added `departments` (migration in `storage.js#migrateProject`: missing or broken → empty, unknown names dropped); v2 → v3 added `departmentsOff` (`state/departments.js#migrateDepartmentsOff`: not a list → `[]`, unknown names and repeats dropped, kept in tab order; all four off → `[]`); v3 → v4 gave the video part its shape (`departments.js#migrateVideo`: known fields only, as text, every row gets an `id`, broken rows and plot items without an image dropped); v4 → v5 added `video.setup.source` ; v6 → v7 moved `setup.notes` to `video.notes`; and v5 → v6 the cue columns `lxCue`, `output`, `fadeIn`, `notes` (the same `migrateVideo` fills new fields with ""); v7 → v8 gave the rigging part its shape (`departments.js#migrateRigging`, same rules); v8 → v9 added `rigging.crew`; v9 → v10 added `rigging.cues`; v10 → v11 added `rigging.plots` and `rigging.gallery` (items without an image dropped). v11 → v12 moved `times.runtime` to `meta.runtime` and added `meta.city` (`storage.js#migrateTimes` / `withRuntime`).
+The top-level fields above **are** the Lighting department, except the General ones in `meta` (show name, city, venue, date, runtime, team, logo); `DEPARTMENTS` in `model.js` lists all four in tab order. Schema history: v1 → v2 added `departments` (migration in `storage.js#migrateProject`: missing or broken → empty, unknown names dropped); v2 → v3 added `departmentsOff` (`state/departments.js#migrateDepartmentsOff`: not a list → `[]`, unknown names and repeats dropped, kept in tab order; all four off → `[]`); v3 → v4 gave the video part its shape (`departments.js#migrateVideo`: known fields only, as text, every row gets an `id`, broken rows and plot items without an image dropped); v4 → v5 added `video.setup.source` ; v6 → v7 moved `setup.notes` to `video.notes`; and v5 → v6 the cue columns `lxCue`, `output`, `fadeIn`, `notes` (the same `migrateVideo` fills new fields with ""); v7 → v8 gave the rigging part its shape (`departments.js#migrateRigging`, same rules); v8 → v9 added `rigging.crew`; v9 → v10 added `rigging.cues`; v10 → v11 added `rigging.plots` and `rigging.gallery` (items without an image dropped). v11 → v12 moved `times.runtime` to `meta.runtime` and added `meta.city` (`state/meta.js#migrateTimes` / `migrateMeta`). v12 → v13 replaced `meta.director` and `meta.ld` with the list `meta.team` (`state/meta.js`): a non-empty director, then LD, become the first rows, with the role phrase in the saved UI language (`readSavedLocale`).
 
 In memory, `src` / `plots.*` / `meta.logo` (and department image lists, `DEPARTMENT_IMAGES` in `storage.js`) are always dataURLs. Only the **saved** JSON holds markers `"__blob:<key>"` instead (see below).
 
@@ -170,7 +172,7 @@ Everything lives in **IndexedDB** (database `tld`, version 2). Schema version of
 | `blobs` | `photo:<photo.id>`, `plot:base`, `plot:show`, `logo`, `rigging.plots:<id>`, `rigging.gallery:<id>` | `{ id, blob, mime, bytes }` |
 
 - **Save** (`storage.save`): runs from `ProjectProvider` on every `project` change (the first change after load is skipped). Saves are **queued and coalesced**: while one write runs, newer projects only replace the pending one, and only the latest gets written. One write = **one transaction over both stores** (all or nothing): the JSON, new/changed images, and deletes of removed images. An image is re-encoded only if its dataURL changed (compared with `===` against what was written). Errors go to the handler from `storage.setErrorHandler` (toasts in `App.jsx`).
-- **Load** (`storage.load`, async, runs once): read `project`, swap `__blob:` markers back to dataURLs, apply migrations and sanitization (`programmer → director`, add `logo`, add `staff`, normalize `photos`, `cues`, `fixtures`), measure `width`/`height` of photos that don't have them yet (projects before v0.4), then delete blobs nothing refers to. It also calls `navigator.storage.persist()` so the browser doesn't evict the data.
+- **Load** (`storage.load`, async, runs once): read `project`, swap `__blob:` markers back to dataURLs, apply migrations and sanitization (`state/meta.js`: `programmer → director → team`, add `logo`, add `staff`, normalize `photos`, `cues`, `fixtures`), measure `width`/`height` of photos that don't have them yet (projects before v0.4), then delete blobs nothing refers to. It also calls `navigator.storage.persist()` so the browser doesn't evict the data.
 - **Versions:** `isKnownVersion` accepts any schema from 1 up to `SCHEMA_VERSION`; `migrateProject` upgrades it and sets the current version. A newer or missing version counts as a load failure.
 - **Load failure:** if the project can't be read (or has an unknown version), saving is **switched off** for the session and a toast asks for an HTML export. This way an empty project never overwrites the real one.
 - **Legacy migration (≤ v0.3):** the project used to live in localStorage (`tld.project.v1` = `STORAGE_KEY`), with images moved to IDB as `"__idbRef:<id>"` only on overflow. If that key exists, `load` resolves the old markers, writes the new layout, **reads it back and compares**, and only then removes the key and the old blobs. If anything fails, the key stays and the migration runs again next time.

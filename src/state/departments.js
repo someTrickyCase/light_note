@@ -20,12 +20,12 @@ const textOf = (value) => String(value ?? "");
 const textFields = (saved, fields) =>
 	Object.fromEntries(fields.map((field) => [field, textOf(saved?.[field])]));
 
-const rowsOf = (saved, makeRow) =>
+export const rowsOf = (saved, makeRow) =>
 	(Array.isArray(saved)
 		? saved.filter((item) => isPlainObject(item)).map((item) => makeRow(item))
 		: []);
 
-const textRow = (fields) => (saved) =>
+export const textRow = (fields) => (saved) =>
 	({ id: saved.id || uid(), ...textFields(saved, fields) });
 
 const VIDEO_SETUP = ["time", "crew", "server", "source"];

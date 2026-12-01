@@ -16,7 +16,7 @@ describe("general model", () => {
 	it("show information lives in meta: city and runtime are new there", () => {
 		expect(emptyProject().meta).toEqual({
 			showName: "", city: "", venue: "", date: "", runtime: "",
-			director: "", ld: "", console: "", logo: null,
+			team: [], console: "", logo: null,
 		});
 		expect(emptyProject().times)
 			.toEqual({ installation: "", focus: "", staff: [] });
@@ -32,6 +32,26 @@ describe("general model", () => {
 			showName: "Hamlet", city: "", venue: "Main stage", runtime: "1:45",
 		});
 		expect(project.times).toEqual({ installation: "4 h", focus: "", staff: [] });
+	});
+
+	it("an older director and LD become the first creative team rows", () => {
+		const { meta } = migrateProject({
+			version: 12, meta: { director: "P. Brook", ld: "J. Doe" },
+		});
+		expect(meta.team.map(({ role, name }) => [role, name])).toEqual([
+			[ru["meta.director"], "P. Brook"], [ru["meta.ld"], "J. Doe"],
+		]);
+		expect(meta.team[0].id).toMatch(/^id-/);
+		expect(meta).not.toHaveProperty("director");
+		expect(meta).not.toHaveProperty("ld");
+	});
+
+	it("an empty director or LD adds no row; a saved team is kept", () => {
+		expect(migrateProject({ meta: { ld: "J. Doe" } }).meta.team)
+			.toMatchObject([{ role: ru["meta.ld"], name: "J. Doe" }]);
+		const team = [{ id: "t1", role: "Composer", name: "A. Part" }, null];
+		expect(migrateProject({ meta: { team, director: "X" } }).meta.team)
+			.toEqual([{ id: "t1", role: "Composer", name: "A. Part" }]);
 	});
 });
 
@@ -75,22 +95,42 @@ describe("general tab", () => {
 		await userEvent.fill(input(ru["meta.city"]), "Tbilisi");
 		await userEvent.fill(input(ru["meta.venue"]), "Main stage");
 		await userEvent.fill(input(ru["meta.runtime"]), "1:45");
-		await userEvent.fill(input(ru["meta.director"]), "P. Brook");
 		await settle(50);
 		expect(preview.querySelector(".doc__title").textContent).toBe("Hamlet");
 		expect(byline()).toEqual([
 			`${ru["meta.city"]}Tbilisi`,
 			`${ru["meta.venue"]}Main stage`,
 			`${ru["meta.runtime"]}1:45`,
-			`${ru["meta.director"]}P. Brook`,
 		]);
 		expect(save.mock.lastCall[0].meta).toMatchObject({
 			showName: "Hamlet", city: "Tbilisi", venue: "Main stage",
-			runtime: "1:45", director: "P. Brook",
+			runtime: "1:45",
 		});
 	});
 
-	it("lighting keeps its designer, console and times; console is a tile",
+	it("the creative team goes to the header as role and name", async () => {
+		const { editor, byline, save } = await mountApp();
+		const addMember = async (role, name) => {
+			await run(() => [...editor.querySelectorAll("button")]
+				.find((button) => button.textContent.includes(ru["team.add"]))
+				.click());
+			const fields = [...editor.querySelectorAll(".fixture-row__field")];
+			const fieldInput = (label) => fields.findLast((field) =>
+				field.querySelector(".fixture-row__label").textContent === label)
+				.querySelector("input");
+			await userEvent.fill(fieldInput(ru["team.col.role"]), role);
+			await userEvent.fill(fieldInput(ru["team.col.name"]), name);
+		};
+		await addMember("Director", "P. Brook");
+		await addMember("Composer", "");
+		await addMember("Set designer", "A. Appia");
+		await settle(50);
+		expect(byline()).toEqual(["DirectorP. Brook", "Set designerA. Appia"]);
+		expect(save.mock.lastCall[0].meta.team.map((row) => row.name))
+			.toEqual(["P. Brook", "", "A. Appia"]);
+	});
+
+	it("lighting keeps its console and times; console is a tile",
 		async () => {
 		const { editor, openTab, input, byline, preview } = await mountApp();
 		await openTab(ru["dept.lighting"]);
@@ -98,10 +138,10 @@ describe("general tab", () => {
 			.map((title) => title.textContent);
 		expect(titles[0]).toBe(`1${ru["lighting.setup"]}`);
 		expect(editor.textContent).not.toContain(ru["meta.showName"]);
-		await userEvent.fill(input(ru["meta.ld"]), "J. Doe");
+		expect(editor.textContent).not.toContain(ru["meta.ld"]);
 		await userEvent.fill(input(ru["meta.console"]), "grandMA2");
 		await settle(50);
-		expect(byline()).toEqual([`${ru["meta.ld"]}J. Doe`]);
+		expect(byline()).toEqual([]);
 		const tiles = [...preview.querySelectorAll(".doc__time")]
 			.map((tile) => tile.querySelector(".doc__time-l").textContent);
 		expect(tiles).toEqual([
