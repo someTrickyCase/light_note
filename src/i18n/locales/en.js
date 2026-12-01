@@ -72,8 +72,6 @@ export const en = {
 	"dept.video": "Video",
 	"dept.sound": "Sound",
 	"dept.rigging": "Rigging",
-	"dept.soon.title": "Coming soon",
-	"dept.soon.text": "This department is still being built. For now, fill in Lighting.",
 
 
 	"editor.heading": "Show details",

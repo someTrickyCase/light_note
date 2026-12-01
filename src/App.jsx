@@ -12,7 +12,6 @@ import { useSpaceWarning } from "./utils/useSpaceWarning.js";
 
 import { Toaster } from "./components/Toaster.jsx";
 import { Tabs } from "./components/Tabs.jsx";
-import { EmptyState } from "./components/EmptyState.jsx";
 import { Topbar } from "./Topbar.jsx";
 
 import { MetaSection } from "./editor/MetaSection.jsx";
@@ -27,6 +26,7 @@ import { StaffSection } from "./editor/StaffSection.jsx";
 import { VideoSetupSection } from "./editor/VideoSetupSection.jsx";
 import { VideoCuesSection } from "./editor/VideoCuesSection.jsx";
 import { DepartmentNotes } from "./editor/DepartmentNotes.jsx";
+import { SoundSection } from "./editor/SoundSection.jsx";
 import { RiggingSetupSection } from "./editor/RiggingSetupSection.jsx";
 
 import { DocumentView } from "./doc/DocumentView.jsx";
@@ -70,6 +70,17 @@ function VideoEditor() {
 	);
 }
 
+function SoundEditor() {
+	const { t } = useT();
+	return (
+		<>
+			<h1 className="doc__title editor__heading">{t("dept.sound")}</h1>
+			<SoundSection />
+			<DepartmentNotes department="sound" num="3" />
+		</>
+	);
+}
+
 function RiggingEditor() {
 	const { t } = useT();
 	return (
@@ -87,13 +98,9 @@ const DEPARTMENT_EDITORS = {
 	[GENERAL]: GeneralEditor,
 	lighting: LightingEditor,
 	video: VideoEditor,
+	sound: SoundEditor,
 	rigging: RiggingEditor,
 };
-
-function ComingSoon() {
-	const { t } = useT();
-	return <EmptyState title={t("dept.soon.title")}>{t("dept.soon.text")}</EmptyState>;
-}
 
 function Editor() {
 	const { t } = useT();
@@ -110,7 +117,7 @@ function Editor() {
 	const department = visible.includes(chosenDepartment)
 		? chosenDepartment
 		: GENERAL;
-	const DepartmentEditor = DEPARTMENT_EDITORS[department] ?? ComingSoon;
+	const DepartmentEditor = DEPARTMENT_EDITORS[department];
 	const tabs = visible.map((id) => ({ id, label: t(`dept.${id}`) }));
 	return (
 		<aside className="editor">

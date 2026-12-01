@@ -24,6 +24,14 @@ const fullProject = () => ({
 	fixtures: [{ id: "f1", type: "Source Four 26°", qty: 12, info: "FOH" }],
 	cues: [{ id: "c1", num: "1", name: "Пролог", info: "", cmd: "Go", fade: "3", trigger: "Go" }],
 	commentary: "Финал: </script><script>window.__pwned = 1</script> & «кавычки» <!-- -->",
+	departments: {
+		...emptyProject().departments,
+		sound: {
+			time: "3 ч",
+			crew: [{ id: "c1", role: "Звукорежиссёр", qty: "2" }],
+			notes: "**Радио** в 18:00",
+		},
+	},
 });
 
 // Блок данных из готового HTML — как его увидит импорт

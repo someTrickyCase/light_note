@@ -119,8 +119,8 @@ const HANDLERS = new Map(Object.entries({
   VIDEO_SETUP: (state, a) => withDepartment(state, "video", {
     setup: { ...state.departments.video.setup, ...a.patch },
   }),
-  RIGGING_TIME: (state, a) =>
-    withDepartment(state, "rigging", { time: a.value }),
+  DEPT_TIME: (state, a) =>
+    withDepartment(state, a.department, { time: a.value }),
   DEPT_NOTES: (state, a) =>
     withDepartment(state, a.department, { notes: a.value }),
   DEPT_ROW_ADD: (state, a) => withRows(state, a, (rows) =>

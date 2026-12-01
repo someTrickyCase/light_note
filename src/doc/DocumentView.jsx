@@ -9,6 +9,7 @@ import { DocCommentary } from "./DocCommentary.jsx";
 import { DocVideoSetup } from "./DocVideoSetup.jsx";
 import { DocVideoCues } from "./DocVideoCues.jsx";
 import { DocDepartmentNotes } from "./DocDepartmentNotes.jsx";
+import { DocSound } from "./DocSound.jsx";
 import { DocRiggingSetup } from "./DocRiggingSetup.jsx";
 import { DocFooter } from "./DocFooter.jsx";
 
@@ -26,6 +27,8 @@ export function DocumentView({ project }) {
       <DocVideoSetup project={project} />
       <DocVideoCues project={project} />
       <DocDepartmentNotes project={project} department="video" />
+      <DocSound project={project} />
+      <DocDepartmentNotes project={project} department="sound" />
       <DocRiggingSetup project={project} />
       <DocDepartmentNotes project={project} department="rigging" />
       <DocFooter project={project} />
