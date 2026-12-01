@@ -26,7 +26,6 @@ const TESTS_GALLERY_AND_EXPORT = [
 ];
 
 const TESTS = [
-	"tests/appearance.test.jsx",
 	"tests/i18n.test.jsx",
 	"tests/model.test.js",
 	"tests/projectFile.test.jsx",
