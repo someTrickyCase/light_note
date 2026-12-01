@@ -17,7 +17,6 @@ const TESTS_STORAGE_AND_HELPERS = [
 const TESTS_TOPBAR_TABS_FILES = [
 	"tests/files.test.jsx",
 	"tests/tabs.test.jsx",
-	"tests/topbar.test.jsx",
 ];
 
 const TESTS_GALLERY_AND_EXPORT = [
