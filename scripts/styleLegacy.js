@@ -1,11 +1,4 @@
 
-const UTILS = [
-	"src/utils/storageQuota.js",
-	"src/utils/toast.js",
-	"src/utils/useHtmlDrop.js",
-	"src/utils/useSpaceWarning.js",
-];
-
 const COMPONENTS_AND_SHELL = [
 	"src/App.jsx",
 	"src/Topbar.jsx",
@@ -98,7 +91,6 @@ const CONFIGS_AND_SCRIPTS = [
 ];
 
 export const LEGACY = [
-	...UTILS,
 	...COMPONENTS_AND_SHELL,
 	...EDITOR,
 	...DOC_AND_I18N,
