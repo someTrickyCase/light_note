@@ -11,7 +11,7 @@ import { emptyProject } from "../src/state/model.js";
 import { renderExportHTML } from "../src/utils/exportHtml.jsx";
 import { makeTranslator } from "../src/i18n/translate.js";
 import { patch } from "./helpers.js";
-import { chooseInMenu, render, run, settle } from "./react.jsx";
+import { chooseInMenu, render, run, settle, waitFor } from "./react.jsx";
 
 const { t } = makeTranslator("ru");
 const root = document.documentElement;
@@ -127,6 +127,29 @@ describe("theme and font in the header menu", () => {
 			expect(item.textContent).toMatch(/^[\s\wА-Яа-яЁё.…/]+$/);
 		}
 	});
+
+	it("a download opens in the theme the app shows", async () => {
+		vi.spyOn(storage, "load").mockResolvedValue(emptyProject());
+		vi.spyOn(storage, "save").mockImplementation(() => {});
+		const pages = [];
+		vi.spyOn(HTMLAnchorElement.prototype, "click")
+			.mockImplementation(function download() {
+				pages.push(fetch(this.href).then((response) => response.text()));
+			});
+		const { container } = render(
+			<I18nProvider initialLocale="ru">
+				<ProjectProvider><Topbar /></ProjectProvider>
+			</I18nProvider>,
+		);
+		await settle();
+		await run(() => container.querySelector(".menu__button").click());
+		await chooseInMenu(
+			container, t("menu.theme"), t("appearance.theme.midnight"),
+		);
+		await chooseInMenu(container, t("menu.exportGroup"), t("menu.export"));
+		await waitFor(() => expect(pages).toHaveLength(1));
+		expect(await pages[0]).toMatch(/<html[^>]*data-theme="midnight"/);
+	});
 });
 
 describe("CSS: what themes and fonts change", () => {
@@ -205,15 +228,36 @@ describe("CSS: what themes and fonts change", () => {
 		return result;
 	}
 
-	it("the export stays white whatever the app shows, and uses the chosen font", async () => {
-		apply("theme", "tungsten");
+	function surfaceOf(theme) {
+		apply("theme", theme);
+		const probe = document.createElement("i");
+		probe.style.backgroundColor = "var(--c-surface)";
+		document.body.append(probe);
+		const color = getComputedStyle(probe).backgroundColor;
+		probe.remove();
+		return color;
+	}
+
+	it.each(THEMES)("the export opens in the %s theme the app shows",
+		async (theme) => {
+		const html = await renderExportHTML(emptyProject(), { theme });
+		expect(html).toMatch(new RegExp(`<html[^>]*data-theme="${theme}"`));
+		expect((await showInIframe(html)).background).toBe(surfaceOf(theme));
+	});
+
+	it("an unknown theme falls back to the default one", async () => {
+		const html = await renderExportHTML(emptyProject(), { theme: "\"><b>x" });
+		expect(html).toMatch(/<html[^>]*data-theme="graphite"/);
+		expect(html).not.toContain("<b>x");
+	});
+
+	it("the export uses the chosen font", async () => {
 		const sans = await renderExportHTML(emptyProject());
-		expect(sans).not.toMatch(/<html[^>]*data-theme/); // правила тем в CSS есть, атрибута нет — не сработают
 		expect(sans).toMatch(/<html[^>]*data-font="sans"/);
-		expect(await showInIframe(sans)).toEqual({ background: "rgb(255, 255, 255)", font: expect.stringMatching(/^"?Arimo/) });
+		expect((await showInIframe(sans)).font).toMatch(/^"?Arimo/);
 		const serif = await renderExportHTML(emptyProject(), { font: "serif" });
 		expect(serif).toMatch(/<html[^>]*data-font="serif"/);
-		expect(await showInIframe(serif)).toEqual({ background: "rgb(255, 255, 255)", font: expect.stringMatching(/^"Old Standard TT"/) });
+		expect((await showInIframe(serif)).font).toMatch(/^"Old Standard TT"/);
 	});
 });
 
