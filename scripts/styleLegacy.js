@@ -1,28 +1,9 @@
 
-const COMPONENTS_AND_SHELL = [
-	"src/App.jsx",
-	"src/Topbar.jsx",
-	"src/components/Button.jsx",
-	"src/components/Chip.jsx",
-	"src/components/ConfirmButton.jsx",
-	"src/components/EmptyState.jsx",
-	"src/components/Field.jsx",
-	"src/components/Toast.jsx",
-	"src/components/Toaster.jsx",
-	"src/components/cn.js",
-	"src/main.jsx",
-];
-
 const EDITOR = [
 	"src/editor/FixturesSection.jsx",
 	"src/editor/GallerySection.jsx",
 	"src/editor/MetaSection.jsx",
 	"src/editor/PlotsSection.jsx",
-];
-
-const STYLES = [
-	"src/styles/components.css",
-	"src/styles/layout.css",
 ];
 
 const TESTS_STORAGE_AND_HELPERS = [
@@ -60,9 +41,7 @@ const CONFIGS_AND_SCRIPTS = [
 ];
 
 export const LEGACY = [
-	...COMPONENTS_AND_SHELL,
 	...EDITOR,
-	...STYLES,
 	...TESTS_STORAGE_AND_HELPERS,
 	...TESTS_TOPBAR_TABS_FILES,
 	...TESTS_GALLERY_AND_EXPORT,

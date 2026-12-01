@@ -1,10 +1,5 @@
-/* =====================================================================
-   LAYOUT · APP SHELL (editor + preview)
-   ===================================================================== */
-
 .app { min-height: 100%; display: flex; flex-direction: column; }
 
-/* ---- topbar ---- */
 .topbar {
   position: sticky; top: 0; z-index: 10;
   background: var(--c-chrome); color: var(--c-chrome-ink);
@@ -12,16 +7,26 @@
   display: flex; align-items: center; gap: var(--s-4);
   font-size: var(--fs-sm);
 }
-.topbar__logo { font-family: var(--ff-display); font-weight: 700; font-size: var(--fs-lg); color: var(--c-chrome-strong); }
+.topbar__logo {
+  font-family: var(--ff-display); font-weight: 700; font-size: var(--fs-lg);
+  color: var(--c-chrome-strong);
+}
 .topbar__logo b { color: var(--c-accent); }
 .topbar__sep { width: 1px; height: 22px; background: var(--c-chrome-line); }
-.topbar__meta { color: var(--c-chrome-meta); font-family: var(--ff-mono); font-size: var(--fs-xs); }
+.topbar__meta {
+  color: var(--c-chrome-meta); font-family: var(--ff-mono);
+  font-size: var(--fs-xs);
+}
 .topbar__spacer { flex: 1; }
 .topbar__actions { display: flex; gap: var(--s-2); }
 .topbar__actions .menu__button { color: var(--c-chrome-strong); }
 .topbar__actions .menu__button:hover,
-.topbar__actions .menu__button[aria-expanded="true"] { background: var(--c-chrome-line); }
-.topbar__actions .menu__button:focus-visible { outline: 2px solid var(--c-chrome-strong); outline-offset: 2px; }
+.topbar__actions .menu__button[aria-expanded="true"] {
+  background: var(--c-chrome-line);
+}
+.topbar__actions .menu__button:focus-visible {
+  outline: 2px solid var(--c-chrome-strong); outline-offset: 2px;
+}
 
 @media (max-width: 600px) {
   .topbar { flex-wrap: wrap; padding: 8px var(--s-3); gap: var(--s-2); }
@@ -34,7 +39,6 @@
   .topbar__actions .menu { display: flex; justify-content: flex-end; }
 }
 
-/* ---- work (editor + preview) ---- */
 .work {
   flex: 1;
   display: grid;
@@ -46,7 +50,6 @@
   .work { grid-template-columns: 1fr; }
 }
 
-/* ---- editor (left panel) ---- */
 .editor {
   border-right: 1px solid var(--c-line);
   background: var(--c-surface);
@@ -69,21 +72,27 @@
   display: flex; align-items: center; gap: 8px;
 }
 .editor__title .num {
-  background: var(--c-strong); color: var(--c-on-strong); border-radius: var(--r-sm);
+  background: var(--c-strong); color: var(--c-on-strong);
+  border-radius: var(--r-sm);
   width: 22px; height: 22px; display: grid; place-items: center;
   font-size: var(--fs-xs); font-weight: 700;
 }
 .editor__stack > * + * { margin-top: var(--s-3); }
-.editor__row { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s-3); align-items: end; } /* подпись в 2 строки (узкий экран) не сдвигает поле вниз */
+.editor__row {
+  display: grid; grid-template-columns: 1fr 1fr; gap: var(--s-3);
+  align-items: end;
+}
 .editor__row--3 { grid-template-columns: 1fr 1fr 1fr; }
 
 @media (max-width: 600px) {
   .editor, .preview-wrap { max-height: none; }
-  .editor { border-right: none; border-bottom: 1px solid var(--c-line); padding: var(--s-4); }
+  .editor {
+    border-right: none; border-bottom: 1px solid var(--c-line);
+    padding: var(--s-4);
+  }
   .preview-wrap { padding: var(--s-3); }
 }
 
-/* ---- preview (right panel) ---- */
 .preview-wrap {
   padding: var(--s-5);
   overflow-y: auto;
@@ -104,9 +113,11 @@
   padding: 9px 14px; display: flex; align-items: center; gap: 7px;
   font-family: var(--ff-mono); font-size: var(--fs-xs); color: var(--c-soft);
 }
-.preview-frame__bar .u { flex: 1; margin-left: 10px; background: var(--c-page); border-radius: 6px; padding: 5px 12px; }
+.preview-frame__bar .u {
+  flex: 1; margin-left: 10px; background: var(--c-page); border-radius: 6px;
+  padding: 5px 12px;
+}
 
-/* ---- cues: компактный список с раскрытием ---- */
 .cue-list { display: flex; flex-direction: column; gap: 4px; }
 .cue-row {
   border: 1px solid var(--c-line);
@@ -206,7 +217,6 @@
 }
 .cue-row__actions .btn:disabled { opacity: 0.35; cursor: not-allowed; }
 
-/* узкие экраны: editor становится ~360px, грид редактора — в одну колонку */
 @media (max-width: 600px) {
   .cue-row__head { grid-template-columns: 36px 1fr auto 20px; }
   .cue-row__head .cue-row__cmd-dot { display: none; }
@@ -214,7 +224,6 @@
   .cue-row__actions .btn { padding: 4px 8px; }
 }
 
-/* ---- photo card in editor ---- */
 .photo-list { display: flex; flex-direction: column; gap: var(--s-3); }
 .photo-card {
   display: flex; flex-direction: column; gap: var(--s-2);
@@ -223,12 +232,14 @@
   padding: var(--s-2);
   background: var(--c-surface);
 }
-.photo-card__img { width: 100%; height: 180px; object-fit: contain; border-radius: var(--r-md); background: var(--c-line-2); display: block; }
+.photo-card__img {
+  width: 100%; height: 180px; object-fit: contain; border-radius: var(--r-md);
+  background: var(--c-line-2); display: block;
+}
 .photo-card__body { display: flex; flex-direction: column; gap: var(--s-2); }
 .photo-card__field input { padding: 6px 8px; font-size: var(--fs-xs); }
 .photo-card__actions { display: flex; gap: 4px; }
 
-/* ---- fixtures: компактный список с раскрытием (как у cues) ---- */
 .fixture-list { display: flex; flex-direction: column; gap: 4px; }
 .fixture-row {
   border: 1px solid var(--c-line);
@@ -325,11 +336,12 @@
   .fixture-row__actions .btn { padding: 4px 8px; }
 }
 
-/* (старый .fix-row оставлен на всякий случай, если что-то ещё его использует) */
-.fix-row { display: grid; grid-template-columns: 1fr 80px 24px; gap: var(--s-2); align-items: center; }
+.fix-row {
+  display: grid; grid-template-columns: 1fr 80px 24px; gap: var(--s-2);
+  align-items: center;
+}
 .fix-row .input { padding: 6px 8px; font-size: var(--fs-xs); }
 
-/* ---- Toaster (глобальный, в правом нижнем углу) ---- */
 .toaster {
   position: fixed; right: 20px; bottom: 20px;
   display: flex; flex-direction: column; gap: var(--s-2);
@@ -350,14 +362,25 @@
   to { transform: translateX(20px); opacity: 0; }
 }
 
-/* ---- editor: элементы, раньше задававшиеся inline-стилями ---- */
-.editor .editor__heading { font-family: var(--ff-display); font-weight: 600; font-size: var(--fs-2xl); margin-bottom: var(--s-6); }
+.editor .editor__heading {
+  font-family: var(--ff-display); font-weight: 600; font-size: var(--fs-2xl);
+  margin-bottom: var(--s-6);
+}
 .editor__loading,
-.preview-frame--loading { color: var(--c-soft); font-family: var(--ff-mono); font-size: var(--fs-sm); }
-.preview-frame--loading { min-height: 200px; display: grid; place-items: center; }
-.editor__title-meta { margin-left: var(--s-2); color: var(--c-soft); font-family: var(--ff-mono); font-size: var(--fs-xs); }
+.preview-frame--loading {
+  color: var(--c-soft); font-family: var(--ff-mono); font-size: var(--fs-sm);
+}
+.preview-frame--loading {
+  min-height: 200px; display: grid; place-items: center;
+}
+.editor__title-meta {
+  margin-left: var(--s-2); color: var(--c-soft); font-family: var(--ff-mono);
+  font-size: var(--fs-xs);
+}
 .editor__title-badge { margin-left: var(--s-2); }
-.editor__actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-2); }
+.editor__actions {
+  display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-2);
+}
 .editor__actions--end { justify-content: flex-end; }
 .plot-uploader > * + * { margin-top: var(--s-2); }
 .plot-row {
@@ -373,7 +396,9 @@
   border: 1px solid var(--c-line); border-radius: var(--r-sm);
 }
 
-/* ---- toaster: строка сообщения ---- */
 .toaster__row { display: flex; gap: var(--s-2); align-items: flex-start; }
 .toaster__msg { flex: 1; }
-.toaster__close { background: none; border: 0; color: inherit; cursor: pointer; padding: 0; font-size: var(--fs-md); }
+.toaster__close {
+  background: none; border: 0; color: inherit; cursor: pointer; padding: 0;
+  font-size: var(--fs-md);
+}

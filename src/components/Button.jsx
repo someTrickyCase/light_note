@@ -1,6 +1,14 @@
 import { cn } from "./cn.js";
 
-export function Button({ variant = "primary", size, block, icon, className, children, ...rest }) {
+export function Button({
+  variant = "primary",
+  size,
+  block,
+  icon,
+  className,
+  children,
+  ...rest
+}) {
   return (
     <button
       type="button"
