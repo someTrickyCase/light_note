@@ -1,18 +1,12 @@
-// =====================================================================
-// I18N · СЛОВАРЬ ПЕРЕВОДОВ
-// Сами фразы — в locales/<язык>.js, по файлу на язык.
-// Добавить язык: скопировать locales/ru.js, перевести, подключить ниже,
-// дописать в SUPPORTED_LOCALES и LOCALE_NAMES. tests/i18n.test.jsx проверит, что ключи совпадают.
-// Документация: docs/I18N.md
-// =====================================================================
-
 import { en } from "./locales/en.js";
 import { ru } from "./locales/ru.js";
 
-// Порядок = порядок в меню. Первый — язык по умолчанию.
 export const SUPPORTED_LOCALES = ["ru", "en"];
 
-// Название языка всегда на нём самом — чтобы его нашёл тот, кто не читает текущий
-export const LOCALE_NAMES = { ru: "Русский", en: "English" };
+const RUSSIAN_WRITTEN_IN_RUSSIAN = String.fromCodePoint(
+	0x4_20, 0x4_43, 0x4_41, 0x4_41, 0x4_3A, 0x4_38, 0x4_39,
+);
+
+export const LOCALE_NAMES = { ru: RUSSIAN_WRITTEN_IN_RUSSIAN, en: "English" };
 
 export const DICT = { ru, en };

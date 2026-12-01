@@ -1,6 +1,6 @@
 import { useT } from "../i18n/I18nProvider.jsx";
 import { useDispatch, useProject } from "../state/ProjectProvider.jsx";
-import { MarkdownEditor } from "./CommentarySection.jsx";
+import { MarkdownEditor } from "./MarkdownEditor.jsx";
 import { GroupTitle } from "./GroupTitle.jsx";
 
 export function DepartmentNotes({ department, num }) {

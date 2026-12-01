@@ -34,6 +34,7 @@ src/
 │   ├── TeamSection          # General tab, 2: creative team, role + name (TableBlock, rows change via TEAM_*)
 │   ├── TimesSection (Lighting 1: console, installation, focus), StaffSection (CrewBlock: role + qty list with a total, any department), PlotsSection,
 │   ├── GallerySection, FixturesSection, CuesSection, CommentarySection
+│   ├── CueRow.jsx           # one foldable cue of CuesSection: head with preview, fields, move / delete
 │   ├── VideoSection         # Video tab, like SoundSection: 1 setup time, 2 crew, 3 equipment, 4 plots, 5 photo gallery (ImageListBlock), 6 cue list (TableBlock); then 7 DepartmentNotes
 │   ├── SoundSection         # Sound tab, 1: setup time (DepartmentSetup), 2: crew (CrewBlock), 3: equipment (DepartmentEquipment), 4: plots, 5: gallery (ImageListBlock), 6: cue list (TableBlock), 7: DepartmentNotes
 │   ├── DepartmentSetup.jsx  # block 1 "Setup" with the time field of any department (DEPT_TIME; Video, Sound, Rigging)
@@ -42,7 +43,7 @@ src/
 │   ├── ImageListBlock.jsx   # any number of images with captions (drop / pick, caption, delete; `grid` = tiles); DEPT_ROW_IMAGES_ADD
 │   ├── DepartmentNotes.jsx  # numbered markdown notes block of any department (DEPT_NOTES)
 │   ├── TableBlock.jsx       # reusable list editor: rows fold open, add / edit / move / delete; `long` columns are multi-line and take the whole row; labels from one i18n prefix (VideoSection, RiggingSetupSection, TeamSection use it; rows change via DEPT_ROW_* or TEAM_*)
-│   │                        # every notes field uses MarkdownEditor (exported by CommentarySection)
+│   ├── MarkdownEditor.jsx   # markdown toolbar + textarea + hint; every notes field uses it (CommentarySection, DepartmentNotes)
 │   └── GroupTitle.jsx
 ├── doc/                     # RIGHT panel: the document. Pure function of `project`
 │   ├── DocumentView.jsx     # composes all Doc* sections; used by preview AND export
@@ -56,7 +57,8 @@ src/
 │   ├── DocRiggingSetup      # "Rigging: setup" time tile + soffit table + crew + plots + gallery + cue list; hidden when empty or Rigging is off
 │   ├── DocImageList.jsx     # figures with captions + carousel (data-zoom-group; `grid` = tiles); data-ln-ref from imageKey.department
 │   ├── DocDepartmentNotes   # "<Department>: notes" section of any department
-│   │                        # every notes section renders with MarkdownText (exported by DocCommentary)
+│   │                        # every notes section renders with MarkdownText.jsx
+│   ├── MarkdownText.jsx     # <div class="doc__commentary"> with renderMarkdown output (commentary + every notes section)
 │   ├── ZoomImage.jsx        # <button class="doc__zoom" data-title data-caption> around an image; opens the Lightbox
 │   └── markdown.js          # tiny markdown → HTML renderer for commentary (escapes HTML first)
 ├── state/
@@ -224,6 +226,7 @@ Format versions: `FILE_FORMAT` is the wrapper, `SCHEMA_VERSION` the project. Cha
 
 - **Mosaic** (`doc/DocGallery.jsx`, `.doc__mosaic` / `.doc__tile`): "justified rows". Each tile has `--ar` = width / height and `flex: var(--ar) 1 calc(var(--ar) * var(--gallery-row-h))`. Free space in a row is shared in proportion to `--ar`, so all tiles in a row get the same height and no photo is cropped. `.doc__mosaic::after` with a huge `flex-grow` keeps the last row from stretching. `max-width` is also proportional to `--ar` (× `--gallery-row-max`), so tiles of a row hit it together and a lonely photo in a row doesn't blow up. Photos without a size use 4:3.
 - **Carousel** (`components/Lightbox.jsx`): `items` + `index` (or `null` = closed). The `<dialog>` markup is always rendered, also in the export, where `exportScript.js` drives it. Gallery and plots are separate groups, each with its own carousel.
+- **Carousel CSS** (`document.css`): `.lightbox` sets `display` only on `[open]`, so a closed `<dialog>` stays hidden. `touch-action: pan-y pinch-zoom` leaves vertical scroll and pinch-zoom to the browser; the horizontal move is our swipe. `-webkit-user-drag: none` on the image stops a drag from stealing the swipe.
 
 ## grandMA2 import
 
@@ -243,7 +246,7 @@ Warnings are codes, not text: `{ code: "empty" | "invalidXml" | "noCues", detail
 
 ## Print
 
-All print rules live in `src/styles/print.css`. A4 portrait, 14mm margins, page break before each `.doc__section`. Print is always light (theme rules live inside `@media screen`) and uses the chosen font.
+All print rules live in `src/styles/print.css`. A4 portrait, 14mm margins. Sections follow each other (a page break only when one does not fit); headings stay with the content below them; table rows and gallery tiles are never split, and `thead` repeats on each page. Print is always light (theme rules live inside `@media screen`) and uses the chosen font.
 
 ## Theme
 

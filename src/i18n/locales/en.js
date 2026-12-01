@@ -1,10 +1,3 @@
-// =====================================================================
-// I18N · ENGLISH
-// =====================================================================
-// Ключ слева не трогать — по нему код ищет фразу. Менять текст справа.
-// Функция (n) => `…${n}…` — фраза со вставкой: ${…} и обратные кавычки оставить.
-// Каждая строка кончается запятой. Документация: docs/I18N.md
-
 import { enDepartments } from "./en.departments.js";
 
 export const en = {
@@ -145,7 +138,6 @@ export const en = {
 	"gallery.clearAll.confirm": "Really remove all?",
 	"lightbox.prev": "Previous",
 	"lightbox.next": "Next",
-	// формат счётчика повторён в utils/exportScript.js — менять вместе
 	"lightbox.count": (current, total) => `${current} / ${total}`,
 
 	"fixtures.add": "Add fixture",
