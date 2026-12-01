@@ -72,8 +72,6 @@ export const ru = {
 	"dept.video": "Видео",
 	"dept.sound": "Звук",
 	"dept.rigging": "Монтировка",
-	"dept.soon.title": "Скоро здесь",
-	"dept.soon.text": "Этот отдел ещё в работе. Пока заполняйте раздел «Свет».",
 
 
 	"editor.heading": "Параметры шоу",

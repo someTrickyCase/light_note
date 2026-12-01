@@ -38,6 +38,7 @@ const CREW = keysOf(CREW_COLUMNS);
 const RIGGING_CUES = keysOf(RIGGING_CUE_COLUMNS);
 const ROW_FIELDS = {
 	video: { cues: VIDEO_CUES },
+	sound: { crew: CREW },
 	rigging: { soffits: SOFFITS, crew: CREW, cues: RIGGING_CUES },
 };
 
@@ -51,6 +52,12 @@ export const newImage = (source) => imageItem({ src: source });
 
 const imagesOf = (saved) =>
 	rowsOf(saved, imageItem).filter((item) => typeof item.src === "string");
+
+export const migrateSound = (saved) => ({
+	time: textOf(saved?.time),
+	crew: rowsOf(saved?.crew, textRow(CREW)),
+	notes: textOf(saved?.notes),
+});
 
 export const migrateRigging = (saved) => ({
 	...emptyRigging(),
@@ -82,6 +89,7 @@ export function migrateDepartments(saved) {
 		if (isPlainObject(saved?.[name])) { departments[name] = saved[name]; }
 	}
 	departments.video = migrateVideo(departments.video);
+	departments.sound = migrateSound(departments.sound);
 	departments.rigging = migrateRigging(departments.rigging);
 	return departments;
 }

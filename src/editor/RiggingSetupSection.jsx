@@ -4,8 +4,7 @@ import {
 	RIGGING_CUE_COLUMNS,
 	SOFFIT_COLUMNS,
 } from "../doc/riggingColumns.js";
-import { Field, Input } from "../components/Field.jsx";
-import { GroupTitle } from "./GroupTitle.jsx";
+import { DepartmentSetup } from "./DepartmentSetup.jsx";
 import { TableBlock } from "./TableBlock.jsx";
 import { CrewBlock } from "./StaffSection.jsx";
 import { ImageListBlock } from "./ImageListBlock.jsx";
@@ -13,7 +12,7 @@ import { ImageListBlock } from "./ImageListBlock.jsx";
 export function RiggingSetupSection() {
 	const { t } = useT();
 	const {
-		time, soffits, crew, plots, gallery, cues,
+		soffits, crew, plots, gallery, cues,
 	} = useProject().departments.rigging;
 	const dispatch = useDispatch();
 	const rowsOf = (list) => (type, rest) =>
@@ -25,17 +24,7 @@ export function RiggingSetupSection() {
 		});
 	return (
 		<>
-			<div className="editor__group">
-				<GroupTitle num="1">{t("rigging.setup")}</GroupTitle>
-				<Field label={t("rigging.setup.time")}>
-					<Input
-						value={time}
-						onChange={(event) =>
-							dispatch({ type: "RIGGING_TIME", value: event.target.value })}
-						placeholder={t("rigging.setup.time.ph")}
-					/>
-				</Field>
-			</div>
+			<DepartmentSetup department="rigging" />
 			<TableBlock
 				num="2"
 				prefix="rigging.soffits"

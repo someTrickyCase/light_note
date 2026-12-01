@@ -95,7 +95,6 @@ describe("rigging tab", () => {
 			`6${ru["rigging.cues.title"]}`,
 			`7${ru["rigging.notes"]}`,
 		]);
-		expect(editor.textContent).not.toContain(ru["dept.soon.title"]);
 	});
 
 	it("time, soffits and notes go to the document and are saved", async () => {

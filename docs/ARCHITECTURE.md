@@ -35,7 +35,9 @@ src/
 │   ├── TimesSection (Lighting 1: console, installation, focus), StaffSection (CrewBlock: role + qty list with a total, any department), PlotsSection,
 │   ├── GallerySection, FixturesSection, CuesSection, CommentarySection
 │   ├── VideoSetupSection    # Video tab, 1: setup time, crew, media server, source location (2 VideoCuesSection, 3 DepartmentNotes)
-│   ├── RiggingSetupSection  # Rigging tab, 1: time to rig, 2: soffit heights (TableBlock), 3: crew (CrewBlock), 4: plots, 5: gallery (ImageListBlock), 6: cue list (TableBlock), 7: DepartmentNotes
+│   ├── SoundSection         # Sound tab, 1: setup time (DepartmentSetup), 2: crew (CrewBlock), 3: DepartmentNotes
+│   ├── DepartmentSetup.jsx  # block 1 "Setup" with the time field of any department (DEPT_TIME; Sound, Rigging)
+│   ├── RiggingSetupSection  # Rigging tab, 1: time to rig (DepartmentSetup), 2: soffit heights (TableBlock), 3: crew (CrewBlock), 4: plots, 5: gallery (ImageListBlock), 6: cue list (TableBlock), 7: DepartmentNotes
 │   ├── ImageListBlock.jsx   # any number of images with captions (drop / pick, caption, delete; `grid` = tiles); DEPT_ROW_IMAGES_ADD
 │   ├── DepartmentNotes.jsx  # numbered markdown notes block of any department (DEPT_NOTES)
 │   ├── TableBlock.jsx       # reusable list editor: rows fold open, add / edit / move / delete; `long` columns are multi-line and take the whole row; labels from one i18n prefix (VideoCuesSection, RiggingSetupSection, TeamSection use it; rows change via DEPT_ROW_* or TEAM_*)
@@ -47,6 +49,8 @@ src/
 │   ├── DocFixtures, DocCues, DocCommentary, DocFooter
 │   ├── DocTable.jsx         # reusable document table, empty columns hidden (DocVideoCues, DocRiggingSetup use it; columns in videoColumns.js, riggingColumns.js)
 │   ├── DocVideoSetup        # "Video: setup" tiles + source location (then DocVideoCues, DocDepartmentNotes); hidden when empty or Video is off
+│   ├── DocSound             # "Sound: setup" time tile + crew (then DocDepartmentNotes); hidden when empty or Sound is off
+│   ├── DocDepartmentSetup   # "<Department>: setup" time tile of any department; hidden when the time is empty
 │   ├── DocRiggingSetup      # "Rigging: setup" time tile + soffit table + crew + plots + gallery + cue list; hidden when empty or Rigging is off
 │   ├── DocImageList.jsx     # figures with captions + carousel (data-zoom-group; `grid` = tiles); data-ln-ref from imageKey.department
 │   ├── DocDepartmentNotes   # "<Department>: notes" section of any department
@@ -115,7 +119,7 @@ Defined in `state/model.js#emptyProject`:
 
 ```js
 {
-  version: 13,                                                         // SCHEMA_VERSION
+  version: 14,                                                         // SCHEMA_VERSION
   meta:     { showName, city, venue, date, runtime,                   // General tab; date = document date
               team: [{ id, role, name }], console, logo },            // team: columns from doc/teamColumns.js; console: Lighting; logo: dataURL | null
   times:    { installation, focus, staff: [{ id, role, qty }] },      // Lighting
@@ -124,7 +128,7 @@ Defined in `state/model.js#emptyProject`:
   fixtures: [{ id, type, qty, info }],
   cues:     [{ id, num, name, info, cmd, fade, trigger }],            // trigger: "Go" | "Follow" | "Time <t>" | ...
   commentary: "",                                                      // markdown
-  departments: { video, sound: {}, rigging },                          // v2; sound filled by its epic
+  departments: { video, sound, rigging },                              // v2; shapes below
   departmentsOff: [],                                                  // v3; ids switched off in this show, never all four
 }
 ```
@@ -139,6 +143,16 @@ video: {
   content:   [{ id, file, format, length, output, notes }],          // metadata only, never the media file
   cues:      [{ id, num, lxCue, moment, shows, source, output, fadeIn, length, trigger, notes }],  // v6: columns from doc/videoColumns.js
   notes:     "",                                                      // v7: markdown, its own block 3 (was setup.notes)
+}
+```
+
+The sound part (v14; `emptySound()` in `model.js`; all text; microphones, monitors, cues and diagrams come with #34-#37):
+
+```js
+sound: {
+  time:  "",                                                         // setup time; DepartmentSetup / DocDepartmentSetup
+  crew:  [{ id, role, qty }],                                         // same block as Lighting crew (CrewBlock / DocCrew)
+  notes: "",                                                         // markdown, always the last block
 }
 ```
 
@@ -158,7 +172,7 @@ rigging: {
 
 Department lists and notes change through generic actions in `reducer.js`: `DEPT_ROW_ADD / UPDATE / DELETE / MOVE` with `{ department, list }` (a new row's fields come from `departments.js#newRow`) and `DEPT_NOTES` with `{ department, value }`.
 
-The top-level fields above **are** the Lighting department, except the General ones in `meta` (show name, city, venue, date, runtime, team, logo); `DEPARTMENTS` in `model.js` lists all four in tab order. Schema history: v1 → v2 added `departments` (migration in `storage.js#migrateProject`: missing or broken → empty, unknown names dropped); v2 → v3 added `departmentsOff` (`state/departments.js#migrateDepartmentsOff`: not a list → `[]`, unknown names and repeats dropped, kept in tab order; all four off → `[]`); v3 → v4 gave the video part its shape (`departments.js#migrateVideo`: known fields only, as text, every row gets an `id`, broken rows and plot items without an image dropped); v4 → v5 added `video.setup.source` ; v6 → v7 moved `setup.notes` to `video.notes`; and v5 → v6 the cue columns `lxCue`, `output`, `fadeIn`, `notes` (the same `migrateVideo` fills new fields with ""); v7 → v8 gave the rigging part its shape (`departments.js#migrateRigging`, same rules); v8 → v9 added `rigging.crew`; v9 → v10 added `rigging.cues`; v10 → v11 added `rigging.plots` and `rigging.gallery` (items without an image dropped). v11 → v12 moved `times.runtime` to `meta.runtime` and added `meta.city` (`state/meta.js#migrateTimes` / `migrateMeta`). v12 → v13 replaced `meta.director` and `meta.ld` with the list `meta.team` (`state/meta.js`): a non-empty director, then LD, become the first rows, with the role phrase in the saved UI language (`readSavedLocale`).
+The top-level fields above **are** the Lighting department, except the General ones in `meta` (show name, city, venue, date, runtime, team, logo); `DEPARTMENTS` in `model.js` lists all four in tab order. Schema history: v1 → v2 added `departments` (migration in `storage.js#migrateProject`: missing or broken → empty, unknown names dropped); v2 → v3 added `departmentsOff` (`state/departments.js#migrateDepartmentsOff`: not a list → `[]`, unknown names and repeats dropped, kept in tab order; all four off → `[]`); v3 → v4 gave the video part its shape (`departments.js#migrateVideo`: known fields only, as text, every row gets an `id`, broken rows and plot items without an image dropped); v4 → v5 added `video.setup.source` ; v6 → v7 moved `setup.notes` to `video.notes`; and v5 → v6 the cue columns `lxCue`, `output`, `fadeIn`, `notes` (the same `migrateVideo` fills new fields with ""); v7 → v8 gave the rigging part its shape (`departments.js#migrateRigging`, same rules); v8 → v9 added `rigging.crew`; v9 → v10 added `rigging.cues`; v10 → v11 added `rigging.plots` and `rigging.gallery` (items without an image dropped). v11 → v12 moved `times.runtime` to `meta.runtime` and added `meta.city` (`state/meta.js#migrateTimes` / `migrateMeta`). v12 → v13 replaced `meta.director` and `meta.ld` with the list `meta.team` (`state/meta.js`): a non-empty director, then LD, become the first rows, with the role phrase in the saved UI language (`readSavedLocale`). v13 → v14 gave the sound part its shape (`departments.js#migrateSound`: `time`, `crew`, `notes`, same rules as rigging; anything else dropped).
 
 In memory, `src` / `plots.*` / `meta.logo` (and department image lists, `DEPARTMENT_IMAGES` in `storage.js`) are always dataURLs. Only the **saved** JSON holds markers `"__blob:<key>"` instead (see below).
 
@@ -236,7 +250,7 @@ The document grows into a show passport with four departments: **Lighting** (tod
 
 - **Output:** Print and Export open a dialog with a checkbox per department. All ticked = the full passport; one ticked = a document for that department only. Departments with no content start unticked.
 - **Incomplete parts are hidden silently:** an empty block or an empty department doesn't appear in the document. No warnings.
-- **Editor tabs** (`Editor` in `App.jsx`, `components/Tabs.jsx`): first the **General** tab (show information, #68: always on, open at start, not in the departments menu), then one tab per entry of `DEPARTMENTS`. Each editor comes from `DEPARTMENT_EDITORS` (General: `MetaSection`; Lighting: its sections; Video, Rigging: their blocks); a department without blocks yet shows a "coming soon" note. The chosen tab is React state only: not project data, not saved.
+- **Editor tabs** (`Editor` in `App.jsx`, `components/Tabs.jsx`): first the **General** tab (show information, #68: always on, open at start, not in the departments menu), then one tab per entry of `DEPARTMENTS`. Each editor comes from `DEPARTMENT_EDITORS` (General: `MetaSection`, `TeamSection`; Lighting: its sections; Video, Sound, Rigging: their blocks). The chosen tab is React state only: not project data, not saved.
 - **On/off per project** (#45): the burger menu has a "Departments" part with a checkbox per department (`DEPT_TOGGLE` in `reducer.js`). Any department can be off, Lighting too, but at least one stays on: the last one on has a disabled checkbox and the reducer refuses to switch it off. An off department's tab is hidden (if it was open, the editor goes back to General) and it is left out of the output; its data is kept.
 - Video, Sound and Rigging are built from a reusable table block and gallery block (#19).
 

@@ -4,7 +4,7 @@ import "../src/styles/index.css";
 import App from "../src/App.jsx";
 import { Tabs } from "../src/components/Tabs.jsx";
 import { storage } from "../src/state/storage.js";
-import { DEPARTMENTS, emptyProject } from "../src/state/model.js";
+import { DEPARTMENTS, emptyProject, emptySound } from "../src/state/model.js";
 import { DICT } from "../src/i18n/dict.js";
 import { makeTranslator } from "../src/i18n/translate.js";
 import { render, run, settle } from "./react.jsx";
@@ -87,12 +87,14 @@ async function toggleDepartment(container, id) {
 	await run(() => byName(boxes, id).click());
 }
 
+const keptSound = { ...emptySound(), notes: "kept" };
+
 describe("editor: department tabs", () => {
 	async function mountApp(overrides = {}) {
 		vi.spyOn(storage, "load").mockResolvedValue({
 			...emptyProject(),
 			meta: { ...emptyProject().meta, showName: "Hamlet" },
-			departments: { ...emptyProject().departments, sound: { mic: "kept" } },
+			departments: { ...emptyProject().departments, sound: keptSound },
 			...overrides,
 		});
 		const save = vi.spyOn(storage, "save").mockImplementation(() => {});
@@ -119,11 +121,11 @@ describe("editor: department tabs", () => {
 		expect(editor.querySelector("input[value='Hamlet']")).not.toBeNull();
 	});
 
-	it("another department shows a 'coming soon' note; back to General keeps the data", async () => {
+	it("another department opens its editor; back to General keeps the data", async () => {
 		const { editor, tab, panel, openPanel } = await mountApp();
 		await run(() => tab("sound").click());
 		expect(openPanel()).toBe("dept-tab-sound");
-		expect(panel().textContent).toContain(t("dept.soon.title"));
+		expect(panel().querySelector("h1").textContent).toBe(t("dept.sound"));
 		expect(editor.querySelector("input[value='Hamlet']")).toBeNull();
 		await run(() => tab("general").click());
 		expect(editor.querySelector("input[value='Hamlet']")).not.toBeNull();
@@ -150,7 +152,7 @@ describe("editor: department tabs", () => {
 		await settle(50);
 		const saved = save.mock.lastCall[0];
 		expect(saved.departmentsOff).toEqual(["sound"]);
-		expect(saved.departments.sound).toEqual({ mic: "kept" });
+		expect(saved.departments.sound).toEqual(keptSound);
 		await toggleDepartment(container, "sound");
 		expect(tab("sound")).not.toBeUndefined();
 	});

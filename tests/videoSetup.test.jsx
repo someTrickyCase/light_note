@@ -59,7 +59,6 @@ describe("video setup block", () => {
 		const keys = ["time", "crew", "server", "source"];
 		const missing = keys.filter((key) => field(key) === undefined);
 		expect(missing).toEqual([]);
-		expect(editor.textContent).not.toContain(ru["dept.soon.title"]);
 	});
 
 	it("typing fills the document tiles and saves the project", async () => {

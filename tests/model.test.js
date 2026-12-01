@@ -4,6 +4,7 @@ import {
 	SCHEMA_VERSION,
 	emptyProject,
 	emptyRigging,
+	emptySound,
 	emptyVideo,
 	isEmptyProject,
 } from "../src/state/model.js";
@@ -13,14 +14,16 @@ describe("model: departments", () => {
 		expect(DEPARTMENTS).toEqual(["lighting", "video", "sound", "rigging"]);
 	});
 
-	it("schema v13: every department is on in a new project", () => {
-		expect(SCHEMA_VERSION).toBe(13);
+	it("schema v14: every department is on in a new project", () => {
+		expect(SCHEMA_VERSION).toBe(14);
 		expect(emptyProject().departmentsOff).toEqual([]);
 	});
 
 	it("a new project has an empty slot for each non-Lighting part", () => {
 		expect(emptyProject().departments)
-			.toEqual({ video: emptyVideo(), sound: {}, rigging: emptyRigging() });
+			.toEqual({
+				video: emptyVideo(), sound: emptySound(), rigging: emptyRigging(),
+			});
 	});
 
 	it("an empty video part: setup texts and four empty lists", () => {
