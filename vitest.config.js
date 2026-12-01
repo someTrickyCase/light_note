@@ -2,12 +2,12 @@ import fs from "node:fs";
 import { defineConfig } from "vitest/config";
 import react from "@vitejs/plugin-react";
 
-// Тесты идут в настоящем браузере (Vitest browser mode + Playwright):
-// IndexedDB, Blob, FileReader, DOMParser — настоящие, без jsdom/linkedom.
-// Браузер: CHROMIUM_PATH, иначе Brave из snap, иначе Chromium самого Playwright
-// (`npx playwright install chromium`).
-const BRAVE = "/snap/brave/current/opt/brave.com/brave/brave";
-const executablePath = process.env.CHROMIUM_PATH || (fs.existsSync(BRAVE) ? BRAVE : undefined);
+const SNAP_BRAVE = "/snap/brave/current/opt/brave.com/brave/brave";
+const snapBraveIfInstalled = () =>
+	(fs.existsSync(SNAP_BRAVE) ? SNAP_BRAVE : undefined);
+const executablePath =
+	process.env.CHROMIUM_PATH || snapBraveIfInstalled();
+const CHROMIUM = { executablePath, args: ["--no-sandbox"] };
 
 export default defineConfig({
 	plugins: [react()],
@@ -21,13 +21,11 @@ export default defineConfig({
 			headless: true,
 			screenshotFailures: false,
 			instances: [
-				{ browser: "chromium", launch: { executablePath, args: ["--no-sandbox"] } },
+				{ browser: "chromium", launch: CHROMIUM },
 			],
 		},
 		coverage: {
 			provider: "v8",
-			// Покрытые модули: хранение (этап 1), галерея/карусель/экспорт (этап 2).
-			// Новые модули добавлять сюда вместе с тестами.
 			include: [
 				"src/state/storage.js",
 				"src/state/savedProject.js",

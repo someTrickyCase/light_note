@@ -407,8 +407,8 @@ describe("index.html head script (no flash)", () => {
 
 	it("knows the same keys, lists and defaults as utils/appearance.js "
 		+ "and i18n/dict.js", () => {
-		expect(script)
-			.toContain(`"${THEME_KEY}", ${listed(THEMES)}, "graphite"`);
+		expect(script).toContain(`var themes = ${listed(THEMES)};`);
+		expect(script).toContain(`"${THEME_KEY}", themes, "graphite"`);
 		expect(script).toContain(`"${FONT_KEY}", ${listed(FONTS)}, "sans"`);
 		expect(script).toContain(
 			`"${LOCALE_KEY}", ${listed(SUPPORTED_LOCALES)}, "${DEFAULT_LOCALE}"`,

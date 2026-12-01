@@ -1,7 +1,3 @@
-// Пост-обработка dist/index.html:
-// 1) убираем type="module" и crossorigin (для file:// в Chrome/Brave)
-// 2) убираем <link rel="stylesheet" ...> (CSS уже инлайнится в <style>)
-// 3) удаляем отдельный light-note.css (если остался)
 import fs from "node:fs";
 import path from "node:path";
 
@@ -9,25 +5,35 @@ const distribution = path.resolve("dist");
 const indexPath = path.join(distribution, "index.html");
 const cssPath = path.join(distribution, "light-note.css");
 
-let html = fs.readFileSync(indexPath, "utf8");
+const MODULE_SCRIPT =
+	/<script type="module" crossorigin src="\.\/light-note\.js"><\/script>/;
+const CLASSIC_DEFERRED_SCRIPT =
+	'<script defer src="./light-note.js"></script>';
+const STYLESHEET_LINK = /<link rel="stylesheet"[^>]*light-note\.css[^>]*>/;
 
-// 1) <script type="module" crossorigin src="./light-note.js"></script> → <script defer src="./light-note.js"></script>
-const moduleScript = /<script type="module" crossorigin src="\.\/light-note\.js"><\/script>/;
-if (!moduleScript.test(html)) {
-	// Vite поменял формат тега — без замены сборка сломается на file://
-	console.warn("  postbuild: module <script> tag not found, check dist/index.html");
+function withClassicScript(html) {
+	if (!MODULE_SCRIPT.test(html)) {
+		console.warn(
+			"  postbuild: module <script> tag not found, check dist/index.html",
+		);
+	}
+	return html.replace(MODULE_SCRIPT, CLASSIC_DEFERRED_SCRIPT);
 }
-html = html.replace(moduleScript, '<script defer src="./light-note.js"></script>');
 
-// 2) <link rel="stylesheet" crossorigin href="./light-note.css"> → убираем (CSS уже inline в <style>)
-html = html.replace(/<link rel="stylesheet"[^>]*light-note\.css[^>]*>/, "");
+const withoutStylesheetLink = (html) => html.replace(STYLESHEET_LINK, "");
 
-fs.writeFileSync(indexPath, html);
-
-// 3) удаляем лишний CSS-файл
-if (fs.existsSync(cssPath)) {
-	fs.unlinkSync(cssPath);
-	console.log("  removed", cssPath);
+function removeLeftoverCss() {
+	if (fs.existsSync(cssPath)) {
+		fs.unlinkSync(cssPath);
+		console.log("  removed", cssPath);
+	}
 }
+
+const builtHtml = fs.readFileSync(indexPath, "utf8");
+fs.writeFileSync(
+	indexPath,
+	withoutStylesheetLink(withClassicScript(builtHtml)),
+);
+removeLeftoverCss();
 
 console.log("postbuild ok");
