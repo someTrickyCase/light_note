@@ -1,9 +1,8 @@
-// Картинка-кнопка: клик/Enter открывает карусель (Lightbox).
-// Класс doc__zoom, data-title и data-caption читает и инлайн-скрипт экспорта
-// (utils/exportScript.js) — не менять их без правки скрипта.
-// imageRef → data-ln-ref на <img>: по нему «Открыть HTML» находит картинку
-// (utils/projectFile.js), поэтому в данных экспорта она не дублируется.
 import { useT } from "../i18n/I18nProvider.jsx";
+
+function zoomLabel(t, title) {
+  return title ? `${t("common.zoom")}: ${title}` : t("common.zoom");
+}
 
 export function ZoomImage({ src, alt, title, caption, imageRef, onOpen }) {
   const { t } = useT();
@@ -13,7 +12,7 @@ export function ZoomImage({ src, alt, title, caption, imageRef, onOpen }) {
       className="doc__zoom"
       data-title={title}
       data-caption={caption}
-      aria-label={title ? `${t("common.zoom")}: ${title}` : t("common.zoom")}
+      aria-label={zoomLabel(t, title)}
       onClick={onOpen}
     >
       <img src={src} alt={alt} data-ln-ref={imageRef} />
