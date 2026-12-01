@@ -3,7 +3,7 @@
 // =====================================================================
 
 export const STORAGE_KEY = "tld.project.v1";
-export const SCHEMA_VERSION = 15;
+export const SCHEMA_VERSION = 16;
 
 export const DEPARTMENTS = ["lighting", "video", "sound", "rigging"];
 
@@ -23,7 +23,9 @@ export function emptyVideo() {
 }
 
 export function emptySound() {
-  return { time: "", crew: [], equipment: [], notes: "" };
+  return {
+    time: "", crew: [], equipment: [], plots: [], gallery: [], notes: "",
+  };
 }
 
 export function emptyRigging() {

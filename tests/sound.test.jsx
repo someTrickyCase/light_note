@@ -6,25 +6,32 @@ import { storage } from "../src/state/storage.js";
 import { emptyProject, emptySound } from "../src/state/model.js";
 import { migrateSound } from "../src/state/departments.js";
 import { DICT } from "../src/i18n/dict.js";
-import { render, run, settle } from "./react.jsx";
+import { render, run, settle, waitFor } from "./react.jsx";
+import { makePng } from "./helpers.js";
+import { chooseFiles, pngFile } from "./upload.jsx";
 import { addCrew, cellsOf } from "./crew.jsx";
 
 const ru = DICT.ru;
 const GB = 1024 ** 3;
+const PNG = makePng(20, 10, "#0a0");
 
 afterEach(() => vi.restoreAllMocks());
 
 describe("sound model", () => {
-	it("an empty sound part: setup time, crew, equipment and notes", () => {
+	it("an empty sound part: every block, empty", () => {
 		expect(emptySound())
-			.toEqual({ time: "", crew: [], equipment: [], notes: "" });
+			.toEqual({
+				time: "", crew: [], equipment: [], plots: [], gallery: [], notes: "",
+			});
 	});
 
 	it("an old empty part gets the shape; rows keep their fields", () => {
 		expect(migrateSound({})).toEqual(emptySound());
 		const crew = [{ id: "c1", role: "Sound engineer", qty: 2, x: 1 }, null];
 		const equipment = [{ id: "e1", device: "CL5", qty: 1, x: 1 }, "bad"];
-		const saved = { time: 3, crew, equipment, notes: 7, mic: "x" };
+		const plots = [{ id: "p1", src: PNG, caption: 2, x: 1 }, { caption: "a" }];
+		const gallery = [{ id: "g1", src: PNG }, { src: 7 }];
+		const saved = { time: 3, crew, equipment, plots, gallery, notes: 7 };
 		expect(migrateSound(saved)).toEqual({
 			time: "3",
 			crew: [{ id: "c1", role: "Sound engineer", qty: "2" }],
@@ -32,6 +39,8 @@ describe("sound model", () => {
 				id: "e1", device: "CL5", qty: "1", position: "", specs: "",
 				power: "", notes: "",
 			}],
+			plots: [{ id: "p1", src: PNG, caption: "2" }],
+			gallery: [{ id: "g1", src: PNG, caption: "" }],
 			notes: "7",
 		});
 	});
@@ -62,7 +71,8 @@ describe("sound tab", () => {
 		return { editor, headings, section, save };
 	}
 
-	it("reads 1 setup, 2 crew, 3 equipment, 4 notes", async () => {
+	it("reads 1 setup, 2 crew, 3 equipment, 4 plots, 5 gallery, 6 notes",
+		async () => {
 		const { editor } = await mountApp();
 		const titles = [...editor.querySelectorAll(".editor__title")]
 			.map((title) => title.textContent);
@@ -70,7 +80,9 @@ describe("sound tab", () => {
 			`1${ru["sound.setup"]}`,
 			`2${ru["sound.crew"]}`,
 			`3${ru["sound.equipment.title"]}`,
-			`4${ru["sound.notes"]}`,
+			`4${ru["sound.plots"]}`,
+			`5${ru["sound.gallery"]}`,
+			`6${ru["sound.notes"]}`,
 		]);
 	});
 
@@ -119,6 +131,30 @@ describe("sound tab", () => {
 			crew: [{ role: "Sound engineer", qty: "2" }, { role: "Mic tech" }],
 			notes: "**Mics** at 18:00",
 		});
+	});
+
+	it.each([["plots", 0], ["gallery", 1]])("%s: any number, captions, document",
+		async (list, fileInput) => {
+		const { editor, section, save } = await mountApp();
+		const input = editor.querySelectorAll("input[type=file]")[fileInput];
+		const block = input.closest(".editor__group");
+		await chooseFiles(input, [
+			pngFile("foh.png", "#c00"), pngFile("stage.png", "#00c"),
+		]);
+		await waitFor(() => expect(block.querySelectorAll(".plot-row"))
+			.toHaveLength(2));
+		const captions = block.querySelectorAll(".plot-row input");
+		await userEvent.fill(captions[0], "FOH");
+		await userEvent.fill(captions[1], "Monitors");
+		await settle(50);
+		const figures = section(list).querySelectorAll("figure");
+		expect(Boolean(section(list).querySelector(".doc__images--grid")))
+			.toBe(list === "gallery");
+		expect([...figures].map((figure) => figure.textContent))
+			.toEqual(["FOH", "Monitors"]);
+		expect(figures[0].querySelector("img").src).toMatch(/^data:image\/png/);
+		const saved = save.mock.lastCall[0].departments.sound[list];
+		expect(saved.map((item) => item.caption)).toEqual(["FOH", "Monitors"]);
 	});
 
 	it("nothing in the document while empty or while Sound is off", async () => {

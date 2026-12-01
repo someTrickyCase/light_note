@@ -3,10 +3,14 @@ import { EQUIPMENT_COLUMNS } from "./equipmentColumns.js";
 import { DocCrew } from "./DocStaff.jsx";
 import { DocDepartmentSetup } from "./DocDepartmentSetup.jsx";
 import { DocTable } from "./DocTable.jsx";
+import { DocImageList } from "./DocImageList.jsx";
+import { imageKey } from "../utils/imageKey.js";
 
 export function DocSound({ project }) {
 	const { t } = useT();
-	const { time, crew, equipment } = project.departments.sound;
+	const {
+		time, crew, equipment, plots, gallery,
+	} = project.departments.sound;
 	if (project.departmentsOff.includes("sound")) { return null; }
 	return (
 		<>
@@ -17,6 +21,19 @@ export function DocSound({ project }) {
 				prefix="sound.equipment"
 				rows={equipment}
 				columns={EQUIPMENT_COLUMNS}
+			/>
+			<DocImageList
+				title={t("doc.section.sound.plots")}
+				group="sound-plots"
+				items={plots}
+				refOf={(id) => imageKey.department("sound", "plots", id)}
+			/>
+			<DocImageList
+				title={t("doc.section.sound.gallery")}
+				group="sound-gallery"
+				items={gallery}
+				refOf={(id) => imageKey.department("sound", "gallery", id)}
+				grid
 			/>
 		</>
 	);

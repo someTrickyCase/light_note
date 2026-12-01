@@ -31,6 +31,10 @@ They have no data block, so "Открыть HTML…" says so instead of guessing
 
 `doc/DocumentView.jsx`: Video and Rigging sections check `departmentsOff`, but the Lighting ones (`DocTimes`, `DocStaff`, `DocPlots`, `DocGallery`, `DocFixtures`, `DocCues`, `DocCommentary`) and the lighting designer in `DocHeader` don't. Found while adding the General tab (#69); the General header itself is always shown on purpose.
 
+### 6. Video `plot` images are not in `DEPARTMENT_IMAGES` (must fix with #29)
+
+`state/departmentImages.js` lists the image lists that are saved as Blobs and exported with `data-ln-ref`: today `sound` and `rigging` (`plots`, `gallery`). `video.plot` is in the model but not in that list. Harmless now (no Video plot UI yet), but when #29 adds the UI, add `video: ["plot"]` there, or the pictures stay as dataURLs inside the project JSON. Found while adding Sound plots (#37).
+
 ## Cleanup
 
 - **Stylelint** for CSS, to *enforce* "raw colors only in `tokens.css`". Today the rule holds (all raw colors moved to tokens with the dark theme), but nothing checks it.

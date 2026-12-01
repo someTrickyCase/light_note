@@ -59,6 +59,8 @@ export const migrateSound = (saved) => ({
 	time: textOf(saved?.time),
 	crew: rowsOf(saved?.crew, textRow(CREW)),
 	equipment: rowsOf(saved?.equipment, textRow(EQUIPMENT)),
+	plots: imagesOf(saved?.plots),
+	gallery: imagesOf(saved?.gallery),
 	notes: textOf(saved?.notes),
 });
 
