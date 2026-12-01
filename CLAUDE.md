@@ -35,7 +35,7 @@ npm run test:coverage  # same + coverage; thresholds 95% (vitest.config.js)
 
 ## Lint gotchas
 
-- `eslint --fix` is not always safe: `unicorn/prefer-https` rewrote the MA2 XML namespace URI (broke import), and `prefer-arrow-callback` turned named `forwardRef(function X…)` into anonymous arrows. Review autofix diffs.
+- `eslint --fix` is not always safe: `unicorn/prefer-https` rewrote the MA2 XML namespace URI (broke import; now the rule is off for `src/utils/ma2.js` via `MA2_NAMESPACE_IS_NOT_A_URL` in `eslint.config.js`), and `prefer-arrow-callback` turned named `forwardRef(function X…)` into anonymous arrows. Review autofix diffs.
 - Effects that return a cleanup only sometimes trip `consistent-return`. Always return a cleanup instead.
 
 ## Git

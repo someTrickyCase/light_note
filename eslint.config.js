@@ -47,6 +47,11 @@ const RESTRICTED_SYNTAX = [
 	{ selector: CYRILLIC_LITERAL, message: "Hardcoded UI text: add a key to src/i18n/locales/*.js and use t()." },
 ];
 
+const MA2_NAMESPACE_IS_NOT_A_URL = {
+	files: ["src/utils/ma2.js"],
+	rules: { "unicorn/prefer-https": "off" },
+};
+
 export default [
 	{ ignores: ["dist/**", "node_modules/**", "coverage/**"] },
 
@@ -248,6 +253,8 @@ export default [
 			"local/max-len": "error",
 		},
 	},
+
+	MA2_NAMESPACE_IS_NOT_A_URL,
 
 	{
 		files: ["src/i18n/locales/*.js"],
