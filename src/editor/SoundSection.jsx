@@ -44,7 +44,7 @@ export function SoundSection() {
 			<ImageListBlock
 				num="5"
 				title={t("sound.gallery")}
-				hint={t("sound.plots.help")}
+				hint={t("sound.gallery.help")}
 				items={gallery}
 				onRow={rowsOf("gallery")}
 				grid

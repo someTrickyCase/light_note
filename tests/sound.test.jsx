@@ -165,6 +165,15 @@ describe("sound tab", () => {
 		expect(saved.map((item) => item.caption)).toEqual(["FOH", "Monitors"]);
 	});
 
+	it("plots and gallery each show their own hint", async () => {
+		const { editor } = await mountApp();
+		const hints = [...editor.querySelectorAll("input[type=file]")]
+			.map((input) => input.closest(".editor__group").textContent);
+		expect(hints[0]).toContain(ru["sound.plots.help"]);
+		expect(hints[1]).toContain(ru["sound.gallery.help"]);
+		expect(hints[1]).not.toContain(ru["sound.plots.help"]);
+	});
+
 	async function addCue(editor) {
 		await run(() => [...editor.querySelectorAll("button")]
 			.find((button) => button.textContent.includes(ru["sound.cues.add"]))

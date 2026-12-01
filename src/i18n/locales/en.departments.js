@@ -39,6 +39,7 @@ export const enDepartments = {
 	"sound.plots": "Plots",
 	"sound.plots.help": "Mic, monitor, patching layouts · PNG · JPG · each with a caption",
 	"sound.gallery": "Photo gallery",
+	"sound.gallery.help": "PNG · JPG · any number, each with a caption",
 	"sound.cues.title": "Cue list",
 	"sound.cues.add": "Add cue",
 	"sound.cues.empty": "No cues yet",
