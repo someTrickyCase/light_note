@@ -15,31 +15,55 @@ const GB = 1024 ** 3;
 afterEach(() => vi.restoreAllMocks());
 
 const keydown = (element, key) => run(() => {
-	element.dispatchEvent(new KeyboardEvent("keydown", { key, bubbles: true, cancelable: true }));
+	const init = { key, bubbles: true, cancelable: true };
+	element.dispatchEvent(new KeyboardEvent("keydown", init));
 });
 
 describe("Tabs", () => {
-	const TABS = [{ id: "a", label: "Alpha" }, { id: "b", label: "Beta" }, { id: "c", label: "Gamma" }];
+	const TABS = [
+		{ id: "a", label: "Alpha" },
+		{ id: "b", label: "Beta" },
+		{ id: "c", label: "Gamma" },
+	];
 
 	function Controlled({ onChange = () => {} }) {
 		const [active, setActive] = useState("a");
-		return <Tabs label="Parts" idPrefix="t" tabs={TABS} active={active} onChange={(id) => { setActive(id); onChange(id); }} />;
+		const select = (id) => {
+			setActive(id);
+			onChange(id);
+		};
+		return (
+			<Tabs
+				label="Parts"
+				idPrefix="t"
+				tabs={TABS}
+				active={active}
+				onChange={select}
+			/>
+		);
 	}
 
 	const setup = () => {
 		const changes = [];
-		const { container } = render(<Controlled onChange={(id) => changes.push(id)} />);
+		const { container } = render(
+			<Controlled onChange={(id) => changes.push(id)} />,
+		);
 		const tabs = () => [...container.querySelectorAll("[role=tab]")];
-		const selected = () => tabs().find((tab) => tab.getAttribute("aria-selected") === "true").textContent;
+		const isSelected = (tab) =>
+			tab.getAttribute("aria-selected") === "true";
+		const selected = () => tabs().find((tab) => isSelected(tab)).textContent;
 		return { container, tabs, selected, changes };
 	};
 
-	it("a named tablist; only the active tab is selected and reachable with Tab", () => {
+	it("a named tablist; only the active tab is selected "
+		+ "and reachable with Tab", () => {
 		const { container, tabs } = setup();
 		const list = container.querySelector("[role=tablist]");
 		expect(list.getAttribute("aria-label")).toBe("Parts");
-		expect(tabs().map((tab) => tab.textContent)).toEqual(["Alpha", "Beta", "Gamma"]);
-		expect(tabs().map((tab) => tab.getAttribute("aria-selected"))).toEqual(["true", "false", "false"]);
+		expect(tabs().map((tab) => tab.textContent))
+			.toEqual(["Alpha", "Beta", "Gamma"]);
+		expect(tabs().map((tab) => tab.getAttribute("aria-selected")))
+			.toEqual(["true", "false", "false"]);
 		expect(tabs().map((tab) => tab.tabIndex)).toEqual([0, -1, -1]);
 		expect(tabs()[1].id).toBe("t-tab-b");
 		expect(tabs()[1].getAttribute("aria-controls")).toBe("t-panel-b");
@@ -52,7 +76,8 @@ describe("Tabs", () => {
 		expect(changes).toEqual(["c"]);
 	});
 
-	it("arrows move and wrap around, Home and End jump; focus follows", async () => {
+	it("arrows move and wrap around, Home and End jump; "
+		+ "focus follows", async () => {
 		const { tabs, selected } = setup();
 		tabs()[0].focus();
 		await keydown(tabs()[0], "ArrowLeft");
@@ -105,7 +130,8 @@ describe("editor: department tabs", () => {
 		const editor = container.querySelector(".editor");
 		const allTabs = () => editor.querySelectorAll("[role=tab]");
 		const tab = (id) => byName(allTabs(), id);
-		const tabNames = () => [...allTabs()].map((element) => element.textContent);
+		const tabNames = () =>
+			[...allTabs()].map((element) => element.textContent);
 		const panel = () => editor.querySelector("[role=tabpanel]");
 		const openPanel = () => panel().getAttribute("aria-labelledby");
 		const box = (id) =>
@@ -121,7 +147,8 @@ describe("editor: department tabs", () => {
 		expect(editor.querySelector("input[value='Hamlet']")).not.toBeNull();
 	});
 
-	it("another department opens its editor; back to General keeps the data", async () => {
+	it("another department opens its editor; "
+		+ "back to General keeps the data", async () => {
 		const { editor, tab, panel, openPanel } = await mountApp();
 		await run(() => tab("sound").click());
 		expect(openPanel()).toBe("dept-tab-sound");
@@ -148,7 +175,8 @@ describe("editor: department tabs", () => {
 		await toggleDepartment(container, "sound");
 		expect(box("sound").getAttribute("aria-checked")).toBe("false");
 		expect(tab("sound")).toBeUndefined();
-		expect(tabNames()).toEqual(namesOf(["general", "lighting", "video", "rigging"]));
+		expect(tabNames())
+			.toEqual(namesOf(["general", "lighting", "video", "rigging"]));
 		await settle(50);
 		const saved = save.mock.lastCall[0];
 		expect(saved.departmentsOff).toEqual(["sound"]);
@@ -179,13 +207,16 @@ describe("editor: department tabs", () => {
 		expect(tabNames()).toEqual(namesOf(["general", "rigging"]));
 	});
 
-	it("the chosen tab is a UI setting: switching never changes or saves the project", async () => {
+	it("the chosen tab is a UI setting: "
+		+ "switching never changes or saves the project", async () => {
 		const { tab, save, container } = await mountApp();
-		const documentBefore = container.querySelector(".preview-frame").innerHTML;
+		const previewHtml = () =>
+			container.querySelector(".preview-frame").innerHTML;
+		const documentBefore = previewHtml();
 		await run(() => tab("sound").click());
 		await run(() => tab("rigging").click());
 		await settle(50);
 		expect(save).not.toHaveBeenCalled();
-		expect(container.querySelector(".preview-frame").innerHTML).toBe(documentBefore);
+		expect(previewHtml()).toBe(documentBefore);
 	});
 });
