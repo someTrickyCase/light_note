@@ -1,18 +1,4 @@
 
-const COMPONENTS_AND_SHELL = [
-	"src/App.jsx",
-	"src/Topbar.jsx",
-	"src/components/Button.jsx",
-	"src/components/Chip.jsx",
-	"src/components/ConfirmButton.jsx",
-	"src/components/EmptyState.jsx",
-	"src/components/Field.jsx",
-	"src/components/Toast.jsx",
-	"src/components/Toaster.jsx",
-	"src/components/cn.js",
-	"src/main.jsx",
-];
-
 const EDITOR = [
 	"src/editor/CuesSection.jsx",
 	"src/editor/FixturesSection.jsx",
@@ -56,7 +42,6 @@ const CONFIGS_AND_SCRIPTS = [
 ];
 
 export const LEGACY = [
-	...COMPONENTS_AND_SHELL,
 	...EDITOR,
 	...TESTS_STORAGE_AND_HELPERS,
 	...TESTS_TOPBAR_TABS_FILES,

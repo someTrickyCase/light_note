@@ -1,7 +1,13 @@
 import { useSyncExternalStore } from "react";
 import { useT } from "../i18n/I18nProvider.jsx";
 import { Toast } from "./Toast.jsx";
-import { dismissToast, getToastQueue, subscribeToToasts } from "../utils/toast.js";
+import {
+  dismissToast,
+  getToastQueue,
+  subscribeToToasts,
+} from "../utils/toast.js";
+
+const CROSS_MARK = String.fromCodePoint(0x27_15);
 
 export function Toaster() {
   const { t } = useT();
@@ -19,7 +25,7 @@ export function Toaster() {
                 className="toaster__close"
                 onClick={() => dismissToast(item.id)}
                 aria-label={t("common.close")}
-              >✕</button>
+              >{CROSS_MARK}</button>
             </div>
           </Toast>
         </div>

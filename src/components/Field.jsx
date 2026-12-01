@@ -41,5 +41,9 @@ export const Textarea = forwardRef(function Textarea(
 });
 
 export function Select({ children, className, ...rest }) {
-  return <select className={cn("select", className)} {...rest}>{children}</select>;
+  return (
+    <select className={cn("select", className)} {...rest}>
+      {children}
+    </select>
+  );
 }
