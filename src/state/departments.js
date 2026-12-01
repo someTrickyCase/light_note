@@ -11,6 +11,7 @@ import {
 	RIGGING_CUE_COLUMNS,
 	SOFFIT_COLUMNS,
 } from "../doc/riggingColumns.js";
+import { EQUIPMENT_COLUMNS } from "../doc/equipmentColumns.js";
 
 const isPlainObject = (value) =>
 	typeof value === "object" && value !== null && !Array.isArray(value);
@@ -36,9 +37,10 @@ const VIDEO_CUES = keysOf(VIDEO_CUE_COLUMNS);
 const SOFFITS = keysOf(SOFFIT_COLUMNS);
 const CREW = keysOf(CREW_COLUMNS);
 const RIGGING_CUES = keysOf(RIGGING_CUE_COLUMNS);
+const EQUIPMENT = keysOf(EQUIPMENT_COLUMNS);
 const ROW_FIELDS = {
 	video: { cues: VIDEO_CUES },
-	sound: { crew: CREW },
+	sound: { crew: CREW, equipment: EQUIPMENT },
 	rigging: { soffits: SOFFITS, crew: CREW, cues: RIGGING_CUES },
 };
 
@@ -56,6 +58,7 @@ const imagesOf = (saved) =>
 export const migrateSound = (saved) => ({
 	time: textOf(saved?.time),
 	crew: rowsOf(saved?.crew, textRow(CREW)),
+	equipment: rowsOf(saved?.equipment, textRow(EQUIPMENT)),
 	notes: textOf(saved?.notes),
 });
 

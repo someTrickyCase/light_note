@@ -1,12 +1,17 @@
 import { useT } from "../i18n/I18nProvider.jsx";
 import { useDispatch, useProject } from "../state/ProjectProvider.jsx";
+import { EQUIPMENT_COLUMNS } from "../doc/equipmentColumns.js";
 import { DepartmentSetup } from "./DepartmentSetup.jsx";
 import { CrewBlock } from "./StaffSection.jsx";
+import { TableBlock } from "./TableBlock.jsx";
 
 export function SoundSection() {
 	const { t } = useT();
-	const { crew } = useProject().departments.sound;
+	const { crew, equipment } = useProject().departments.sound;
 	const dispatch = useDispatch();
+	const rowsOf = (list) => (type, rest) => dispatch({
+		type: `DEPT_ROW_${type}`, department: "sound", list, ...rest,
+	});
 	return (
 		<>
 			<DepartmentSetup department="sound" />
@@ -14,9 +19,16 @@ export function SoundSection() {
 				num="2"
 				title={t("sound.crew")}
 				rows={crew}
-				onRow={(type, rest) => dispatch({
-					type: `DEPT_ROW_${type}`, department: "sound", list: "crew", ...rest,
-				})}
+				onRow={rowsOf("crew")}
+			/>
+			<TableBlock
+				num="3"
+				prefix="sound.equipment"
+				rows={equipment}
+				columns={EQUIPMENT_COLUMNS}
+				badgeKey="qty"
+				previewKey="device"
+				onRow={rowsOf("equipment")}
 			/>
 		</>
 	);

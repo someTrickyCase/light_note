@@ -76,7 +76,7 @@ function SoundEditor() {
 		<>
 			<h1 className="doc__title editor__heading">{t("dept.sound")}</h1>
 			<SoundSection />
-			<DepartmentNotes department="sound" num="3" />
+			<DepartmentNotes department="sound" num="4" />
 		</>
 	);
 }
