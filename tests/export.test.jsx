@@ -131,6 +131,37 @@ describe("exported carousel (vanilla JS)", () => {
 		expect(gallery.querySelector(".lightbox__nav--prev").hidden).toBe(false);
 	});
 
+	it.each(["video", "sound", "rigging"])(
+		"%s plots and photos open their own carousels",
+		async (name) => {
+		const part = {
+			...emptyProject().departments[name],
+			plots: [
+				{ id: "a", src: PNGS[0], caption: "Act 1" },
+				{ id: "b", src: PNGS[1], caption: "Act 2" },
+			],
+			gallery: [{ id: "c", src: PNGS[2], caption: "Booth" }],
+		};
+		const departments = { ...emptyProject().departments, [name]: part };
+		const html = await renderExportHTML(project({
+			photos: [], plots: { base: null, show: null }, departments,
+		}));
+		const frameDocument = await openExport(html);
+		const plots = groupOf(frameDocument, `${name}-plots`);
+		plots.querySelectorAll(".doc__zoom")[1].click();
+		expect(state(plots)).toMatchObject({
+			open: true, src: PNGS[1], count: "2 / 2", title: "Act 2",
+		});
+		key(plots.querySelector(".lightbox"), "ArrowRight");
+		expect(state(plots)).toMatchObject({ src: PNGS[0], count: "1 / 2" });
+		const gallery = groupOf(frameDocument, `${name}-gallery`);
+		gallery.querySelector(".doc__zoom").click();
+		expect(state(gallery)).toMatchObject({
+			open: true, src: PNGS[2], title: "Booth",
+		});
+		expect(gallery.querySelector(".lightbox__nav--prev").hidden).toBe(true);
+	});
+
 	it("swipe moves, a short move doesn't, and the click after a swipe doesn't close", async () => {
 		const frameDocument = await openExport(await renderExportHTML(project()));
 		const gallery = groupOf(frameDocument, "gallery");
