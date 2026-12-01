@@ -34,6 +34,7 @@ src/
 │   ├── TeamSection          # General tab, 2: creative team, role + name (TableBlock, rows change via TEAM_*)
 │   ├── TimesSection (Lighting 1: console, installation, focus), StaffSection (CrewBlock: role + qty list with a total, any department), PlotsSection,
 │   ├── GallerySection, FixturesSection, CuesSection, CommentarySection
+│   ├── CueRow.jsx           # one foldable cue of CuesSection: head with preview, fields, move / delete
 │   ├── VideoSection         # Video tab, like SoundSection: 1 setup time, 2 crew, 3 equipment, 4 plots, 5 photo gallery (ImageListBlock), 6 cue list (TableBlock); then 7 DepartmentNotes
 │   ├── SoundSection         # Sound tab, 1: setup time (DepartmentSetup), 2: crew (CrewBlock), 3: equipment (DepartmentEquipment), 4: plots, 5: gallery (ImageListBlock), 6: cue list (TableBlock), 7: DepartmentNotes
 │   ├── DepartmentSetup.jsx  # block 1 "Setup" with the time field of any department (DEPT_TIME; Video, Sound, Rigging)
