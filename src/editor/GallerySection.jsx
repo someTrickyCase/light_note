@@ -8,11 +8,22 @@ import { FileDrop } from "../components/FileDrop.jsx";
 import { Input } from "../components/Field.jsx";
 import { GroupTitle } from "./GroupTitle.jsx";
 
+const glyph = (codePoint) => String.fromCodePoint(codePoint);
+const UP = glyph(0x21_91);
+const DOWN = glyph(0x21_93);
+const CROSS = glyph(0x27_15);
+const LIST_SQUARE = glyph(0x25_A4);
+
 function PhotoCard({ photo, previous, next }) {
   const { t } = useT();
   const d = useDispatch();
-  const patch = (fields) => d({ type: "PHOTO_UPDATE", id: photo.id, patch: fields });
-  const moveBefore = (other) => d({ type: "PHOTO_REORDER", fromId: photo.id, toId: other.id });
+  const patch = (fields) =>
+    d({ type: "PHOTO_UPDATE", id: photo.id, patch: fields });
+  const moveBefore = (other) =>
+    d({ type: "PHOTO_REORDER", fromId: photo.id, toId: other.id });
+  const moveBeforeIfAny = (other) => () => {
+    if (other) { moveBefore(other); }
+  };
   return (
     <div className="photo-card">
       <img className="photo-card__img" src={photo.src} alt="" />
@@ -30,9 +41,24 @@ function PhotoCard({ photo, previous, next }) {
           />
         </div>
         <div className="photo-card__actions">
-          <IconButton label={t("common.moveUp")} onClick={() => { if (previous) { moveBefore(previous); } }}>↑</IconButton>
-          <IconButton label={t("common.moveDown")} onClick={() => { if (next) { moveBefore(next); } }}>↓</IconButton>
-          <IconButton label={t("common.delete")} onClick={() => d({ type: "PHOTO_DELETE", id: photo.id })}>✕</IconButton>
+          <IconButton
+            label={t("common.moveUp")}
+            onClick={moveBeforeIfAny(previous)}
+          >
+            {UP}
+          </IconButton>
+          <IconButton
+            label={t("common.moveDown")}
+            onClick={moveBeforeIfAny(next)}
+          >
+            {DOWN}
+          </IconButton>
+          <IconButton
+            label={t("common.delete")}
+            onClick={() => d({ type: "PHOTO_DELETE", id: photo.id })}
+          >
+            {CROSS}
+          </IconButton>
         </div>
       </div>
     </div>
@@ -51,7 +77,9 @@ export function GallerySection() {
       <GroupTitle num="3">
         {t("editor.gallery")}
         {hasPhotos ? (
-          <Badge tone="neutral" className="editor__title-badge">{tn("gallery.count", p.photos.length)}</Badge>
+          <Badge tone="neutral" className="editor__title-badge">
+            {tn("gallery.count", p.photos.length)}
+          </Badge>
         ) : null}
       </GroupTitle>
       <div className="editor__stack">
@@ -67,16 +95,21 @@ export function GallerySection() {
               confirmLabel={t("gallery.clearAll.confirm")}
               onConfirm={() => d({ type: "PHOTOS_CLEAR" })}
             >
-              ✕ {t("gallery.clearAll")}
+              {CROSS} {t("gallery.clearAll")}
             </ConfirmButton>
           </div>
         ) : (
-          <EmptyState glyph="▤" title={t("gallery.empty")} />
+          <EmptyState glyph={LIST_SQUARE} title={t("gallery.empty")} />
         )}
         {hasPhotos ? (
           <div className="photo-list">
             {p.photos.map((photo, index) => (
-              <PhotoCard key={photo.id} photo={photo} previous={p.photos[index - 1]} next={p.photos[index + 1]} />
+              <PhotoCard
+                key={photo.id}
+                photo={photo}
+                previous={p.photos[index - 1]}
+                next={p.photos[index + 1]}
+              />
             ))}
           </div>
         ) : null}

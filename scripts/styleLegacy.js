@@ -1,27 +1,12 @@
-
-const EDITOR = [
-	"src/editor/FixturesSection.jsx",
-	"src/editor/GallerySection.jsx",
-	"src/editor/MetaSection.jsx",
-	"src/editor/PlotsSection.jsx",
-];
-
 const TESTS_STORAGE_AND_HELPERS = [
-	"tests/helpers.js",
-	"tests/idb.test.js",
-	"tests/quota.test.jsx",
-	"tests/react.jsx",
 	"tests/storage.test.js",
 ];
 
 const TESTS_TOPBAR_TABS_FILES = [
-	"tests/files.test.jsx",
-	"tests/tabs.test.jsx",
 	"tests/topbar.test.jsx",
 ];
 
 const TESTS_GALLERY_AND_EXPORT = [
-	"tests/export.test.jsx",
 	"tests/gallery.test.jsx",
 ];
 
@@ -40,7 +25,6 @@ const CONFIGS_AND_SCRIPTS = [
 ];
 
 export const LEGACY = [
-	...EDITOR,
 	...TESTS_STORAGE_AND_HELPERS,
 	...TESTS_TOPBAR_TABS_FILES,
 	...TESTS_GALLERY_AND_EXPORT,
