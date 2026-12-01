@@ -127,7 +127,11 @@ function Editor() {
 				onChange={setChosenDepartment}
 				className="editor__tabs"
 			/>
-			<div role="tabpanel" id={`dept-panel-${department}`} aria-labelledby={`dept-tab-${department}`}>
+			<div
+				role="tabpanel"
+				id={`dept-panel-${department}`}
+				aria-labelledby={`dept-tab-${department}`}
+			>
 				<DepartmentEditor />
 			</div>
 		</aside>
@@ -142,7 +146,9 @@ function Preview() {
 	if (!p || loading) {
 		return (
 			<main className="preview-wrap">
-				<div className="preview-frame preview-frame--loading">{t("app.loading")}</div>
+				<div className="preview-frame preview-frame--loading">
+					{t("app.loading")}
+				</div>
 			</main>
 		);
 	}
@@ -158,24 +164,28 @@ function Preview() {
 	);
 }
 
-// Сообщение для тоста по ошибке storage (см. state/storage.js); kind: "quota" | "error" | "load"
 function storageToast(tn, kind, error) {
 	if (kind === "quota") {
 		return { tone: "err", ttl: 0, msg: tn("storage.toast.quota") };
 	}
+	const reason = error.message || error;
 	if (kind === "load") {
-		return { tone: "err", ttl: 0, msg: tn("storage.toast.loadFailed", error.message || error) };
+		const message = tn("storage.toast.loadFailed", reason);
+		return { tone: "err", ttl: 0, msg: message };
 	}
-	return { tone: "warn", msg: tn("storage.toast.error", error.message || error) };
+	return { tone: "warn", msg: tn("storage.toast.error", reason) };
+}
+
+function toastStorageErrors(tn) {
+	storage.setErrorHandler(
+		(kind, error) => pushToast(storageToast(tn, kind, error))
+	);
+	return () => storage.setErrorHandler(null);
 }
 
 function Shell() {
 	const { tn } = useT();
-	// ошибки storage → pushToast (переполнение, сбой записи или чтения)
-	useEffect(() => {
-		storage.setErrorHandler((kind, error) => pushToast(storageToast(tn, kind, error)));
-		return () => storage.setErrorHandler(null);
-	}, [tn]);
+	useEffect(() => toastStorageErrors(tn), [tn]);
 
 	return (
 		<div className="app">

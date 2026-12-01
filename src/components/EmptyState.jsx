@@ -1,4 +1,6 @@
-export function EmptyState({ glyph = "·", title, children, action }) {
+const MIDDLE_DOT = String.fromCodePoint(0xB7);
+
+export function EmptyState({ glyph = MIDDLE_DOT, title, children, action }) {
   return (
     <div className="empty">
       <div className="empty__g">{glyph}</div>
