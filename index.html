@@ -7,7 +7,6 @@
 			content="width=device-width, initial-scale=1, viewport-fit=cover"
 		/>
 		<meta name="color-scheme" content="dark light" />
-		<!-- Тема, шрифт и язык до первой отрисовки, без вспышки. Ключи, списки, умолчания — как в src/utils/appearance.js и src/i18n/dict.js -->
 		<script>
 			(function () {
 				function pick(key, values, fallback) {
@@ -20,15 +19,16 @@
 					}
 				}
 				var root = document.documentElement;
-				root.dataset.theme = pick("tld.theme.v1", ["graphite", "midnight", "tungsten", "light", "paper"], "graphite");
+				var themes = ["graphite", "midnight", "tungsten", "light", "paper"];
+				root.dataset.theme = pick("tld.theme.v1", themes, "graphite");
 				root.dataset.font = pick("tld.font.v1", ["sans", "serif"], "sans");
 				root.lang = pick("tld.locale.v1", ["ru", "en"], "ru");
 			})();
 		</script>
-		<title>Light Note · редактор технической документации шоу</title>
+		<title>Light Note</title>
 		<meta
 			name="description"
-			content="Браузерный редактор технической документации для театральных световых шоу: плoт, галерея, cue list, комментарии. Полностью офлайн."
+			content="Offline browser editor for theatre lighting show documentation."
 		/>
 	</head>
 	<body>
