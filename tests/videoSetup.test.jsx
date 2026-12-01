@@ -5,7 +5,8 @@ import App from "../src/App.jsx";
 import { storage } from "../src/state/storage.js";
 import { emptyProject, emptyVideo } from "../src/state/model.js";
 import { DICT } from "../src/i18n/dict.js";
-import { render, run, settle } from "./react.jsx";
+import { render, run, settle, waitFor } from "./react.jsx";
+import { chooseFiles, pngFile } from "./upload.jsx";
 import { addCrew, cellsOf } from "./crew.jsx";
 
 const ru = DICT.ru;
@@ -13,7 +14,7 @@ const GB = 1024 ** 3;
 
 afterEach(() => vi.restoreAllMocks());
 
-describe("video setup and crew", () => {
+describe("video setup, crew, plots and gallery", () => {
 	async function mountApp(video = emptyVideo(), departmentsOff = []) {
 		const departments = { ...emptyProject().departments, video };
 		vi.spyOn(storage, "load")
@@ -71,5 +72,29 @@ describe("video setup and crew", () => {
 		const { section } = await mountApp(video, ["video"]);
 		expect(section("setup")).toBeUndefined();
 		expect(section("crew")).toBeUndefined();
+	});
+
+	it.each([["plots", 0], ["gallery", 1]])("%s: any number, captions, document",
+		async (list, fileInput) => {
+		const { editor, section, save } = await mountApp();
+		const input = editor.querySelectorAll("input[type=file]")[fileInput];
+		const block = input.closest(".editor__group");
+		expect(block.textContent).toContain(ru[`video.${list}.help`]);
+		await chooseFiles(input, [
+			pngFile("screen.png", "#c00"), pngFile("cameras.png", "#00c"),
+		]);
+		await waitFor(() => expect(block.querySelectorAll(".plot-row"))
+			.toHaveLength(2));
+		const captions = block.querySelectorAll(".plot-row input");
+		await userEvent.fill(captions[0], "Screen");
+		await userEvent.fill(captions[1], "Cameras");
+		await settle(50);
+		const figures = section(list).querySelectorAll("figure");
+		expect(Boolean(section(list).querySelector(".doc__images--grid")))
+			.toBe(list === "gallery");
+		expect([...figures].map((figure) => figure.textContent))
+			.toEqual(["Screen", "Cameras"]);
+		const saved = save.mock.lastCall[0].departments.video[list];
+		expect(saved.map((item) => item.caption)).toEqual(["Screen", "Cameras"]);
 	});
 });

@@ -6,6 +6,7 @@ import {
 	emptyProject,
 	emptyRigging,
 	emptySound,
+	emptyVideo,
 	isEmptyProject,
 } from "../src/state/model.js";
 import { imageKey } from "../src/utils/imageKey.js";
@@ -76,6 +77,7 @@ describe("export → open round trip", () => {
 	});
 
 	it.each([
+		["video", emptyVideo],
 		["rigging", emptyRigging],
 		["sound", emptySound],
 	])("%s plots round-trip, the picture only in the document",

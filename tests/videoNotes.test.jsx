@@ -36,7 +36,7 @@ async function mountApp(video = emptyVideo(), departmentsOff = []) {
 }
 
 describe("video notes block", () => {
-	it("the Video tab reads 1 setup, 2 crew, 3 equipment, 4 cues, 5 notes", async () => {
+	it("the Video tab reads 1 setup to 7 notes, like Sound", async () => {
 		const { editor } = await mountApp();
 		const titles = [...editor.querySelectorAll(".editor__title")]
 			.map((title) => title.textContent);
@@ -44,8 +44,10 @@ describe("video notes block", () => {
 			`1${ru["video.setup"]}`,
 			`2${ru["video.crew"]}`,
 			`3${ru["equipment.title"]}`,
-			`4${ru["video.cues.title"]}`,
-			`5${ru["video.notes"]}`,
+			`4${ru["video.plots"]}`,
+			`5${ru["video.gallery"]}`,
+			`6${ru["video.cues.title"]}`,
+			`7${ru["video.notes"]}`,
 		]);
 	});
 
