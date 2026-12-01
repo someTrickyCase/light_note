@@ -47,6 +47,7 @@ describe("model: departments", () => {
 
 	it("a project with data in a department is not empty", () => {
 		const project = emptyProject();
-		expect(isEmptyProject({ ...project, departments: { ...project.departments, video: { server: "x" } } })).toBe(false);
+		const departments = { ...project.departments, video: { server: "x" } };
+		expect(isEmptyProject({ ...project, departments })).toBe(false);
 	});
 });

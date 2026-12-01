@@ -12,8 +12,6 @@ const TESTS_GALLERY_AND_EXPORT = [
 
 const TESTS = [
 	"tests/i18n.test.jsx",
-	"tests/model.test.js",
-	"tests/projectFile.test.jsx",
 ];
 
 const CONFIGS_AND_SCRIPTS = [
