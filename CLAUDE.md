@@ -24,18 +24,18 @@ npm run test:coverage  # same + coverage; thresholds 95% (vitest.config.js)
 - **`src/doc/*` stays pure:** it renders in the preview, in the export (`renderToStaticMarkup`), and in print. No dispatch or side effects there.
 - **Carousel markup** (`components/Lightbox.jsx`, `doc/ZoomImage.jsx`, `data-zoom-group`) is mirrored by vanilla JS in `src/utils/exportScript.js`. Change both together; `tests/export.test.jsx` drives the export copy.
 - **Exported HTML is also a project file** (`utils/projectFile.js`): keep `data-ln-ref` on document images (keys from `utils/imageKey.js`). Changing the project shape → bump `SCHEMA_VERSION` + migration, so old exports keep opening; `tests/projectFile.test.jsx` checks the round trip.
-- **Storage:** IndexedDB only, touched only by `src/state/storage.js` / `idb.js` (localStorage holds just UI settings: locale in `I18nProvider`, theme and font in `utils/appearance.js`). Changing the saved shape requires a migration in `storage.load`.
+- **Storage:** IndexedDB only, touched only by `src/state/storage.js` / `idb.js` (localStorage holds just UI settings: locale in `I18nProvider`, theme and font in `utils/appearance.js`). Changing the saved shape requires a migration in `migrateProject` (`src/state/savedProject.js`, used by `storage.js` and `projectFile.js`).
 
 ## Before saying "done"
 
-1. `npm run lint`, `npm run test:coverage` and `npm run build` pass. Never use `eslint-disable` (the lint ignores it): rewrite the code, or turn the rule off for that file in `eslint.config.js`.
+1. `npm run lint`, `npm run test:coverage` and `npm run build` pass. Never use `eslint-disable` (the lint ignores it, and `local/no-comments` reports it as an error): rewrite the code, or turn the rule off for that file in `eslint.config.js`.
 2. For UI changes: check the preview, print, and an exported HTML opened from `file://`.
 3. Docs in `docs/` still match the code. Update them in the same commit.
-4. Tests live in `tests/` and run in a **real browser** (never linkedom/jsdom). Covered so far: storage, gallery/carousel, export, open HTML, Topbar menu/dialog, theme, file upload (list in `vitest.config.js` → `coverage.include`): when you add tests for a new module, add it there. For refactors of untested code, compare old vs new behavior on the same inputs.
+4. Tests live in `tests/` and run in a **real browser** (never linkedom/jsdom). What is covered: the list in `vitest.config.js` → `coverage.include`. When you add tests for a new module, add it there. For refactors of untested code, compare old vs new behavior on the same inputs.
 
 ## Lint gotchas
 
-- `eslint --fix` is not always safe: `unicorn/prefer-https` rewrote the MA2 XML namespace URI (broke import; now the rule is off for `src/utils/ma2.js` via `MA2_NAMESPACE_IS_NOT_A_URL` in `eslint.config.js`), and `prefer-arrow-callback` turned named `forwardRef(function X…)` into anonymous arrows. Review autofix diffs.
+- `eslint --fix` is not always safe: `unicorn/prefer-https` rewrote the MA2 XML namespace URI (broke import; now the rule is off for `src/utils/ma2.js` via `MA2_NAMESPACE_IS_NOT_A_URL` in `eslint.config.js`). Review autofix diffs. (`prefer-arrow-callback` once turned named `forwardRef(function X…)` into arrows; fixed by `allowNamedFunctions: true` in `scripts/eslintRules.js`.)
 - Effects that return a cleanup only sometimes trip `consistent-return`. Always return a cleanup instead.
 
 ## Git

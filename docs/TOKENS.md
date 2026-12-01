@@ -14,7 +14,7 @@ To change the palette or branding, edit **only that file**. Component styles mus
 | Token | Role | Light | Dark |
 |---|---|---|---|
 | `--c-strong` / `--c-strong-2` / `--c-on-strong` | selected chip, section number, `.btn--dark`, table header line | graphite / white text | near-white / dark text |
-| `--c-chrome`, `--c-chrome-ink`, `--c-chrome-meta`, `--c-chrome-strong`, `--c-chrome-line` | top bar (dark in both themes) | graphite | almost black |
+| `--c-chrome`, `--c-chrome-ink`, `--c-chrome-meta`, `--c-chrome-strong`, `--c-chrome-line` | top bar (dark in every theme) | graphite | almost black |
 | `--c-on-accent` | text on the accent (primary button) | white | dark |
 | `--c-on-status` | icon on a status color (toast) | white | dark |
 | `--c-green-ink`, `--c-amber-ink`, `--c-err-ink`, `--c-info-ink` | text on a status background (toast) | dark tints | light tints |

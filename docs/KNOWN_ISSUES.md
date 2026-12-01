@@ -29,28 +29,32 @@ They have no data block, so "Открыть HTML…" says so instead of guessing
 
 ### 5. Lighting switched off still shows its sections in the document (medium)
 
-`doc/DocumentView.jsx`: Video and Rigging sections check `departmentsOff`, but the Lighting ones (`DocTimes`, `DocStaff`, `DocPlots`, `DocGallery`, `DocFixtures`, `DocCues`, `DocCommentary`) and the lighting designer in `DocHeader` don't. Found while adding the General tab (#69); the General header itself is always shown on purpose.
+`doc/DocumentView.jsx`: the Video, Sound and Rigging sections check `departmentsOff`, but the Lighting ones (`DocTimes`, `DocStaff`, `DocPlots`, `DocGallery`, `DocFixtures`, `DocCues`, `DocCommentary`) don't. Found while adding the General tab (#69); the General header (`DocHeader`: title, byline, team) is always shown on purpose.
 
 ## Cleanup
 
 - **Stylelint** for CSS, to *enforce* "raw colors only in `tokens.css`". Today the rule holds (all raw colors moved to tokens with the dark theme), but nothing checks it.
-- **Light-theme contrast (needs a design decision):** white text on the lilac accent (primary buttons, e.g. "Скачать текущий и продолжить" in the replace dialog) is 2.5:1, lilac text on white (photo tags, document eyebrow, the selected choice in the menu; also in the export) is below 3:1. WCAG wants 4.5 / 3. Fix = dark text on the accent and/or a darker accent for text. Pinned in `tests/appearance.test.jsx` → `KNOWN_WEAK`. The other four themes pass.
+- **Light-theme contrast (needs a design decision):** white text on the lilac accent (primary buttons, e.g. "Скачать текущий и продолжить" in the replace dialog) is 2.5:1, lilac text on white (photo tags, document eyebrow, the selected choice in the menu; also in the export) is below 3:1. WCAG wants 4.5 / 3. Fix = dark text on the accent and/or a darker accent for text. Pinned in `tests/appearance.test.jsx` → `OLD_WEAK_PAIRS_LISTED_IN_KNOWN_ISSUES`. The other four themes pass.
 - `--sh-accent` and `--c-accent-t` in `tokens.css` are still based on the **old orange** accent; the accent is purple now.
 - No favicon: the browser logs a harmless `favicon.ico` 404. Fix: `<link rel="icon" href="data:,">` in `index.html`.
 - `Chip` component is not used anywhere.
+- About 58 raw `px` paddings, margins and gaps live in `components.css` and `layout.css`, though the rule says spacing only through `--s-*` tokens; nothing checks it (#151).
+- The `no-restricted-globals` messages name one owner file for `localStorage` / `indexedDB`, but `BROWSER_STORAGE_OWNERS` allows more (#152).
 - `DocFixtures` turns `"Всего: N шт."` into `"Всего · N шт."` with a regex on the translated string. Better: a separate dictionary key.
 
 ## Testing
 
 - **React `act(...)` warnings in the test output.** UI tests that type with `userEvent.fill` and then click (crew rows in `tests/crew.jsx`, Sound, Rigging, Video) print "An update ... was not wrapped in act(...)" to stderr. Tests pass; it is noise. Fix: wrap those steps in `run()` / `settle()` from `tests/react.jsx` the same way everywhere. Noticed during #81.
 
-Vitest in a real browser (`npm test`, see README → Tests). 188 tests, ~100% lines / ~99% branches on the covered modules:
-storage (`state/storage.js`, `state/idb.js`, `utils/storageQuota.js`, `utils/useSpaceWarning.js`), gallery and carousel (`doc/DocGallery.jsx`, `doc/DocPlots.jsx`, `doc/ZoomImage.jsx`, `components/Lightbox.jsx`, including the mosaic layout with the real CSS), export (`utils/exportHtml.jsx` + the vanilla runtime in an iframe, including the Video, Sound and Rigging plot and photo carousels), upload (`components/FileDrop.jsx`, `utils/files.js`), open HTML (`utils/projectFile.js`, `utils/imageKey.js`, `utils/useHtmlDrop.js`, `Topbar.jsx`, `components/Menu.jsx`, `components/ChoiceDialog.jsx`), appearance (`utils/appearance.js`, the `index.html` head script, theme and font rules inside `@media screen`, export opens in the app theme (white in print) and the chosen font, WCAG contrast of token pairs in every theme, bundled fonts load), languages (`i18n/*`, `utils/formatDate.js`, `doc/DocHeader.jsx`: every key in every language, no Russian left in English, the whole app switches, export in the current language).
+Vitest in a real browser (`npm test`, see README → Tests). The covered modules are listed in `vitest.config.js` → `coverage.include` (thresholds 95%).
 
 Not covered yet (next candidates, in order):
 
 - `parseMA2`: needs a **real grandMA2 XML export** in `tests/fixtures/`
-- `projectReducer`, `renderMarkdown`: the old throwaway characterization cases (60/60 and 14/14) should become real tests
-- editor sections (`src/editor/*`) and the rest of `src/doc/*`
+- `projectReducer`: `tests/reducer.test.js` checks some actions (`DEPT_TOGGLE`, `TEAM_*`), but `reducer.js` is not in `coverage.include` yet
+- `renderMarkdown`: the old throwaway characterization cases (14/14) should become real tests
+- editor: `MetaSection`, `TimesSection`, `PlotsSection`, `GallerySection`, `FixturesSection`, `CuesSection`, `CueRow`, `CommentarySection`, `MarkdownEditor`, `GroupTitle`
+- doc: `DocTimes`, `DocFixtures`, `DocCues`, `DocCommentary`, `DocFooter`, `DocumentView`, `MarkdownText`, `markdown.js`, `teamColumns.js`, `videoColumns.js`, `riggingColumns.js`
+- the rest: `App.jsx`, `main.jsx`, `state/ProjectProvider.jsx`, `utils/toast.js`, `utils/exportScript.js` (run in the export tests, but not measured), the small UI kit parts
 
 ⚠️ Lesson learned: `parseMA2` must be tested with a **real** DOM. linkedom ignores XML namespaces, so it missed a bug that broke import completely (an autofix changed the namespace URI to `https`).
