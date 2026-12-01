@@ -46,7 +46,10 @@ Single static HTML file as output — no backend, no CDN, no external resources 
 │   └── main.jsx
 ├── public/
 ├── scripts/
-│   └── postbuild.js  — Vite inline-CSS plugin + post-build cleanup
+│   ├── postbuild.js  — Vite inline-CSS plugin + post-build cleanup
+│   ├── eslintLocal.js, styleRules.js — code style rules (no comments, ASCII, 80 chars)
+│   ├── checkStyle.js — the same checks for CSS and index.html
+│   └── styleLegacy.js — files not cleaned yet (epic #54), shrinking
 ├── docs/             — ARCHITECTURE.md, TOKENS.md, I18N.md
 ├── dist/             — production build output (gitignored)
 ├── index.html        — entry point
@@ -71,7 +74,7 @@ npm install
 | `npm run dev` | Start Vite dev server with HMR at <http://localhost:5173> |
 | `npm run build` | Production build into `dist/` (single IIFE bundle, CSS inlined via custom Vite plugin) |
 | `npm run preview` | Serve `dist/` locally for final verification |
-| `npm run lint` | Strict ESLint check (`eslint.config.js`); `npm run lint:fix` applies safe autofixes |
+| `npm run lint` | Strict ESLint check (`eslint.config.js`) plus `scripts/checkStyle.js` for CSS/HTML; `npm run lint:fix` applies safe autofixes |
 | `npm test` | Vitest in a real headless browser (`npm run test:watch` for watch mode) |
 | `npm run test:coverage` | Tests + coverage report in `coverage/` (fails below 95%) |
 

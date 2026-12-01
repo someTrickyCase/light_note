@@ -14,6 +14,8 @@ import react from "eslint-plugin-react";
 import reactHooks from "eslint-plugin-react-hooks";
 import jsxA11y from "eslint-plugin-jsx-a11y";
 import unicorn from "eslint-plugin-unicorn";
+import { localPlugin } from "./scripts/eslintLocal.js";
+import { LEGACY } from "./scripts/styleLegacy.js";
 
 // Переводит все "warn" из готовых пресетов в "error".
 function strict(config) {
@@ -233,5 +235,22 @@ export default [
 			"require-atomic-updates": "off", // возврат подмены прототипа после await — так и задумано
 			"max-lines": "off",
 		},
+	},
+
+	{
+		files: ["**/*.{js,jsx}"],
+		ignores: LEGACY,
+		plugins: { local: localPlugin },
+		linterOptions: { noInlineConfig: true },
+		rules: {
+			"local/no-comments": "error",
+			"local/ascii-only": "error",
+			"local/max-len": "error",
+		},
+	},
+
+	{
+		files: ["src/i18n/locales/*.js"],
+		rules: { "local/ascii-only": "off", "local/max-len": "off" },
 	},
 ];
