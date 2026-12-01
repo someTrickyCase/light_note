@@ -1,20 +1,4 @@
-/* =====================================================================
-   DESIGN TOKENS
-   Единственное место, где заданы цвета, шрифты, отступы, радиусы.
-   Чтобы сменить брендинг — править ТОЛЬКО этот файл.
-
-   Темы (utils/appearance.js): :root — светлая.
-   Остальные — блоки :root[data-theme="…"] внизу, внутри @media screen: при
-   печати их нет.
-   Шрифт — наоборот: :root[data-font="serif"] стоит ВНЕ @media screen, а экспорт
-   получает тот же data-font, поэтому печать и экспорт следуют выбору.
-   Сами шрифты (Arimo, Oswald, Old Standard TT, Yeseva One) — в fonts.css, встроены в сборку.
-   Компоненты берут цвета по РОЛИ (--c-strong, --c-chrome, --c-on-accent…),
-   а не по названию цвета — тогда тема меняет только этот файл.
-   ===================================================================== */
-
 :root {
-	/* ---- color · base ---- */
 	--c-graphite: #1a181b;
 	--c-graphite-2: #201d22;
 	--c-steel: #2e4153;
@@ -26,35 +10,30 @@
 	--c-surface: #ffffff;
 	--c-line: #e2e7ec;
 	--c-line-2: #eef1f4;
-	--c-surface-2: #fafbfc; /* мягкие карточки, пустые состояния, зоны загрузки */
-	--c-drop-h: #f5f9fc; /* зона загрузки под курсором */
+	--c-surface-2: #fafbfc;
+	--c-drop-h: #f5f9fc;
 	--c-placeholder: #a9b1bb;
 	--c-focus-ring: rgba(46, 65, 83, 0.12);
 	--c-err-ring: rgba(192, 54, 44, 0.1);
 
-	/* сильная заливка: выбранный чип, номер раздела, тёмная кнопка */
 	--c-strong: var(--c-graphite);
 	--c-strong-2: var(--c-graphite-2);
 	--c-on-strong: #ffffff;
 
-	/* верхняя панель: тёмная в обеих темах */
 	--c-chrome: var(--c-graphite);
 	--c-chrome-ink: #aeb6c0;
 	--c-chrome-meta: #cdd3da;
 	--c-chrome-strong: #ffffff;
 	--c-chrome-line: rgba(255, 255, 255, 0.14);
 
-	/* подложка логотипа: в тёмной теме — светлая, чтобы тёмный логотип не пропал */
 	--c-logo-bg: #ffffff;
 	--logo-pad: 0;
 
-	/* ---- color · brand ---- */
 	--c-accent: #c490d1;
 	--c-accent-d: #564d65;
 	--c-accent-t: #fbede4;
 	--c-on-accent: #ffffff;
 
-	/* ---- color · status ---- */
 	--c-green: #1f8a4c;
 	--c-green-bg: #e7f3ec;
 	--c-green-bd: #b7e0c6;
@@ -73,7 +52,6 @@
 	--c-info: #2e4153;
 	--c-info-bg: #eef3f8;
 	--c-info-bd: #c9d6e2;
-	/* текст на цветных плашках (toast) и значок на статусном цвете */
 	--c-green-ink: #0f5c33;
 	--c-amber-ink: #7a4a08;
 	--c-err-ink: #8f261e;
@@ -81,24 +59,21 @@
 	--c-green-bg-h: #dbeee3;
 	--c-on-status: #ffffff;
 
-	/* ---- typography ---- */
-	/* Шрифты встроены (styles/fonts.css), сеть не нужна. Дальше в списке — запасные системные. */
-	--ff-title: "Yeseva One", Georgia, serif; /* название шоу на обложке */
-	--ff-display: "Oswald", "Arial Narrow", "Helvetica Neue", Arial, sans-serif; /* заголовки, цифры, логотип */
+	--ff-title: "Yeseva One", Georgia, serif;
+	--ff-display: "Oswald", "Arial Narrow", "Helvetica Neue", Arial, sans-serif;
 	--ff-text: "Arimo", "Helvetica Neue", Arial, sans-serif;
 	--ff-mono:
 		ui-monospace, "SF Mono", "JetBrains Mono", "Cascadia Code", Menlo, Consolas,
 		monospace;
 
-	/* все размеры шрифта × один множитель: крупнее/мельче весь интерфейс и документ — здесь */
 	--fs-scale: 1.1;
-	--fs-2xs: calc(9px * var(--fs-scale)); /* значки-точки */
+	--fs-2xs: calc(9px * var(--fs-scale));
 	--fs-xs: calc(11px * var(--fs-scale));
 	--fs-sm: calc(12.5px * var(--fs-scale));
 	--fs-md: calc(14px * var(--fs-scale));
 	--fs-lg: calc(15px * var(--fs-scale));
 	--fs-xl: calc(18px * var(--fs-scale));
-	--fs-icon: calc(20px * var(--fs-scale)); /* значок пустого состояния */
+	--fs-icon: calc(20px * var(--fs-scale));
 	--fs-2xl: calc(22px * var(--fs-scale));
 	--fs-3xl: calc(30px * var(--fs-scale));
 	--fs-4xl: calc(40px * var(--fs-scale));
@@ -130,7 +105,6 @@
 	--sh-3: 0 18px 50px rgba(28, 33, 39, 0.1);
 	--sh-accent: 0 6px 16px rgba(232, 112, 42, 0.22);
 
-	/* полноэкранный просмотр (lightbox): затемнение и элементы поверх фото */
 	--c-backdrop: rgba(0, 0, 0, 0.88);
 	--c-on-overlay: #ffffff;
 	--c-overlay-btn: rgba(0, 0, 0, 0.4);
@@ -138,10 +112,9 @@
 	--c-overlay-line: rgba(255, 255, 255, 0.4);
 	--sh-on-overlay: 0 1px 2px rgba(0, 0, 0, 0.8);
 
-	/* мозаика галереи: высота строки (на телефоне ниже) */
 	--gallery-row-h: 180px;
 	--gallery-row-h-sm: 110px;
-	--gallery-row-max: 1.6; /* строка может вырасти максимум в 1.6 раза */
+	--gallery-row-max: 1.6;
 
 	--t-fast: 120ms;
 	--t-med: 200ms;
@@ -151,16 +124,11 @@
 	--side-w: 420px;
 }
 
-/* ---- темы и шрифт (utils/appearance.js) ----
-   Только для экрана: печать и экспорт остаются светлыми и со стандартным шрифтом.
-   Тёмные темы делят общую основу (графит), потом каждая меняет свои поверхности,
-   текст и акцент. Одинаковая специфичность — побеждает блок ниже. */
 @media screen {
-	/* основа тёмных тем = «Графит» (по умолчанию) */
 	:root[data-theme="graphite"],
 	:root[data-theme="midnight"],
 	:root[data-theme="tungsten"] {
-		color-scheme: dark; /* системные элементы (date, скроллбары, select) — тоже тёмные */
+		color-scheme: dark;
 
 		--c-page: #121114;
 		--c-surface: #1b1a1e;
@@ -183,7 +151,7 @@
 
 		--c-chrome: #0b0a0d;
 
-		--c-accent-d: #d9b3e3; /* hover основной кнопки — светлее, а не темнее */
+		--c-accent-d: #d9b3e3;
 		--c-accent-t: #2a2130;
 		--c-on-accent: #1a141d;
 		--c-logo-bg: #f4f2f6;
@@ -220,7 +188,6 @@
 		--sh-accent: 0 6px 16px rgba(196, 144, 209, 0.18);
 	}
 
-	/* «Полночь»: глубокий ночной синий, холодный акцент */
 	:root[data-theme="midnight"] {
 		--c-page: #0c1220;
 		--c-surface: #131b2b;
@@ -244,7 +211,6 @@
 		--sh-accent: 0 6px 16px rgba(124, 196, 232, 0.18);
 	}
 
-	/* «Вольфрам»: тёплый, как лампа накаливания, янтарный акцент */
 	:root[data-theme="tungsten"] {
 		--c-page: #14100c;
 		--c-surface: #1d1813;
@@ -271,7 +237,6 @@
 		--sh-accent: 0 6px 16px rgba(232, 167, 90, 0.18);
 	}
 
-	/* «Бумага»: тёплая светлая, глубокий сливовый акцент (читается и на кремовом) */
 	:root[data-theme="paper"] {
 		--c-page: #ede6da;
 		--c-surface: #fbf8f2;
@@ -291,8 +256,6 @@
 	}
 }
 
-/* шрифт «С засечками»: меняется только основной текст, заголовки остаются Oswald.
-   Вне @media screen — печать и экспорт (у него тот же data-font) следуют выбору. */
 :root[data-font="serif"] {
 	--ff-text: "Old Standard TT", Georgia, "Times New Roman", serif;
 }
