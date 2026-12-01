@@ -1,10 +1,4 @@
 
-const UTILS_MA2_AND_PROJECT_FILE = [
-	"src/utils/imageKey.js",
-	"src/utils/ma2.js",
-	"src/utils/projectFile.js",
-];
-
 const UTILS_EXPORT_AND_APPEARANCE = [
 	"src/utils/appearance.js",
 	"src/utils/exportHtml.jsx",
@@ -112,7 +106,6 @@ const CONFIGS_AND_SCRIPTS = [
 ];
 
 export const LEGACY = [
-	...UTILS_MA2_AND_PROJECT_FILE,
 	...UTILS_EXPORT_AND_APPEARANCE,
 	...UTILS,
 	...COMPONENTS_AND_SHELL,

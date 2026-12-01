@@ -1,76 +1,52 @@
-// =====================================================================
-// UTILS · ПАРСЕР grandMA2 (onPC XML export)
-// Принимает текст XML, возвращает { cues, fixtures, warnings }.
-// warnings — коды { code, detail? }; текст для них — в словаре (ma2.warn.<code>).
-//
-// Извлекаем из <Cue>:
-//   - num:   <Number number>
-//   - name:  <Info> внутри <InfoItems> (это «название» — ремарка художника)
-//   - info:  то же содержимое <Info> (полный текст, описание)
-//   - cmd:   <macro_text> внутри <CuePart> (макросы onPC)
-//   - fade:  <CuePart basic_fade>
-//   - trigger: <Trigger type="...">  → Follow/Time/etc, иначе "Go"
-//
-// fixtures: собираем по первому cue — список fixture_id с их атрибутами.
-// =====================================================================
+const MA2_XML_NAMESPACE = "http://schemas.malighting.de/grandma2/xml/MA";
+const PARSE_ERROR_LENGTH = 200;
 
-// Это идентификатор XML-namespace, а не ссылка: строка должна совпадать
-// с xmlns в файлах MA2 символ в символ. С https ни один <Cue> не найдётся.
-// eslint-disable-next-line unicorn/prefer-https -- namespace URI, не URL
-const NS_MA = "http://schemas.malighting.de/grandma2/xml/MA";
+const firstChild = (element, name) =>
+	element.getElementsByTagNameNS(MA2_XML_NAMESPACE, name)[0];
 
-// Достаём текст из <Info>...</Info> внутри <InfoItems>.
-// В MA2 это структура:
-//   <InfoItems><Info date="...">текст ремарки</Info></InfoItems>
+const allChildren = (element, name) =>
+	element.getElementsByTagNameNS(MA2_XML_NAMESPACE, name);
+
+const trimmedText = (node) => (node.textContent || "").trim();
+
 function getCueInfoText(cueElement) {
-	const itemsElement = cueElement.getElementsByTagNameNS(NS_MA, "InfoItems")[0];
+	const itemsElement = firstChild(cueElement, "InfoItems");
 	if (!itemsElement) { return ""; }
-	const infoElement = itemsElement.getElementsByTagNameNS(NS_MA, "Info")[0];
+	const infoElement = firstChild(itemsElement, "Info");
 	if (!infoElement) { return ""; }
-	// текст может быть размазан по дочерним узлам (text + entity refs),
-	// собираем все text-ноды
-	const parts = [];
-	for (const n of infoElement.childNodes) {
-		if (n.nodeType === 3) {
-			const t = (n.textContent || "").trim();
-			if (t) { parts.push(t); }
-		}
-	}
-	return parts.join(" ").trim();
+	return [...infoElement.childNodes]
+		.filter((node) => node.nodeType === Node.TEXT_NODE)
+		.map((node) => trimmedText(node))
+		.filter(Boolean)
+		.join(" ")
+		.trim();
 }
 
-// Достаём содержимое <macro_text> внутри первого <CuePart>.
-// У cue может быть несколько CuePart — берём первый непустой.
 function getCueCmd(cueElement) {
-	const parts = cueElement.getElementsByTagNameNS(NS_MA, "CuePart");
-	for (const partElement of parts) {
-		const mt = partElement.getElementsByTagNameNS(NS_MA, "macro_text")[0];
-		if (mt && (mt.textContent || "").trim()) {
-			return mt.textContent.trim();
+	for (const partElement of allChildren(cueElement, "CuePart")) {
+		const macroText = firstChild(partElement, "macro_text");
+		if (macroText && trimmedText(macroText)) {
+			return macroText.textContent.trim();
 		}
 	}
 	return "";
 }
 
-// <Number number="…"> → число. null — если элемента нет или номер не число.
-// (Пустой атрибут даёт 0 — так было всегда, сохраняем.)
 function readCueNumber(cueElement) {
-	const numberElement = cueElement.getElementsByTagNameNS(NS_MA, "Number")[0];
+	const numberElement = firstChild(cueElement, "Number");
 	if (!numberElement) { return null; }
 	const cueNumber = Number(numberElement.getAttribute("number"));
 	return Number.isNaN(cueNumber) ? null : cueNumber;
 }
 
-// <CuePart basic_fade="…"> первого CuePart → "3" (строкой), иначе "".
 function readFade(cueElement) {
-	const partElement = cueElement.getElementsByTagNameNS(NS_MA, "CuePart")[0];
+	const partElement = firstChild(cueElement, "CuePart");
 	const fade = partElement ? partElement.getAttribute("basic_fade") : null;
 	return fade ? String(Number(fade)) : "";
 }
 
-// <Trigger type="…"> → "Go" | "Follow" | "Time <data_f>" | другой type как есть.
 function readTrigger(cueElement) {
-	const triggerElement = cueElement.getElementsByTagNameNS(NS_MA, "Trigger")[0];
+	const triggerElement = firstChild(cueElement, "Trigger");
 	const type = triggerElement ? triggerElement.getAttribute("type") : null;
 	if (!type) { return "Go"; }
 	if (type === "Time") {
@@ -80,68 +56,84 @@ function readTrigger(cueElement) {
 	return type;
 }
 
-// Один <Cue> → объект cue или null, если cue пустой (xsi:nil) или без номера.
 function parseCue(cueElement) {
 	if (cueElement.getAttribute("xsi:nil") === "true") { return null; }
 	const cueNumber = readCueNumber(cueElement);
 	if (cueNumber === null) { return null; }
-	// В вашем XML <CuePart> не имеет атрибута name, поэтому name берём из <Info>:
-	// первая строка или весь текст — практически вся ремарка идёт в name.
-	// В reducer/project мы храним оба поля; в редактор выведем name (=info целиком)
-	// и оставим info как расширенное описание (=тот же текст для совместимости).
-	const info = getCueInfoText(cueElement);
-	return { num: cueNumber, name: info, info, cmd: getCueCmd(cueElement), fade: readFade(cueElement), trigger: readTrigger(cueElement) };
+	const remark = getCueInfoText(cueElement);
+	return {
+		num: cueNumber,
+		name: remark,
+		info: remark,
+		cmd: getCueCmd(cueElement),
+		fade: readFade(cueElement),
+		trigger: readTrigger(cueElement),
+	};
 }
 
-// fixtures — собираем каналы по всем cue (получаем полный набор атрибутов).
-// Для каждого fixture_id + атрибута запоминается первое встреченное значение.
-function collectChannels(cueElement, fixtureMap) {
-	for (const dataElement of cueElement.getElementsByTagNameNS(NS_MA, "CueData")) {
-		const channelElement = dataElement.getElementsByTagNameNS(NS_MA, "Channel")[0];
-		const valueElement = dataElement.getElementsByTagNameNS(NS_MA, "Value")[0];
-		const fid = channelElement?.getAttribute("fixture_id");
-		const attribute = channelElement?.getAttribute("attribute_name");
-		if (valueElement && fid && attribute) {
-			if (!fixtureMap.has(fid)) { fixtureMap.set(fid, { id: fid, channels: new Map() }); }
-			const channels = fixtureMap.get(fid).channels;
-			if (!channels.has(attribute)) { channels.set(attribute, (valueElement.textContent || "").trim()); }
+function readChannel(dataElement) {
+	const channelElement = firstChild(dataElement, "Channel");
+	const valueElement = firstChild(dataElement, "Value");
+	return {
+		fixtureId: channelElement?.getAttribute("fixture_id"),
+		attribute: channelElement?.getAttribute("attribute_name"),
+		valueElement,
+	};
+}
+
+function channelsOf(fixtureMap, fixtureId) {
+	if (!fixtureMap.has(fixtureId)) {
+		fixtureMap.set(fixtureId, { id: fixtureId, channels: new Map() });
+	}
+	return fixtureMap.get(fixtureId).channels;
+}
+
+function collectFirstChannelValues(cueElement, fixtureMap) {
+	for (const dataElement of allChildren(cueElement, "CueData")) {
+		const { fixtureId, attribute, valueElement } = readChannel(dataElement);
+		if (valueElement && fixtureId && attribute) {
+			const channels = channelsOf(fixtureMap, fixtureId);
+			if (!channels.has(attribute)) {
+				channels.set(attribute, trimmedText(valueElement));
+			}
 		}
 	}
 }
 
-/**
- * @param {string} xmlText
- * @returns {{ cues: Array, fixtures: Array, warnings: Array<{ code: string, detail?: string }> }}
- */
+const fixtureList = (fixtureMap) => [...fixtureMap.values()]
+	.map((fixture) => ({
+		id: fixture.id,
+		channels: [...fixture.channels.entries()]
+			.map(([attribute, value]) => ({ attr: attribute, value })),
+	}))
+	.toSorted((first, second) => Number(first.id) - Number(second.id));
+
+const failed = (warning) => ({ cues: [], fixtures: [], warnings: [warning] });
+
 export function parseMA2(xmlText) {
 	if (!xmlText || typeof xmlText !== "string") {
-		return { cues: [], fixtures: [], warnings: [{ code: "empty" }] };
+		return failed({ code: "empty" });
 	}
-
 	const xml = new DOMParser().parseFromString(xmlText, "application/xml");
 	const parseError = xml.querySelector("parsererror");
 	if (parseError) {
-		return { cues: [], fixtures: [], warnings: [{ code: "invalidXml", detail: parseError.textContent.slice(0, 200) }] };
+		const detail = parseError.textContent.slice(0, PARSE_ERROR_LENGTH);
+		return failed({ code: "invalidXml", detail });
 	}
-
-	const cueElements = [...xml.getElementsByTagNameNS(NS_MA, "Cue")];
+	const cueElements = [...allChildren(xml, "Cue")];
 	const cues = [];
 	const fixtureMap = new Map();
 	for (const cueElement of cueElements) {
 		const cue = parseCue(cueElement);
 		if (cue) {
 			cues.push(cue);
-			collectChannels(cueElement, fixtureMap);
+			collectFirstChannelValues(cueElement, fixtureMap);
 		}
 	}
-	cues.sort((a, b) => a.num - b.num);
-
-	const fixtures = [...fixtureMap.values()].map((f) => ({
-		id: f.id,
-		channels: [...f.channels.entries()].map(([attribute, value]) => ({ attr: attribute, value })),
-	}));
-	fixtures.sort((a, b) => Number(a.id) - Number(b.id));
-
 	const warnings = cueElements.length === 0 ? [{ code: "noCues" }] : [];
-	return { cues, fixtures, warnings };
+	return {
+		cues: cues.toSorted((first, second) => first.num - second.num),
+		fixtures: fixtureList(fixtureMap),
+		warnings,
+	};
 }
