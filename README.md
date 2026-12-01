@@ -48,8 +48,8 @@ Single static HTML file as output — no backend, no CDN, no external resources 
 ├── scripts/
 │   ├── postbuild.js  — Vite inline-CSS plugin + post-build cleanup
 │   ├── eslintLocal.js, styleRules.js — code style rules (no comments, ASCII, 80 chars)
-│   ├── checkStyle.js — the same checks for CSS and index.html
-│   └── styleLegacy.js — files not cleaned yet (epic #54), shrinking
+│   ├── eslintRules.js — the rule sets used by eslint.config.js
+│   └── checkStyle.js — the same style checks for CSS and index.html
 ├── docs/             — ARCHITECTURE.md, TOKENS.md, I18N.md
 ├── dist/             — production build output (gitignored)
 ├── index.html        — entry point

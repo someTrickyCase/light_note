@@ -67,5 +67,6 @@ Enforced by GitHub:
 
 - **No comments** (a license note at the top is the only exception), **ASCII only** (build other characters from code points; the locale dictionaries `src/i18n/locales/*.js` may hold any text), **lines of 80 characters or fewer** (a tab counts as one).
 - Checked by the `local/*` rules in `eslint.config.js` (`scripts/eslintLocal.js`) and, for CSS and `index.html`, by `scripts/checkStyle.js`; both run in `npm run lint`. Inline `eslint-disable` does nothing in checked files.
-- Files not cleaned yet are listed in `scripts/styleLegacy.js` (epic #54). Never add a file there; a cleanup PR removes its group.
+- Every file is checked; there is no exception list (epic #54 removed it). A rule that truly cannot fit one file is turned off for that file only, by a named config object in `eslint.config.js` whose name says why (e.g. `MARKDOWN_IS_ESCAPED_BEFORE_INJECTION`).
+- `eslint.config.js` says which rules apply to which files; the rule sets themselves (`CORRECTNESS`, `SAFETY`, `PROJECT_RULES`, ...) live in `scripts/eslintRules.js`.
 - Docs are in English.
