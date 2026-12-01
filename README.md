@@ -1,5 +1,8 @@
 # Light Note
 
+[![ci](https://github.com/someTrickyCase/light_note/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/someTrickyCase/light_note/actions/workflows/ci.yml)
+[![coverage](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/someTrickyCase/light_note/badges/coverage.json)](https://github.com/someTrickyCase/light_note/actions/workflows/ci.yml)
+
 Offline browser-based editor for theatrical lighting show technical documentation.
 Single static HTML file as output — no backend, no CDN, no external resources at runtime.
 
@@ -207,4 +210,6 @@ git push origin v0.3.0
 
 Tests run in a real browser through Vitest browser mode + Playwright, because IndexedDB, Blob and XML parsing must be real (fake DOMs have given false passes here before).
 The browser is `CHROMIUM_PATH` if set, otherwise Brave from snap, otherwise Playwright's own Chromium (`npx playwright install chromium` once).
+
+The coverage badge at the top shows line coverage on `main`. After every push to `main`, the `badge` job in `.github/workflows/ci.yml` turns `coverage/coverage-summary.json` into a [shields.io endpoint](https://shields.io/badges/endpoint-badge) file (`scripts/writeCoverageBadge.js`, colours in `scripts/coverageBadge.js`) and commits it as `coverage.json` to the `badges` branch. Only that job may write, and only to that branch.
 
