@@ -9,6 +9,7 @@ function PlotUploader({ which, label, help }) {
   const p = useProject();
   const d = useDispatch();
   const source = p.plots[which];
+  const setPlot = (dataURL) => d({ type: "PLOT_SET", which, dataURL });
   return (
     <div className="plot-uploader">
       <div className="editor__title">{label}</div>
@@ -19,7 +20,7 @@ function PlotUploader({ which, label, help }) {
         </div>
       ) : (
         <FileDrop
-          onFiles={(items) => { if (items[0]) { d({ type: "PLOT_SET", which, dataURL: items[0].src }); } }}
+          onFiles={(items) => { if (items[0]) { setPlot(items[0].src); } }}
           multiple={false}
           hint={help}
         />
@@ -33,11 +34,15 @@ function PlotUploader({ which, label, help }) {
               onChange={async (event) => {
                 const file = event.target.files[0];
                 if (!file) { return; }
-                d({ type: "PLOT_SET", which, dataURL: await readAsDataURL(file) });
+                setPlot(await readAsDataURL(file));
               }}
             />
           </label>
-          <Button size="sm" variant="danger" onClick={() => d({ type: "PLOT_CLEAR", which })}>
+          <Button
+            size="sm"
+            variant="danger"
+            onClick={() => d({ type: "PLOT_CLEAR", which })}
+          >
             {t("plots.clear")}
           </Button>
         </div>
@@ -46,16 +51,28 @@ function PlotUploader({ which, label, help }) {
   );
 }
 
-export function PlotsSection() {
-  const { t } = useT();
-  // Без GroupTitle: подсекции "Базовый развес площадки" / "Развес спектакля"
-  // уже дают понятные лейблы, дополнительный общий заголовок дублирует.
+function GroupTitledByPlotLabels({ children }) {
   return (
     <div className="editor__group">
-      <div className="editor__stack">
-        <PlotUploader which="base" label={t("plots.base")} help={t("plots.base.help")} />
-        <PlotUploader which="show" label={t("plots.show")} help={t("plots.show.help")} />
-      </div>
+      <div className="editor__stack">{children}</div>
     </div>
+  );
+}
+
+export function PlotsSection() {
+  const { t } = useT();
+  return (
+    <GroupTitledByPlotLabels>
+      <PlotUploader
+        which="base"
+        label={t("plots.base")}
+        help={t("plots.base.help")}
+      />
+      <PlotUploader
+        which="show"
+        label={t("plots.show")}
+        help={t("plots.show.help")}
+      />
+    </GroupTitledByPlotLabels>
   );
 }
