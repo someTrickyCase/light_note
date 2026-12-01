@@ -104,7 +104,7 @@ src/
 
 - `editor/*` (input) and `doc/*` (output) are separate React subtrees. Both read the same `project`.
 - `doc/*` is a **pure function of `project`**: no dispatch, no side effects, no browser-only APIs during render. It must render the same way in the preview, in `renderToStaticMarkup` (export), and in print.
-- Interactivity in `doc/*` (the carousel) must also work in the export, so it's duplicated in plain JS in `utils/exportScript.js`. It relies on: `[data-zoom-group]` (one per section, holds its own `.lightbox`), `.doc__zoom` (+ `data-title`, `data-caption`; DOM order = carousel order), `.lightbox`, `.lightbox__close`, `.lightbox__nav--prev/--next`, `.lightbox__img`, `.lightbox__count`, `.lightbox__title`, `.lightbox__caption`. If you change them, update `exportScript.js` too.
+- Interactivity in `doc/*` (the carousel) must also work in the export, so it's duplicated in plain JS in `utils/exportScript.js`. It relies on: `[data-zoom-group]` (one per section, holds its own `.lightbox`), `.doc__zoom` (+ `data-title`, `data-caption`; DOM order = carousel order), `.lightbox`, `.lightbox__close`, `.lightbox__nav--prev/--next`, `.lightbox__img`, `.lightbox__count`, `.lightbox__title`, `.lightbox__caption`. The swipe threshold is one constant, `SWIPE_PX` from `Lightbox.jsx`, put into the script text when it is built. If you change them, update `exportScript.js` too.
 - `components/*` is a UI kit: it doesn't import `state/`, `editor/`, or `doc/`. Pass data in through props (e.g. `Lightbox` gets `items` / `index`).
 - Images in `doc/*` carry `data-ln-ref="<imageKey>"`: "Open HTML" finds each picture of an exported file by it. Keys come from `utils/imageKey.js` (pure, so `doc/*` may import it).
 
