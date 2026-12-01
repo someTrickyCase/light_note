@@ -1,6 +1,9 @@
 import { describe, expect, it } from "vitest";
 import { migrateVideo } from "../src/state/departments.js";
 import { emptyVideo } from "../src/state/model.js";
+import { DICT } from "../src/i18n/dict.js";
+
+const ru = DICT.ru;
 
 describe("departments: migrateVideo", () => {
 	it("an old empty video part gets the full shape", () => {
@@ -8,10 +11,29 @@ describe("departments: migrateVideo", () => {
 		expect(migrateVideo(undefined)).toEqual(emptyVideo());
 	});
 
-	it("setup keeps its known fields as text", () => {
-		const setup = { time: "2h", crew: 3, server: "QLab", cooking: "x" };
-		expect(migrateVideo({ setup }).setup)
-			.toEqual({ time: "2h", crew: "3", server: "QLab", source: "" });
+	it("an old setup moves to the shared blocks; nothing is lost", () => {
+		const setup = {
+			time: "2h", crew: "2 video engineers", server: "QLab", source: "NAS",
+		};
+		const equipment = [{ id: "e1", device: "Projector", qty: "2" }];
+		const video = migrateVideo({ setup, equipment, notes: "Spare lamp" });
+		expect(video).not.toHaveProperty("setup");
+		expect(video.time).toBe("2h");
+		expect(video.crew).toEqual([
+			{ id: expect.stringMatching(/^id-/), role: "2 video engineers", qty: "" },
+		]);
+		expect(video.equipment.map((row) => row.device))
+			.toEqual(["QLab", "Projector"]);
+		expect(video.notes)
+			.toBe(`Spare lamp\n\n${ru["video.notes.source"]}: NAS`);
+		expect(migrateVideo(video)).toEqual(video);
+	});
+
+	it("an empty old setup adds no crew, equipment or notes", () => {
+		const setup = { time: "", crew: "", server: "", source: "" };
+		expect(migrateVideo({ setup })).toEqual(emptyVideo());
+		expect(migrateVideo({ setup: { source: "NAS" } }).notes)
+			.toBe(`${ru["video.notes.source"]}: NAS`);
 	});
 
 	it("old setup notes move to the video notes", () => {

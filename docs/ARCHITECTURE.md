@@ -34,9 +34,9 @@ src/
 │   ├── TeamSection          # General tab, 2: creative team, role + name (TableBlock, rows change via TEAM_*)
 │   ├── TimesSection (Lighting 1: console, installation, focus), StaffSection (CrewBlock: role + qty list with a total, any department), PlotsSection,
 │   ├── GallerySection, FixturesSection, CuesSection, CommentarySection
-│   ├── VideoSetupSection    # Video tab, 1: setup time, crew, media server, source location (2 DepartmentEquipment, 3 VideoCuesSection, 4 DepartmentNotes)
+│   ├── VideoSetupSection    # Video tab, 1: setup time (DepartmentSetup), 2: crew (CrewBlock); then 3 DepartmentEquipment, 4 VideoCuesSection, 5 DepartmentNotes
 │   ├── SoundSection         # Sound tab, 1: setup time (DepartmentSetup), 2: crew (CrewBlock), 3: equipment (DepartmentEquipment), 4: plots, 5: gallery (ImageListBlock), 6: cue list (TableBlock), 7: DepartmentNotes
-│   ├── DepartmentSetup.jsx  # block 1 "Setup" with the time field of any department (DEPT_TIME; Sound, Rigging)
+│   ├── DepartmentSetup.jsx  # block 1 "Setup" with the time field of any department (DEPT_TIME; Video, Sound, Rigging)
 │   ├── DepartmentEquipment.jsx # equipment block of any department: TableBlock with doc/equipmentColumns.js, shared `equipment.*` phrases (Sound, Video)
 │   ├── RiggingSetupSection  # Rigging tab, 1: time to rig (DepartmentSetup), 2: soffit heights (TableBlock), 3: crew (CrewBlock), 4: plots, 5: gallery (ImageListBlock), 6: cue list (TableBlock), 7: DepartmentNotes
 │   ├── ImageListBlock.jsx   # any number of images with captions (drop / pick, caption, delete; `grid` = tiles); DEPT_ROW_IMAGES_ADD
@@ -49,7 +49,7 @@ src/
 │   ├── DocHeader (General: title + byline; team members with a name as "role: name"), DocTimes (Lighting tiles: installation, focus, console), DocStaff (DocCrew: crew table with a total, any department), DocPlots, DocGallery,
 │   ├── DocFixtures, DocCues, DocCommentary, DocFooter
 │   ├── DocTable.jsx         # reusable document table, empty columns hidden (DocVideoCues, DocRiggingSetup, DocSound use it; columns in videoColumns.js, riggingColumns.js, equipmentColumns.js, soundColumns.js)
-│   ├── DocVideoSetup        # "Video: setup" tiles + source location (then DocVideoCues, DocDepartmentNotes); hidden when empty or Video is off
+│   ├── DocVideoSetup        # "Video: setup" time tile + crew (then DocDepartmentEquipment, DocVideoCues, DocDepartmentNotes); hidden when empty or Video is off
 │   ├── DocSound             # "Sound: setup" time tile + crew + equipment (DocDepartmentEquipment) + plots + gallery + cue list (then DocDepartmentNotes); hidden when empty or Sound is off
 │   ├── DocDepartmentSetup   # "<Department>: setup" time tile of any department; hidden when the time is empty
 │   ├── DocDepartmentEquipment # "<Department>: equipment" table of any department; hidden when empty or the department is off
@@ -121,7 +121,7 @@ Defined in `state/model.js#emptyProject`:
 
 ```js
 {
-  version: 18,                                                         // SCHEMA_VERSION
+  version: 19,                                                         // SCHEMA_VERSION
   meta:     { showName, city, venue, date, runtime,                   // General tab; date = document date
               team: [{ id, role, name }], console, logo },            // team: columns from doc/teamColumns.js; console: Lighting; logo: dataURL | null
   times:    { installation, focus, staff: [{ id, role, qty }] },      // Lighting
@@ -135,16 +135,17 @@ Defined in `state/model.js#emptyProject`:
 }
 ```
 
-The video part (v4, v5 added `setup.source`, v18 made `equipment` text; `emptyVideo()` in `model.js`; all text):
+The video part (v4; v18 made `equipment` text; v19 replaced `setup` with the shared `time` and `crew` like Sound and Rigging; `emptyVideo()` in `model.js`; all text):
 
 ```js
 video: {
-  setup:     { time, crew, server, source },                          // source: where the files are, plain text
+  time:      "",                                                     // setup time; DepartmentSetup / DocDepartmentSetup
+  crew:      [{ id, role, qty }],                                     // v19: same block as Lighting crew (CrewBlock / DocCrew)
   equipment: [{ id, device, qty, position, specs, power, notes }],    // v18: same block and columns as Sound (DepartmentEquipment / DocDepartmentEquipment)
   plot:      [{ id, src, caption }],                                  // images only
   content:   [{ id, file, format, length, output, notes }],          // metadata only, never the media file
   cues:      [{ id, num, lxCue, moment, shows, source, output, fadeIn, length, trigger, notes }],  // v6: columns from doc/videoColumns.js
-  notes:     "",                                                      // v7: markdown, its own block 3 (was setup.notes)
+  notes:     "",                                                      // v7: markdown (was setup.notes), always the last block
 }
 ```
 
@@ -178,7 +179,7 @@ rigging: {
 
 Department lists and notes change through generic actions in `reducer.js`: `DEPT_ROW_ADD / UPDATE / DELETE / MOVE` with `{ department, list }` (a new row's fields come from `departments.js#newRow`) and `DEPT_NOTES` with `{ department, value }`.
 
-The top-level fields above **are** the Lighting department, except the General ones in `meta` (show name, city, venue, date, runtime, team, logo); `DEPARTMENTS` in `model.js` lists all four in tab order. Schema history: v1 → v2 added `departments` (migration in `storage.js#migrateProject`: missing or broken → empty, unknown names dropped); v2 → v3 added `departmentsOff` (`state/departments.js#migrateDepartmentsOff`: not a list → `[]`, unknown names and repeats dropped, kept in tab order; all four off → `[]`); v3 → v4 gave the video part its shape (`departments.js#migrateVideo`: known fields only, as text, every row gets an `id`, broken rows and plot items without an image dropped); v4 → v5 added `video.setup.source` ; v6 → v7 moved `setup.notes` to `video.notes`; and v5 → v6 the cue columns `lxCue`, `output`, `fadeIn`, `notes` (the same `migrateVideo` fills new fields with ""); v7 → v8 gave the rigging part its shape (`departments.js#migrateRigging`, same rules); v8 → v9 added `rigging.crew`; v9 → v10 added `rigging.cues`; v10 → v11 added `rigging.plots` and `rigging.gallery` (items without an image dropped). v11 → v12 moved `times.runtime` to `meta.runtime` and added `meta.city` (`state/meta.js#migrateTimes` / `migrateMeta`). v12 → v13 replaced `meta.director` and `meta.ld` with the list `meta.team` (`state/meta.js`): a non-empty director, then LD, become the first rows, with the role phrase in the saved UI language (`readSavedLocale`). v13 → v14 gave the sound part its shape (`departments.js#migrateSound`: `time`, `crew`, `notes`, same rules as rigging; anything else dropped). v14 → v15 added `sound.equipment` (`migrateSound`, columns from `doc/equipmentColumns.js`). v15 → v16 added `sound.plots` and `sound.gallery` (`migrateSound`, items without an image dropped; listed in `state/departmentImages.js#DEPARTMENT_IMAGES`, so they are saved as Blobs and exported with `data-ln-ref`). v16 → v17 added `sound.cues` (`migrateSound`, columns from `doc/soundColumns.js`; the source is a track name, never the audio file). v17 → v18 made `video.equipment` text like Sound (`migrateVideo`: an old number `qty` becomes text, missing fields ""), shown by the shared equipment blocks.
+The top-level fields above **are** the Lighting department, except the General ones in `meta` (show name, city, venue, date, runtime, team, logo); `DEPARTMENTS` in `model.js` lists all four in tab order. Schema history: v1 → v2 added `departments` (migration in `storage.js#migrateProject`: missing or broken → empty, unknown names dropped); v2 → v3 added `departmentsOff` (`state/departments.js#migrateDepartmentsOff`: not a list → `[]`, unknown names and repeats dropped, kept in tab order; all four off → `[]`); v3 → v4 gave the video part its shape (`departments.js#migrateVideo`: known fields only, as text, every row gets an `id`, broken rows and plot items without an image dropped); v4 → v5 added `video.setup.source` ; v6 → v7 moved `setup.notes` to `video.notes`; and v5 → v6 the cue columns `lxCue`, `output`, `fadeIn`, `notes` (the same `migrateVideo` fills new fields with ""); v7 → v8 gave the rigging part its shape (`departments.js#migrateRigging`, same rules); v8 → v9 added `rigging.crew`; v9 → v10 added `rigging.cues`; v10 → v11 added `rigging.plots` and `rigging.gallery` (items without an image dropped). v11 → v12 moved `times.runtime` to `meta.runtime` and added `meta.city` (`state/meta.js#migrateTimes` / `migrateMeta`). v12 → v13 replaced `meta.director` and `meta.ld` with the list `meta.team` (`state/meta.js`): a non-empty director, then LD, become the first rows, with the role phrase in the saved UI language (`readSavedLocale`). v13 → v14 gave the sound part its shape (`departments.js#migrateSound`: `time`, `crew`, `notes`, same rules as rigging; anything else dropped). v14 → v15 added `sound.equipment` (`migrateSound`, columns from `doc/equipmentColumns.js`). v15 → v16 added `sound.plots` and `sound.gallery` (`migrateSound`, items without an image dropped; listed in `state/departmentImages.js#DEPARTMENT_IMAGES`, so they are saved as Blobs and exported with `data-ln-ref`). v16 → v17 added `sound.cues` (`migrateSound`, columns from `doc/soundColumns.js`; the source is a track name, never the audio file). v17 → v18 made `video.equipment` text like Sound (`migrateVideo`: an old number `qty` becomes text, missing fields ""), shown by the shared equipment blocks. v18 → v19 made the video setup like the other departments (`departments.js#migrateVideo` / `fromOldSetup`): `setup.time` → `time`; the old crew text → one crew row (role = the text); the media server → the first equipment row; the source location → a "Source location: …" line at the end of the notes (phrase `video.notes.source` in the saved UI language). Nothing is lost; the migration is idempotent.
 
 In memory, `src` / `plots.*` / `meta.logo` (and department image lists, `DEPARTMENT_IMAGES` in `state/departmentImages.js`: today `sound` and `rigging` `plots` + `gallery`) are always dataURLs. Only the **saved** JSON holds markers `"__blob:<key>"` instead (see below).
 

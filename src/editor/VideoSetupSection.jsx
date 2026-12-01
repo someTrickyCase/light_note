@@ -1,33 +1,25 @@
 import { useT } from "../i18n/I18nProvider.jsx";
 import { useDispatch, useProject } from "../state/ProjectProvider.jsx";
-import { Field, Input } from "../components/Field.jsx";
-import { GroupTitle } from "./GroupTitle.jsx";
+import { DepartmentSetup } from "./DepartmentSetup.jsx";
+import { CrewBlock } from "./StaffSection.jsx";
 
-const LINE_FIELDS = ["time", "crew", "server", "source"];
+const CREW = { department: "video", list: "crew" };
 
 export function VideoSetupSection() {
 	const { t } = useT();
-	const { setup } = useProject().departments.video;
+	const { crew } = useProject().departments.video;
 	const dispatch = useDispatch();
-	const setText = (key) => (event) => dispatch({
-		type: "VIDEO_SETUP",
-		patch: { [key]: event.target.value },
-	});
-
+	const onRow = (type, rest) =>
+		dispatch({ type: `DEPT_ROW_${type}`, ...CREW, ...rest });
 	return (
-		<div className="editor__group">
-			<GroupTitle num="1">{t("video.setup")}</GroupTitle>
-			<div className="editor__stack">
-				{LINE_FIELDS.map((key) => (
-					<Field key={key} label={t(`video.setup.${key}`)}>
-						<Input
-							value={setup[key]}
-							onChange={setText(key)}
-							placeholder={t(`video.setup.${key}.ph`)}
-						/>
-					</Field>
-				))}
-			</div>
-		</div>
+		<>
+			<DepartmentSetup department="video" />
+			<CrewBlock
+				num="2"
+				title={t("video.crew")}
+				rows={crew}
+				onRow={onRow}
+			/>
+		</>
 	);
 }

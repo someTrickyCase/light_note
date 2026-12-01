@@ -13,6 +13,8 @@ import {
 } from "../doc/riggingColumns.js";
 import { EQUIPMENT_COLUMNS } from "../doc/equipmentColumns.js";
 import { SOUND_CUE_COLUMNS } from "../doc/soundColumns.js";
+import { readSavedLocale } from "../i18n/I18nProvider.jsx";
+import { makeTranslator } from "../i18n/translate.js";
 
 const isPlainObject = (value) =>
 	typeof value === "object" && value !== null && !Array.isArray(value);
@@ -30,7 +32,7 @@ export const rowsOf = (saved, makeRow) =>
 export const textRow = (fields) => (saved) =>
 	({ id: saved.id || uid(), ...textFields(saved, fields) });
 
-const VIDEO_SETUP = ["time", "crew", "server", "source"];
+const OLD_VIDEO_SETUP = ["time", "crew", "server", "source"];
 const VIDEO_CONTENT = ["file", "format", "length", "output", "notes"];
 const keysOf = (columns) => columns.map((column) => column.key);
 const VIDEO_CUES = keysOf(VIDEO_CUE_COLUMNS);
@@ -40,7 +42,7 @@ const RIGGING_CUES = keysOf(RIGGING_CUE_COLUMNS);
 const EQUIPMENT = keysOf(EQUIPMENT_COLUMNS);
 const SOUND_CUES = keysOf(SOUND_CUE_COLUMNS);
 const ROW_FIELDS = {
-	video: { equipment: EQUIPMENT, cues: VIDEO_CUES },
+	video: { crew: CREW, equipment: EQUIPMENT, cues: VIDEO_CUES },
 	sound: { crew: CREW, equipment: EQUIPMENT, cues: SOUND_CUES },
 	rigging: { soffits: SOFFITS, crew: CREW, cues: RIGGING_CUES },
 };
@@ -77,14 +79,40 @@ export const migrateRigging = (saved) => ({
 	notes: textOf(saved?.notes),
 });
 
-export const migrateVideo = (saved) => ({
+const firstRow = (text, makeRow, saved) =>
+	(text ? [makeRow(saved)] : []);
+
+function withSource(notes, source) {
+	if (!source) { return notes; }
+	const { t } = makeTranslator(readSavedLocale());
+	const line = `${t("video.notes.source")}: ${source}`;
+	return notes ? `${notes}\n\n${line}` : line;
+}
+
+function fromOldSetup(saved) {
+	const old = textFields(saved.setup, OLD_VIDEO_SETUP);
+	const crewRow = textRow(CREW);
+	const equipmentRow = textRow(EQUIPMENT);
+	return {
+		time: textOf(saved.time ?? old.time),
+		crew: [
+			...firstRow(old.crew, crewRow, { role: old.crew }),
+			...rowsOf(saved.crew, crewRow),
+		],
+		equipment: [
+			...firstRow(old.server, equipmentRow, { device: old.server }),
+			...rowsOf(saved.equipment, equipmentRow),
+		],
+		notes: withSource(textOf(saved.notes ?? saved.setup?.notes), old.source),
+	};
+}
+
+export const migrateVideo = (saved = {}) => ({
 	...emptyVideo(),
-	setup: textFields(saved?.setup, VIDEO_SETUP),
-	equipment: rowsOf(saved?.equipment, textRow(EQUIPMENT)),
-	plot: imagesOf(saved?.plot),
-	content: rowsOf(saved?.content, textRow(VIDEO_CONTENT)),
-	cues: rowsOf(saved?.cues, textRow(VIDEO_CUES)),
-	notes: textOf(saved?.notes ?? saved?.setup?.notes),
+	...fromOldSetup(saved),
+	plot: imagesOf(saved.plot),
+	content: rowsOf(saved.content, textRow(VIDEO_CONTENT)),
+	cues: rowsOf(saved.cues, textRow(VIDEO_CUES)),
 });
 
 export function migrateDepartments(saved) {

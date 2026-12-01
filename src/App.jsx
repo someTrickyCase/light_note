@@ -65,9 +65,9 @@ function VideoEditor() {
 		<>
 			<h1 className="doc__title editor__heading">{t("dept.video")}</h1>
 			<VideoSetupSection />
-			<DepartmentEquipment department="video" num="2" />
+			<DepartmentEquipment department="video" num="3" />
 			<VideoCuesSection />
-			<DepartmentNotes department="video" num="4" />
+			<DepartmentNotes department="video" num="5" />
 		</>
 	);
 }
