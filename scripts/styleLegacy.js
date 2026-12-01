@@ -1,12 +1,4 @@
 
-const UTILS_EXPORT_AND_APPEARANCE = [
-	"src/utils/appearance.js",
-	"src/utils/exportHtml.jsx",
-	"src/utils/exportScript.js",
-	"src/utils/files.js",
-	"src/utils/formatDate.js",
-];
-
 const UTILS = [
 	"src/utils/storageQuota.js",
 	"src/utils/toast.js",
@@ -106,7 +98,6 @@ const CONFIGS_AND_SCRIPTS = [
 ];
 
 export const LEGACY = [
-	...UTILS_EXPORT_AND_APPEARANCE,
 	...UTILS,
 	...COMPONENTS_AND_SHELL,
 	...EDITOR,

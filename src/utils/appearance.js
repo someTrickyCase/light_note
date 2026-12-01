@@ -1,25 +1,23 @@
-// =====================================================================
-// UTILS · ОФОРМЛЕНИЕ: ТЕМА И ШРИФТ
-// =====================================================================
-// Атрибуты <html data-theme="…" data-font="…">, цвета и шрифты — в styles/tokens.css.
-// Выбор пользователя хранится в localStorage и пишется ТОЛЬКО при выборе:
-// кто не выбирал, следует умолчанию (графит, без засечек).
-// Те же ключи и списки читает крошечный скрипт в <head> index.html — он ставит
-// оформление ещё до первой отрисовки, чтобы страница не мигала. Менять вместе
-// (tests/appearance.test.jsx выполняет тот скрипт).
-
 import { useState } from "react";
 
-// Порядок = порядок в меню. Названия — в словаре: appearance.theme.<id>, appearance.font.<id>
 export const THEMES = ["graphite", "midnight", "tungsten", "light", "paper"];
 export const FONTS = ["sans", "serif"];
 
 export const PREFERENCES = {
-	theme: { key: "tld.theme.v1", values: THEMES, fallback: "graphite", attribute: "theme" },
-	font: { key: "tld.font.v1", values: FONTS, fallback: "sans", attribute: "font" },
+	theme: {
+		key: "tld.theme.v1",
+		values: THEMES,
+		fallback: "graphite",
+		attribute: "theme",
+	},
+	font: {
+		key: "tld.font.v1",
+		values: FONTS,
+		fallback: "sans",
+		attribute: "font",
+	},
 };
 
-// Старые сохранённые значения → новые (до появления нескольких тем было dark/light)
 const RENAMED = { dark: "graphite" };
 
 export function readSaved(kind) {
@@ -29,7 +27,7 @@ export function readSaved(kind) {
 		const value = RENAMED[saved] ?? saved;
 		return values.includes(value) ? value : fallback;
 	} catch {
-		return fallback; // localStorage недоступен (приватный режим, file:// в некоторых браузерах)
+		return fallback;
 	}
 }
 
@@ -37,25 +35,26 @@ export function apply(kind, value) {
 	document.documentElement.dataset[PREFERENCES[kind].attribute] = value;
 }
 
-function save(kind, value) {
+function saveIfPossible(kind, value) {
 	try {
 		localStorage.setItem(PREFERENCES[kind].key, value);
+		return true;
 	} catch {
-		// не удалось сохранить — выбор останется до перезагрузки
+		return false;
 	}
 }
 
-// Поставить сохранённое оформление (main.jsx; обычно его уже поставил скрипт в <head>)
 export function applySaved() {
-	for (const kind of Object.keys(PREFERENCES)) { apply(kind, readSaved(kind)); }
+	for (const kind of Object.keys(PREFERENCES)) {
+		apply(kind, readSaved(kind));
+	}
 }
 
 function choose(kind, value) {
 	apply(kind, value);
-	save(kind, value);
+	saveIfPossible(kind, value);
 }
 
-// { theme, font, setTheme, setFont } — для меню в Topbar
 export function useAppearance() {
 	const [theme, setTheme] = useState(() => readSaved("theme"));
 	const [font, setFont] = useState(() => readSaved("font"));

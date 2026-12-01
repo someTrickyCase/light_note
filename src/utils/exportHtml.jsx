@@ -1,7 +1,3 @@
-// =====================================================================
-// UTILS · ЭКСПОРТ ДОКУМЕНТА В STANDALONE HTML
-// =====================================================================
-
 import { renderToStaticMarkup } from "react-dom/server";
 import { DEFAULT_LOCALE, I18nProvider } from "../i18n/I18nProvider.jsx";
 import { DocumentView } from "../doc/DocumentView.jsx";
@@ -11,54 +7,50 @@ import { EXPORT_RUNTIME_JS } from "./exportScript.js";
 import { renderProjectData } from "./projectFile.js";
 import { PREFERENCES, THEMES } from "./appearance.js";
 
-// Достаём CSS, который сейчас в документе (включая токены).
-// Используем document.styleSheets — сработает только если приложение
-// уже загрузилось. На случай если CSS ещё не прогрузился — fallback
-// на window.__INJECTED_CSS__, который main.jsx заполняет.
-function getTokensCSS() {
-	if (
-		typeof globalThis.__INJECTED_CSS__ === "string" &&
-		globalThis.__INJECTED_CSS__.length > 0
-	) {
-		return globalThis.__INJECTED_CSS__;
+const hasInjectedCSS = () =>
+	typeof globalThis.__INJECTED_CSS__ === "string"
+	&& globalThis.__INJECTED_CSS__.length > 0;
+
+function rulesOf(sheet) {
+	try {
+		return [...sheet.cssRules].map((rule) => `${rule.cssText}\n`).join("");
+	} catch {
+		return "";
 	}
-	// fallback: парсим <style> + <link rel="stylesheet">
-	let css = "";
-	for (const sheet of document.styleSheets) {
-		try {
-			for (const rule of sheet.cssRules) {
-				css += `${rule.cssText}\n`;
-			}
-		} catch {
-			// cross-origin sheet — пропускаем
-		}
-	}
-	return css;
 }
+
+const stylesFromSheets = () =>
+	[...document.styleSheets].map((sheet) => rulesOf(sheet)).join("");
+
+const getTokensCSS = () => (hasInjectedCSS()
+	? globalThis.__INJECTED_CSS__
+	: stylesFromSheets());
 
 const DEFAULTS = { locale: DEFAULT_LOCALE, font: "sans" };
 const knownTheme = (theme) =>
 	(THEMES.includes(theme) ? theme : PREFERENCES.theme.fallback);
 
+const NOT_IN_FILE_NAME = /[^\w\u0410-\u044F\u0401\u0451-]+/gi;
+const REVOKE_DELAY_MS = 1000;
+
+const fileNameOf = (project) =>
+	`${(project.meta.showName || "light-note")
+		.replaceAll(NOT_IN_FILE_NAME, "_")}.html`;
+
 export async function exportDocument(project, options) {
 	if (!project) { return; }
-	const blob = new Blob([await renderExportHTML(project, options)], { type: "text/html;charset=utf-8" });
+	const html = await renderExportHTML(project, options);
+	const blob = new Blob([html], { type: "text/html;charset=utf-8" });
 	const url = URL.createObjectURL(blob);
-	const a = document.createElement("a");
-	a.href = url;
-	a.download =
-		`${(project.meta.showName || "light-note").replaceAll(
-			/[^\wа-яА-ЯёЁ0-9_-]+/gi,
-			"_",
-		)}.html`;
-	document.body.append(a);
-	a.click();
-	a.remove();
-	setTimeout(() => URL.revokeObjectURL(url), 1000);
+	const link = document.createElement("a");
+	link.href = url;
+	link.download = fileNameOf(project);
+	document.body.append(link);
+	link.click();
+	link.remove();
+	setTimeout(() => URL.revokeObjectURL(url), REVOKE_DELAY_MS);
 }
 
-// Полный standalone HTML документа (строка). Отдельно от exportDocument — для тестов.
-// Внутри — данные проекта, чтобы файл можно было снова открыть (utils/projectFile.js).
 export async function renderExportHTML(project, options) {
 	const { locale, font, theme } = { ...DEFAULTS, ...options };
 	const body = renderToStaticMarkup(
