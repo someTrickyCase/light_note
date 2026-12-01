@@ -12,10 +12,6 @@ const TESTS = [
 
 const CONFIGS_AND_SCRIPTS = [
 	"eslint.config.js",
-	"index.html",
-	"scripts/postbuild.js",
-	"vite.config.js",
-	"vitest.config.js",
 ];
 
 export const LEGACY = [
