@@ -1,5 +1,4 @@
 const TESTS_STORAGE_AND_HELPERS = [
-	"tests/storage.test.js",
 ];
 
 const TESTS_TOPBAR_TABS_FILES = [
