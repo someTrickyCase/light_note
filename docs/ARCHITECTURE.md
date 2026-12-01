@@ -42,7 +42,7 @@ src/
 │   ├── ImageListBlock.jsx   # any number of images with captions (drop / pick, caption, delete; `grid` = tiles); DEPT_ROW_IMAGES_ADD
 │   ├── DepartmentNotes.jsx  # numbered markdown notes block of any department (DEPT_NOTES)
 │   ├── TableBlock.jsx       # reusable list editor: rows fold open, add / edit / move / delete; `long` columns are multi-line and take the whole row; labels from one i18n prefix (VideoSection, RiggingSetupSection, TeamSection use it; rows change via DEPT_ROW_* or TEAM_*)
-│   │                        # every notes field uses MarkdownEditor (exported by CommentarySection)
+│   ├── MarkdownEditor.jsx   # markdown toolbar + textarea + hint; every notes field uses it (CommentarySection, DepartmentNotes)
 │   └── GroupTitle.jsx
 ├── doc/                     # RIGHT panel: the document. Pure function of `project`
 │   ├── DocumentView.jsx     # composes all Doc* sections; used by preview AND export
