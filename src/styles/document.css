@@ -65,6 +65,7 @@
 .doc__plot { margin-bottom: var(--s-6); }
 .doc__plot img { width: 100%; height: auto; display: block; }
 .doc__plot-cap { margin-top: 8px; font-family: var(--ff-mono); font-size: var(--fs-xs); color: var(--c-soft); text-transform: uppercase; letter-spacing: .05em; }
+.doc__plot-cap:first-child { margin: 0 0 var(--s-2); }
 .doc__images--grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));

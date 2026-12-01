@@ -3,6 +3,7 @@ import { page } from "@vitest/browser/context";
 import "../src/styles/index.css";
 import { DocGallery, aspectRatio } from "../src/doc/DocGallery.jsx";
 import { DocPlots } from "../src/doc/DocPlots.jsx";
+import { DocImageList } from "../src/doc/DocImageList.jsx";
 import { Lightbox, SWIPE_PX } from "../src/components/Lightbox.jsx";
 import { projectReducer } from "../src/state/reducer.js";
 import { emptyProject } from "../src/state/model.js";
@@ -256,6 +257,35 @@ describe("DocPlots", () => {
 		expect(container.querySelectorAll(".doc__plot")).toHaveLength(1);
 		await run(() => container.querySelector(".doc__zoom").click());
 		expect(view(dialogOf(container))).toMatchObject({ open: true, title: t("plots.show"), count: "" });
+	});
+});
+
+const captionIsAbove = (figure) =>
+	figure.querySelector(".doc__plot-cap").getBoundingClientRect().bottom
+		<= figure.querySelector("img").getBoundingClientRect().top;
+
+describe("plot captions", () => {
+	const items = [{ id: "a", src: PNGS[0], caption: "Screen" }];
+	const list = (grid) => render(
+		<DocImageList
+			title="Plots"
+			group="test"
+			items={items}
+			refOf={(id) => id}
+			grid={grid}
+		/>,
+	).container.querySelector("figure");
+
+	it("a plot shows its caption above the picture", () => {
+		const project = { ...emptyProject(), plots: { base: PNGS[0], show: null } };
+		const lighting = render(<DocPlots project={project} />)
+			.container.querySelector("figure");
+		expect(captionIsAbove(lighting)).toBe(true);
+		expect(captionIsAbove(list(false))).toBe(true);
+	});
+
+	it("a gallery tile keeps its caption below the picture", () => {
+		expect(captionIsAbove(list(true))).toBe(false);
 	});
 });
 
