@@ -29,6 +29,10 @@ const fullProject = () => ({
 		sound: {
 			time: "3 ч",
 			crew: [{ id: "c1", role: "Звукорежиссёр", qty: "2" }],
+			equipment: [{
+				id: "e1", device: "Yamaha CL5", qty: "1", position: "FOH",
+				specs: "", power: "", notes: "",
+			}],
 			notes: "**Радио** в 18:00",
 		},
 	},

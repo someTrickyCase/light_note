@@ -15,16 +15,23 @@ const GB = 1024 ** 3;
 afterEach(() => vi.restoreAllMocks());
 
 describe("sound model", () => {
-	it("an empty sound part: setup time, crew and notes", () => {
-		expect(emptySound()).toEqual({ time: "", crew: [], notes: "" });
+	it("an empty sound part: setup time, crew, equipment and notes", () => {
+		expect(emptySound())
+			.toEqual({ time: "", crew: [], equipment: [], notes: "" });
 	});
 
 	it("an old empty part gets the shape; rows keep their fields", () => {
 		expect(migrateSound({})).toEqual(emptySound());
 		const crew = [{ id: "c1", role: "Sound engineer", qty: 2, x: 1 }, null];
-		expect(migrateSound({ time: 3, crew, notes: 7, mic: "x" })).toEqual({
+		const equipment = [{ id: "e1", device: "CL5", qty: 1, x: 1 }, "bad"];
+		const saved = { time: 3, crew, equipment, notes: 7, mic: "x" };
+		expect(migrateSound(saved)).toEqual({
 			time: "3",
 			crew: [{ id: "c1", role: "Sound engineer", qty: "2" }],
+			equipment: [{
+				id: "e1", device: "CL5", qty: "1", position: "", specs: "",
+				power: "", notes: "",
+			}],
 			notes: "7",
 		});
 	});
@@ -55,14 +62,41 @@ describe("sound tab", () => {
 		return { editor, headings, section, save };
 	}
 
-	it("reads 1 setup, 2 crew, 3 notes", async () => {
+	it("reads 1 setup, 2 crew, 3 equipment, 4 notes", async () => {
 		const { editor } = await mountApp();
 		const titles = [...editor.querySelectorAll(".editor__title")]
 			.map((title) => title.textContent);
 		expect(titles).toEqual([
 			`1${ru["sound.setup"]}`,
 			`2${ru["sound.crew"]}`,
-			`3${ru["sound.notes"]}`,
+			`3${ru["sound.equipment.title"]}`,
+			`4${ru["sound.notes"]}`,
+		]);
+	});
+
+	it("an equipment list goes to the document, empty columns hidden",
+		async () => {
+		const { editor, section, save } = await mountApp();
+		await run(() => [...editor.querySelectorAll("button")]
+			.find((button) =>
+				button.textContent.includes(ru["sound.equipment.add"]))
+			.click());
+		const field = (key) => [...editor.querySelectorAll(".fixture-row__field")]
+			.find((element) => element.querySelector(".fixture-row__label")
+				.textContent === ru[`sound.equipment.col.${key}`])
+			.querySelector("input, textarea");
+		await userEvent.fill(field("device"), "Yamaha CL5");
+		await userEvent.fill(field("qty"), "1");
+		await userEvent.fill(field("position"), "FOH");
+		await userEvent.fill(field("notes"), "spare in store");
+		await settle(50);
+		const table = section("equipment");
+		expect([...table.querySelectorAll("th")].map((cell) => cell.textContent))
+			.toEqual(["device", "qty", "position", "notes"]
+				.map((key) => ru[`sound.equipment.col.${key}`]));
+		expect(cellsOf(table)).toEqual(["Yamaha CL5", "1", "FOH", "spare in store"]);
+		expect(save.mock.lastCall[0].departments.sound.equipment).toMatchObject([
+			{ device: "Yamaha CL5", qty: "1", position: "FOH", specs: "" },
 		]);
 	});
 
@@ -92,7 +126,7 @@ describe("sound tab", () => {
 		const { headings: emptyHeadings } = await mountApp();
 		expect(emptyHeadings().some((heading) => isSound(heading))).toBe(false);
 		const crew = [{ id: "c1", role: "Sound engineer", qty: "2" }];
-		const filled = { time: "3 h", crew, notes: "x" };
+		const filled = { ...emptySound(), time: "3 h", crew, notes: "x" };
 		const { headings } = await mountApp(filled, ["sound"]);
 		expect(headings().some((heading) => isSound(heading))).toBe(false);
 	});
