@@ -9,6 +9,7 @@ import { escapeHtml } from "./files.js";
 import { makeTranslator } from "../i18n/translate.js";
 import { EXPORT_RUNTIME_JS } from "./exportScript.js";
 import { renderProjectData } from "./projectFile.js";
+import { PREFERENCES, THEMES } from "./appearance.js";
 
 // Достаём CSS, который сейчас в документе (включая токены).
 // Используем document.styleSheets — сработает только если приложение
@@ -35,9 +36,9 @@ function getTokensCSS() {
 	return css;
 }
 
-// Язык и шрифт документа — как сейчас в приложении (передаёт Topbar).
-// Тема — нет: экспорт всегда светлый (у <html> нет data-theme).
 const DEFAULTS = { locale: DEFAULT_LOCALE, font: "sans" };
+const knownTheme = (theme) =>
+	(THEMES.includes(theme) ? theme : PREFERENCES.theme.fallback);
 
 export async function exportDocument(project, options) {
 	if (!project) { return; }
@@ -59,20 +60,25 @@ export async function exportDocument(project, options) {
 // Полный standalone HTML документа (строка). Отдельно от exportDocument — для тестов.
 // Внутри — данные проекта, чтобы файл можно было снова открыть (utils/projectFile.js).
 export async function renderExportHTML(project, options) {
-	const { locale, font } = { ...DEFAULTS, ...options };
+	const { locale, font, theme } = { ...DEFAULTS, ...options };
 	const body = renderToStaticMarkup(
 		<I18nProvider initialLocale={locale}>
 			<DocumentView project={project} />
 		</I18nProvider>,
 	);
-	return buildExportHTML({ body, project, locale, font, projectData: await renderProjectData(project, body) });
+	return buildExportHTML({
+		body, project, locale, font, theme: knownTheme(theme),
+		projectData: await renderProjectData(project, body),
+	});
 }
 
-function buildExportHTML({ body, project, locale, font, projectData }) {
+function buildExportHTML({
+	body, project, locale, font, theme, projectData,
+}) {
 	const { tn } = makeTranslator(locale);
 	const title = tn("export.title", project.meta.showName || "Light Note");
 	return `<!doctype html>
-<html lang="${locale}" data-font="${font}">
+<html lang="${locale}" data-theme="${theme}" data-font="${font}">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -80,7 +86,7 @@ function buildExportHTML({ body, project, locale, font, projectData }) {
 <title>${escapeHtml(title)}</title>
 <style>
 ${getTokensCSS()}
-body { padding: 0; background: #fff; }
+body { padding: 0; background: var(--c-surface); }
 </style>
 </head>
 <body>
