@@ -8,21 +8,23 @@ Single static HTML file as output — no backend, no CDN, no external resources 
 
 ## Features
 
-- **General** — always-on first tab: title, city, stage / venue, document date, running time, director, logo
-- **Lighting setup** — lighting designer, console, installation and focus time, staff (per role, with auto-sum and capacity notes)
+- **General** — always-on first tab: title, city, stage / venue, document date, running time, logo, creative team (role + name)
+- **Departments** — Lighting, Video, Sound, Rigging, one tab each. Turn a department on or off per project with the checkboxes in the header menu (☰ → Отделы / Departments)
+- **Lighting setup** — console, installation and focus time, staff (per role, with auto-sum and capacity notes)
 - **Plots** — base + show (JPG/PNG capture)
 - **Fixture gallery** — mosaic that keeps every photo's shape (no cropping), tags and captions; click opens a full-screen carousel (‹ ›, arrow keys, swipe)
 - **Fixtures for additional rig** — name, quantity, free-form info, with reorder and auto-sum
 - **Cue list** — grandMA2 XML import, auto-numbering, fade, trigger (Go/Follow/Time), description, macro command
 - **Commentary** — markdown editor with toolbar (bold, italic, H3, list, quote, link)
+- **Video, Sound, Rigging** — setup time, crew, equipment (or soffit heights), plots, photos, cue list, notes. Text and images only: media files are never embedded, their lists keep metadata only
 - **Export** — single-file HTML (CSS inlined, photos embedded as base64, interactive carousel via inline vanilla JS)
-- **Open & edit an export** — "Меню → Открыть HTML…" (or drop the .html on the window) loads the project back from an exported file, pictures included. Works for files exported by this version and newer.
+- **Open & edit an export** — "☰ → Импорт → Открыть HTML…" (or drop the .html on the window) loads the project back from an exported file, pictures included. Works for files exported by this version and newer.
 - **Autosave** — IndexedDB (project + images as Blobs), saves coalesced, nothing leaves the browser
 - **Themes and fonts** — five themes (Графит by default, Полночь, Вольфрам, Светлая, Бумага), chosen in the header menu (☰) and remembered. Fonts are built in (offline): Oswald headings, Yeseva One show title, Arimo or Old Standard TT text. The exported HTML opens in the theme you chose; print always stays white. Both use the chosen font.
 - **Adaptive layout** — desktop and mobile (≤600px), tablet (≤900px)
-- **Print styles** — A4 portrait, each section on a new page
+- **Print styles** — A4 portrait; sections follow each other, headings stay with their content, table rows and photo tiles are not split, table headers repeat on each page
 - **Accessible** — images, chips, drop zones and the header menu work with the keyboard; destructive actions ask first
-- **Russian and English** — switch in the header menu (☰ → Язык) (Russian by default, remembered). The exported document is written in the current language. Phrases: `src/i18n/locales/ru.js`, `en.js`
+- **Russian and English** — switch in the header menu (☰ → Язык) (Russian by default, remembered). The exported document is written in the current language. Phrases: `src/i18n/locales/<lang>.js` and `<lang>.departments.js`
 
 ## Tech stack
 
@@ -38,30 +40,45 @@ Single static HTML file as output — no backend, no CDN, no external resources 
 ```
 .
 ├── src/
-│   ├── components/   — UI kit: Button, Chip, Badge, Field, Toaster, FileDrop, GrowTextarea, Lightbox, Menu, ChoiceDialog
+│   ├── components/   — UI kit: Badge, Button, Chip, ChoiceDialog,
+│   │                   ConfirmButton, EmptyState, Field, FileDrop,
+│   │                   GrowTextarea, Lightbox, Menu, Tabs, Toast,
+│   │                   Toaster, cn
 │   ├── editor/       — left-panel sections (input)
 │   ├── doc/          — DocumentView + subcomponents (rendered output)
-│   ├── i18n/         — dict.js, locales/ (ru.js, en.js) + I18nProvider
-│   ├── state/        — model, reducer, storage (IDB), idb, ProjectProvider
-│   ├── utils/        — files, toast, ma2 parser, storageQuota, useSpaceWarning, exportHtml, exportScript
-│   ├── styles/       — tokens, base, components, layout, document, print
-│   ├── App.jsx
+│   ├── i18n/         — dict, translate, I18nProvider,
+│   │                   locales/ (<lang>.js, <lang>.departments.js)
+│   ├── state/        — model, reducer, meta, departments,
+│   │                   departmentImages, savedProject, storage (IDB),
+│   │                   idb, ProjectProvider
+│   ├── utils/        — files, toast, ma2 parser, storageQuota,
+│   │                   useSpaceWarning, exportHtml, exportScript,
+│   │                   projectFile, imageKey, useHtmlDrop, appearance,
+│   │                   formatDate
+│   ├── styles/       — index, tokens, fonts, base, components, layout,
+│   │                   document, print
+│   ├── fonts/        — bundled .woff2 fonts + LICENSE.txt
+│   ├── App.jsx       — shell: header, editor tabs, preview
+│   ├── Topbar.jsx    — the header menu
 │   └── main.jsx
-├── public/
+├── tests/            — Vitest tests, run in a real browser
 ├── scripts/
-│   ├── postbuild.js  — Vite inline-CSS plugin + post-build cleanup
+│   ├── postbuild.js  — after the build: classic defer script, no CSS link
 │   ├── eslintLocal.js, styleRules.js — code style rules (no comments, ASCII, 80 chars)
 │   ├── eslintRules.js — the rule sets used by eslint.config.js
-│   └── checkStyle.js — the same style checks for CSS and index.html
-├── docs/             — ARCHITECTURE.md, TOKENS.md, I18N.md
+│   ├── checkStyle.js — the same style checks for CSS and index.html
+│   └── coverageBadge.js, writeCoverageBadge.js — the coverage badge
+├── docs/             — ARCHITECTURE.md, TOKENS.md, I18N.md, KNOWN_ISSUES.md
 ├── dist/             — production build output (gitignored)
 ├── index.html        — entry point
-└── vite.config.js
+├── eslint.config.js  — which lint rules apply to which files
+├── vite.config.js    — IIFE build; inlineCssPlugin inlines the CSS
+└── vitest.config.js  — test setup and the coverage list
 ```
 
 ## Requirements
 
-- **Node.js ≥ 18** (Vite 5 requirement)
+- **Node.js 22+** (`npm run lint` needs `fs.globSync`; CI uses Node 24)
 - **npm** (or any compatible package manager)
 
 ## Install
@@ -87,12 +104,12 @@ npm install
 
 ```
 dist/
-├── index.html          # entry, ~5–7 KB gzip
-├── light-note.js       # IIFE bundle with React + app, ~80 KB gzip
+├── index.html          # entry + CSS + fonts, ~258 KB gzip
+├── light-note.js       # IIFE bundle with React + app, ~98 KB gzip
 └── (no .css)           # CSS is inlined into <style> in index.html
 ```
 
-The custom Vite plugin (`inlineCssPlugin` in `vite.config.js`) inlines all CSS into the HTML during build, so the final file works from `file://` without cross-origin issues. `scripts/postbuild.js` removes the leftover `light-note.css`.
+The custom Vite plugin (`inlineCssPlugin` in `vite.config.js`) inlines all CSS into the HTML during build, so the final file works from `file://` without cross-origin issues. The bundled fonts (`src/fonts/`) are inlined too, because `file://` allows no network; they are most of `index.html` (~252 KB). Then `scripts/postbuild.js` swaps the module `<script>` for a classic `defer` script, drops the stylesheet `<link>` and deletes the leftover `light-note.css`.
 
 ## Run / deploy
 
@@ -102,7 +119,7 @@ The custom Vite plugin (`inlineCssPlugin` in `vite.config.js`) inlines all CSS i
 2. Drop into any static host (GitHub Pages, Netlify, S3, nginx).
 3. Embed inside a larger app via `<iframe>`.
 
-The exported single-file HTML (downloaded via "↓ HTML" button) is a self-contained document with inlined CSS, base64 photos, and an inline `<script>` (~3 KB) for the full-screen carousel.
+The exported single-file HTML (header menu ☰ → Экспорт → Скачать HTML; in English: Export → Download HTML) is a self-contained document with inlined CSS, base64 photos, and an inline `<script>` (~3 KB) for the full-screen carousel.
 
 ## Data storage
 
@@ -122,7 +139,7 @@ This project uses **trunk-based development** with short-lived feature branches.
 
 - `main` — always releasable; protected. Direct pushes are blocked.
 - Every PR closes an issue and changes at most 400 lines. See `CLAUDE.md` → "PR pipeline".
-- `features/<short-name>` — feature branches (e.g., `features/ma2-import`, `features/idxedb-storage`). Branched from `main`, merged back via PR.
+- `features/<short-name>` — feature branches (e.g., `features/ma2-import`, `features/indexeddb-storage`). Branched from `main`, merged back via PR.
 - `hotfix/<short-name>` — urgent fixes branched from `main`.
 
 Branch names use lowercase kebab-case. Keep them descriptive but short.
@@ -197,7 +214,7 @@ git push origin v0.3.0
 - The **editor** and **preview** are siblings in `App.jsx` — any change in `src/editor/*` updates the left panel live, any change in `src/doc/*` updates the right panel.
 - Most components take their values from the project context (`useProject()`); mutate through `useDispatch()`.
 - After modifying `src/i18n/locales/*.js`, no rebuild needed beyond HMR.
-- To test the export flow: click "↓ HTML", open the downloaded file in a separate browser tab. It has no JS dependencies on the dev environment.
+- To test the export flow: choose ☰ → Export → Download HTML (Print / PDF is in the same group), open the downloaded file in a separate browser tab. It has no JS dependencies on the dev environment.
 
 ## Documentation
 

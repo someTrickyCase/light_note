@@ -15,11 +15,13 @@ These shape every decision in the codebase. Breaking one breaks the product.
 
 ```
 src/
-├── main.jsx                 # entry: snapshots page CSS into window.__INJECTED_CSS__ (for export), mounts <App>
-├── App.jsx                  # Shell: Topbar + Editor (left) + Preview (right) + Toaster
-├── Topbar.jsx               # one burger menu: Import (new / open HTML) · Export (download / print) · Departments (checkboxes) · Theme · Font · Language, each a flyout, replace dialog, drop .html on the window
+├── main.jsx                 # entry: snapshots page CSS into globalThis.__INJECTED_CSS__ (for export), applySaved() (appearance.js), mounts <App>
+├── App.jsx                  # Shell: Topbar + Editor (left, tabs; DEPARTMENT_EDITORS) + Preview (right) + Toaster
+├── Topbar.jsx               # one burger menu: Import (new / open HTML) · Export (download / print) flyouts, a "Departments" heading with a checkbox per department, Theme · Font · Language flyouts; replace dialog, drop .html on the window
+├── fonts/                   # bundled .woff2 files (+ LICENSE.txt), inlined by the build
 ├── components/              # UI kit, no project knowledge
-│   ├── Button, Chip, Badge, Field, EmptyState, Toast
+│   ├── Button, Badge, Field, EmptyState, Toast
+│   ├── Chip.jsx             # not used anywhere (see KNOWN_ISSUES)
 │   ├── Toaster.jsx          # renders the toast queue via useSyncExternalStore
 │   ├── ConfirmButton.jsx    # two-click confirm (used instead of window.confirm)
 │   ├── ChoiceDialog.jsx     # modal question on <dialog> with several choices + cancel
@@ -49,7 +51,8 @@ src/
 │   ├── DocumentView.jsx     # composes all Doc* sections; used by preview AND export
 │   ├── DocHeader (General: title + byline; team members with a name as "role: name"), DocTimes (Lighting tiles: installation, focus, console), DocStaff (DocCrew: crew table with a total, any department), DocPlots, DocGallery,
 │   ├── DocFixtures, DocCues, DocCommentary, DocFooter
-│   ├── DocTable.jsx         # reusable document table, empty columns hidden (DocVideo, DocRiggingSetup, DocSound use it; columns in videoColumns.js, riggingColumns.js, equipmentColumns.js, soundColumns.js)
+│   ├── DocTable.jsx         # reusable document table, empty columns hidden (DocVideo, DocRiggingSetup, DocSound use it)
+│   ├── *Columns.js          # table columns shared by editor, document and migrations: teamColumns (meta.team), videoColumns (video cues), riggingColumns (soffits, crew, rigging cues), equipmentColumns, soundColumns
 │   ├── DocVideo             # like DocSound: setup time, crew, equipment, plots, photos (DocImageList), cue list (then DocDepartmentNotes); hidden when Video is off
 │   ├── DocSound             # "Sound: setup" time tile + crew + equipment (DocDepartmentEquipment) + plots + gallery + cue list (then DocDepartmentNotes); hidden when empty or Sound is off
 │   ├── DocDepartmentSetup   # "<Department>: setup" time tile of any department; hidden when the time is empty
@@ -60,19 +63,20 @@ src/
 │   │                        # every notes section renders with MarkdownText.jsx
 │   ├── MarkdownText.jsx     # <div class="doc__commentary"> with renderMarkdown output (commentary + every notes section)
 │   ├── ZoomImage.jsx        # <button class="doc__zoom" data-title data-caption> around an image; opens the Lightbox
-│   └── markdown.js          # tiny markdown → HTML renderer for commentary (escapes HTML first)
+│   └── markdown.js          # tiny markdown → HTML renderer for every notes section, via MarkdownText (escapes HTML first)
 ├── state/
 │   ├── model.js             # emptyProject(), uid(), STORAGE_KEY, SCHEMA_VERSION
 │   ├── reducer.js           # projectReducer: table of handlers, the ONLY place project state changes
-│   ├── meta.js              # migrations of meta (team, runtime) and times (used by storage.migrateProject)
-│   ├── departments.js       # migrations of departments / departmentsOff / the video part (used by storage.migrateProject)
+│   ├── meta.js              # migrations of meta (team, runtime) and times (used by savedProject.js#migrateProject)
+│   ├── departments.js       # migrations of departments / departmentsOff / each department part, newRow (used by savedProject.js#migrateProject)
+│   ├── departmentImages.js  # DEPARTMENT_IMAGES; mapImageList, mapDepartments: visit every department image
 │   ├── ProjectProvider.jsx  # context: useProject(), useDispatch(), useProjectLoading()
 │   ├── storage.js           # createStorage(): load (migrations, one-time localStorage → IDB move) / save (queued, IDB only); `storage` = the app instance; a factory, so every test gets a fresh one
 │   ├── savedProject.js      # shared by storage.js and utils/projectFile.js: migrateProject (+ normalizers), isKnownVersion, addPhotoSizes, mapBinaries (visit every image of a project)
 │   └── idb.js               # minimal IndexedDB wrapper: "project" + "blobs" stores
 ├── i18n/
 │   ├── dict.js              # DICT, SUPPORTED_LOCALES (ru = default), LOCALE_NAMES
-│   ├── locales/             # ru.js, en.js — the phrases, one file per language
+│   ├── locales/             # ru.js, en.js — the phrases, one file per language; <lang>.departments.js — department phrases, spread into it
 │   ├── translate.js         # makeTranslator(locale) → { t, tn } without React (export, utils)
 │   └── I18nProvider.jsx     # useT() → { t, tn, locale, setLocale }; sets <html lang> and the tab title
 ├── utils/
@@ -84,12 +88,14 @@ src/
 │   ├── appearance.js        # theme (5) and font (sans/serif): <html data-theme data-font>, saved in localStorage, useAppearance()
 │   ├── exportScript.js      # EXPORT_RUNTIME_JS: vanilla JS twin of Lightbox for the export
 │   ├── files.js             # readAsDataURL, measureImage, escapeHtml
+│   ├── formatDate.js        # formatDate(value, locale): "2026-12-25" → a long date in that language (Intl)
 │   ├── storageQuota.js      # formatBytes(), freeBytes(), isSpaceLow() — warn under 1 GB left
 │   ├── useSpaceWarning.js   # hook: sticky "low space" toast when < 1 GB is left
 │   └── toast.js             # global toast queue: pushToast(), subscribeToToasts()
 └── styles/
     ├── index.css            # imports all below, in order
     ├── tokens.css           # design tokens: the ONLY place for raw colors/sizes
+    ├── fonts.css            # @font-face for the bundled fonts in src/fonts/
     ├── base.css, components.css, layout.css, document.css
     └── print.css            # all print rules
 ```
@@ -110,7 +116,7 @@ src/
 - `components/*` is a UI kit: it doesn't import `state/`, `editor/`, or `doc/`. Pass data in through props (e.g. `Lightbox` gets `items` / `index`).
 - Images in `doc/*` carry `data-ln-ref="<imageKey>"`: "Open HTML" finds each picture of an exported file by it. Keys come from `utils/imageKey.js` (pure, so `doc/*` may import it).
 
-These layer rules are enforced by ESLint (`no-restricted-imports` in `eslint.config.js`).
+These layer rules are enforced by ESLint (`no-restricted-imports` in `eslint.config.js`). Each per-file exception there is a named config object whose name says why (e.g. `DOC_STAYS_PURE`, `COMPONENTS_ARE_A_UI_KIT`); the rule sets themselves live in `scripts/eslintRules.js`.
 
 ### 3. Side effects stay at the edges
 
@@ -183,7 +189,7 @@ rigging: {
 
 Department lists and notes change through generic actions in `reducer.js`: `DEPT_ROW_ADD / UPDATE / DELETE / MOVE` with `{ department, list }` (a new row's fields come from `departments.js#newRow`) and `DEPT_NOTES` with `{ department, value }`.
 
-The top-level fields above **are** the Lighting department, except the General ones in `meta` (show name, city, venue, date, runtime, team, logo); `DEPARTMENTS` in `model.js` lists all four in tab order. Schema history: v1 → v2 added `departments` (migration in `storage.js#migrateProject`: missing or broken → empty, unknown names dropped); v2 → v3 added `departmentsOff` (`state/departments.js#migrateDepartmentsOff`: not a list → `[]`, unknown names and repeats dropped, kept in tab order; all four off → `[]`); v3 → v4 gave the video part its shape (`departments.js#migrateVideo`: known fields only, as text, every row gets an `id`, broken rows and plot items without an image dropped); v4 → v5 added `video.setup.source` ; v6 → v7 moved `setup.notes` to `video.notes`; and v5 → v6 the cue columns `lxCue`, `output`, `fadeIn`, `notes` (the same `migrateVideo` fills new fields with ""); v7 → v8 gave the rigging part its shape (`departments.js#migrateRigging`, same rules); v8 → v9 added `rigging.crew`; v9 → v10 added `rigging.cues`; v10 → v11 added `rigging.plots` and `rigging.gallery` (items without an image dropped). v11 → v12 moved `times.runtime` to `meta.runtime` and added `meta.city` (`state/meta.js#migrateTimes` / `migrateMeta`). v12 → v13 replaced `meta.director` and `meta.ld` with the list `meta.team` (`state/meta.js`): a non-empty director, then LD, become the first rows, with the role phrase in the saved UI language (`readSavedLocale`). v13 → v14 gave the sound part its shape (`departments.js#migrateSound`: `time`, `crew`, `notes`, same rules as rigging; anything else dropped). v14 → v15 added `sound.equipment` (`migrateSound`, columns from `doc/equipmentColumns.js`). v15 → v16 added `sound.plots` and `sound.gallery` (`migrateSound`, items without an image dropped; listed in `state/departmentImages.js#DEPARTMENT_IMAGES`, so they are saved as Blobs and exported with `data-ln-ref`). v16 → v17 added `sound.cues` (`migrateSound`, columns from `doc/soundColumns.js`; the source is a track name, never the audio file). v17 → v18 made `video.equipment` text like Sound (`migrateVideo`: an old number `qty` becomes text, missing fields ""), shown by the shared equipment blocks. v18 → v19 made the video setup like the other departments (`departments.js#migrateVideo` / `fromOldSetup`): `setup.time` → `time`; the old crew text → one crew row (role = the text); the media server → the first equipment row; the source location → a "Source location: …" line at the end of the notes (phrase `video.notes.source` in the saved UI language). Nothing is lost; the migration is idempotent. v19 → v20 renamed `video.plot` to `video.plots` (old items first, then any `plots`) and added `video.gallery` (`migrateVideo`, items without an image dropped); both are in `DEPARTMENT_IMAGES`.
+The top-level fields above **are** the Lighting department, except the General ones in `meta` (show name, city, venue, date, runtime, team, logo); `DEPARTMENTS` in `model.js` lists all four in tab order. Schema history: v1 → v2 added `departments` (`departments.js#migrateDepartments`, called by `savedProject.js#migrateProject`: missing or broken → empty, unknown names dropped); v2 → v3 added `departmentsOff` (`state/departments.js#migrateDepartmentsOff`: not a list → `[]`, unknown names and repeats dropped, kept in tab order; all four off → `[]`); v3 → v4 gave the video part its shape (`departments.js#migrateVideo`: known fields only, as text, every row gets an `id`, broken rows and plot items without an image dropped); v4 → v5 added `video.setup.source` ; v6 → v7 moved `setup.notes` to `video.notes`; and v5 → v6 the cue columns `lxCue`, `output`, `fadeIn`, `notes` (the same `migrateVideo` fills new fields with ""); v7 → v8 gave the rigging part its shape (`departments.js#migrateRigging`, same rules); v8 → v9 added `rigging.crew`; v9 → v10 added `rigging.cues`; v10 → v11 added `rigging.plots` and `rigging.gallery` (items without an image dropped). v11 → v12 moved `times.runtime` to `meta.runtime` and added `meta.city` (`state/meta.js#migrateTimes` / `migrateMeta`). v12 → v13 replaced `meta.director` and `meta.ld` with the list `meta.team` (`state/meta.js`): a non-empty director, then LD, become the first rows, with the role phrase in the saved UI language (`readSavedLocale`). v13 → v14 gave the sound part its shape (`departments.js#migrateSound`: `time`, `crew`, `notes`, same rules as rigging; anything else dropped). v14 → v15 added `sound.equipment` (`migrateSound`, columns from `doc/equipmentColumns.js`). v15 → v16 added `sound.plots` and `sound.gallery` (`migrateSound`, items without an image dropped; listed in `state/departmentImages.js#DEPARTMENT_IMAGES`, so they are saved as Blobs and exported with `data-ln-ref`). v16 → v17 added `sound.cues` (`migrateSound`, columns from `doc/soundColumns.js`; the source is a track name, never the audio file). v17 → v18 made `video.equipment` text like Sound (`migrateVideo`: an old number `qty` becomes text, missing fields ""), shown by the shared equipment blocks. v18 → v19 made the video setup like the other departments (`departments.js#migrateVideo` / `fromOldSetup`): `setup.time` → `time`; the old crew text → one crew row (role = the text); the media server → the first equipment row; the source location → a "Source location: …" line at the end of the notes (phrase `video.notes.source` in the saved UI language). Nothing is lost; the migration is idempotent. v19 → v20 renamed `video.plot` to `video.plots` (old items first, then any `plots`) and added `video.gallery` (`migrateVideo`, items without an image dropped); both are in `DEPARTMENT_IMAGES`.
 
 In memory, `src` / `plots.*` / `meta.logo` (and department image lists, `DEPARTMENT_IMAGES` in `state/departmentImages.js`: today `video`, `sound` and `rigging` `plots` + `gallery`) are always dataURLs. Only the **saved** JSON holds markers `"__blob:<key>"` instead (see below).
 
@@ -197,7 +203,7 @@ Everything lives in **IndexedDB** (database `tld`, version 2: v1 had only `blobs
 | `blobs` | `photo:<photo.id>`, `plot:base`, `plot:show`, `logo`, `<department>.plots:<id>`, `<department>.gallery:<id>` (video, sound, rigging) | `{ id, blob, mime, bytes }` |
 
 - **Save** (`storage.save`): runs from `ProjectProvider` on every `project` change (the first change after load is skipped). Saves are **queued and coalesced**: while one write runs, newer projects only replace the pending one, and only the latest gets written. One write = **one transaction over both stores** (all or nothing): the JSON, new/changed images, and deletes of removed images. An image is re-encoded only if its dataURL changed (compared with `===` against what was written). A value that is not a base64 dataURL stays in the JSON as is. Errors go to the handler from `storage.setErrorHandler` (toasts in `App.jsx`).
-- **Load** (`storage.load`, async, runs **once**: React StrictMode calls effects twice in dev, and two parallel migrations would fight over what is written): read `project`, swap `__blob:` markers back to dataURLs (a lost photo becomes `""`, a lost plot or logo `null`), apply migrations and sanitization (`state/meta.js`: `programmer → director → team`, add `logo`, add `staff`, normalize `photos`, `cues`, `fixtures`), measure `width`/`height` of photos that don't have them yet (projects before v0.4), then delete blobs nothing refers to. It also calls `navigator.storage.persist()` so the browser doesn't evict the data.
+- **Load** (`storage.load`, async, runs **once**: React StrictMode calls effects twice in dev, and two parallel migrations would fight over what is written): read `project`, swap `__blob:` markers back to dataURLs (a lost photo becomes `""`, a lost plot or logo `null`), apply migrations and sanitization (`savedProject.js#migrateProject`: `state/meta.js` turns `programmer → director → team`, adds `logo` and `staff`; `normalizeList` drops empty items and fixes `photos`, `cues`, `fixtures`), measure `width`/`height` of photos that don't have them yet (projects before v0.4), then delete blobs nothing refers to. It also calls `navigator.storage.persist()` so the browser doesn't evict the data.
 - **Versions:** `isKnownVersion` accepts any schema from 1 up to `SCHEMA_VERSION`; `migrateProject` upgrades it and sets the current version. A newer or missing version counts as a load failure.
 - **Load failure:** if the project can't be read (or has an unknown version), saving is **switched off** for the session and a toast asks for an HTML export. This way an empty project never overwrites the real one.
 - **Legacy migration (≤ v0.3):** the project used to live in localStorage (`tld.project.v1` = `STORAGE_KEY`), with images moved to IDB as `"__idbRef:<id>"` only on overflow. If that key exists, `load` resolves the old markers, writes the new layout, **reads it back and compares**, and only then removes the key and the old blobs. If anything fails, the key stays and the migration runs again next time.
@@ -205,16 +211,16 @@ Everything lives in **IndexedDB** (database `tld`, version 2: v1 had only `blobs
 
 ## Export flow
 
-`exportDocument(project)` in `utils/exportHtml.jsx`:
+`exportDocument(project, { locale, font, theme })` in `utils/exportHtml.jsx`:
 
-1. `renderExportHTML(project, { locale, font, theme })` (options from Topbar = what the app shows): `renderToStaticMarkup(<I18nProvider initialLocale="ru"><DocumentView/></I18nProvider>)`. Images are already dataURLs in memory, so they end up inline.
+1. `renderExportHTML(project, { locale, font, theme })` (options from Topbar = what the app shows): `renderToStaticMarkup(<I18nProvider initialLocale={locale}><DocumentView/></I18nProvider>)` (`locale` defaults to `DEFAULT_LOCALE`). Images are already dataURLs in memory, so they end up inline.
 2. `renderProjectData(project, markup)` (`utils/projectFile.js`): the project itself as `<script type="application/json" id="light-note-project">{ app: "light-note", format: 1, project }</script>`. Every image the markup already shows (`data-ln-ref`) is replaced by `"__ref:<key>"`, so no picture is stored twice; an image the document didn't show stays inline. `<` is written as `\u003c`, so user text like `</script>` can't close the block.
-3. Wrap in a full HTML page with the CSS from `window.__INJECTED_CSS__` (snapshot taken in `main.jsx`), `<meta name="generator" content="Light Note">`, the data block and `EXPORT_RUNTIME_JS`.
+3. Wrap in a full HTML page with the CSS from `globalThis.__INJECTED_CSS__` (snapshot taken in `main.jsx`), `<meta name="generator" content="Light Note">`, the data block and `EXPORT_RUNTIME_JS`.
 4. Download as `<showName>.html`.
 
 ## Open an exported HTML
 
-`Topbar.jsx` → menu "Открыть HTML…" (hidden `<input type=file>`) or an `.html` dropped on the window (`useHtmlDrop`; drops on a `FileDrop` zone are already handled there).
+`Topbar.jsx` → menu Импорт → "Открыть HTML…" (hidden `<input type=file>`) or an `.html` dropped on the window (`useHtmlDrop`; drops on a `FileDrop` zone are already handled there).
 
 1. `readProjectFromHTML(text)`: `DOMParser` builds a document **without running its scripts**, so a foreign file can't do anything. Read the data block; no block → `ProjectFileError("noData")` (old export or another site), bad JSON / not ours → `"broken"`, `format` or `project.version` newer than the app → `"newer"`.
 2. Same repair as a load (`migrateProject` from `state/savedProject.js`), then `__ref:` → the `src` of `img[data-ln-ref]`. Only `data:image/…` is accepted; anything else (links, `javascript:`) becomes "missing". Photos without a size get measured.
@@ -254,13 +260,13 @@ Five themes: **Графит** (default), **Полночь**, **Вольфрам*
 
 ## Language
 
-Russian (default) and English, switched in the header menu (☰ → Язык / Language); the names are always written in their own language. Phrases live in `i18n/locales/<lang>.js`. The choice is saved (`tld.locale.v1`) only when the user picks one. `I18nProvider` sets `<html lang>` and the tab title. The export is rendered in the current language (`renderExportHTML(project, { locale, font })`, called from `Topbar`), so a document made in English reads in English; opening it again works in either language. Dates from `<input type="date">` are shown with `utils/formatDate.js` (`Intl`, offline). Details: `docs/I18N.md`.
+Russian (default) and English, switched in the header menu (☰ → Язык / Language); the names are always written in their own language. Phrases live in `i18n/locales/<lang>.js`. The choice is saved (`tld.locale.v1`) only when the user picks one. `I18nProvider` sets `<html lang>` and the tab title. The export is rendered in the current language (`renderExportHTML(project, { locale, font, theme })`, called from `Topbar`), so a document made in English reads in English; opening it again works in either language. Dates from `<input type="date">` are shown with `utils/formatDate.js` (`Intl`, offline). Details: `docs/I18N.md`.
 
-## Departments (planned, #14)
+## Departments
 
-The document grows into a show passport with four departments: **Lighting** (today's data), **Video**, **Sound**, **Rigging**. Decided in #16:
+The document is a show passport with four departments: **Lighting** (the top-level data), **Video**, **Sound**, **Rigging** (epic #14, decisions in #16).
 
-- **Output:** Print and Export open a dialog with a checkbox per department. All ticked = the full passport; one ticked = a document for that department only. Departments with no content start unticked.
+- **Output:** Print (`globalThis.print()`) and Export (`exportDocument`) run straight from the menu, no dialog. What goes into the document is chosen by the department checkboxes (`departmentsOff`, see "On/off per project"): all on = the full passport; one on = a document for that department only.
 - **Incomplete parts are hidden silently:** an empty block or an empty department doesn't appear in the document. No warnings.
 - **Editor tabs** (`Editor` in `App.jsx`, `components/Tabs.jsx`): first the **General** tab (show information, #68: always on, open at start, not in the departments menu), then one tab per entry of `DEPARTMENTS`. Each editor comes from `DEPARTMENT_EDITORS` (General: `MetaSection`, `TeamSection`; Lighting: its sections; Video, Sound, Rigging: their blocks). The chosen tab is React state only: not project data, not saved.
 - **On/off per project** (#45): the burger menu has a "Departments" part with a checkbox per department (`DEPT_TOGGLE` in `reducer.js`). Any department can be off, Lighting too, but at least one stays on: the last one on has a disabled checkbox and the reducer refuses to switch it off. An off department's tab is hidden (if it was open, the editor goes back to General) and it is left out of the output; its data is kept.
@@ -268,10 +274,10 @@ The document grows into a show passport with four departments: **Lighting** (tod
 
 ## Recipe: add a new document section
 
-1. **Data:** add the field to `state/model.js#emptyProject`. If old saved projects need it, add a default in `storage.load`.
+1. **Data:** add the field to `state/model.js#emptyProject`. If old saved projects need it, bump `SCHEMA_VERSION` and add a migration in `migrateProject` (`state/savedProject.js`).
 2. **Mutations:** add action types to `state/reducer.js`.
 3. **Strings:** add keys to every file in `i18n/locales/` (`tests/i18n.test.jsx` fails if a language misses one).
-4. **Editor:** create `editor/MySection.jsx` and add it to `<Editor>` in `App.jsx`.
+4. **Editor:** create `editor/MySection.jsx` and add it to its department's editor in `App.jsx` (`GeneralEditor`, `LightingEditor`, ...; listed in `DEPARTMENT_EDITORS`).
 5. **Document:** create `doc/DocMySection.jsx` (pure!) and add it to `<DocumentView>`.
 6. **Check:** preview, print, and the exported HTML. Storage and export pick up the new data automatically, as long as it is in `project`.
 
