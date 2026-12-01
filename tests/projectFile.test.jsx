@@ -14,7 +14,7 @@ const PNGS = [makePng(40, 30, "#c00"), makePng(32, 18, "#0c0"), makePng(20, 30, 
 
 const fullProject = () => ({
 	...emptyProject(),
-	meta: { ...emptyProject().meta, showName: "Щелкунчик", city: "Москва", venue: "МХТ", runtime: "1:45", date: "2026-12-25", ld: "Lee", director: "Н. Н.", console: "grandMA2", logo: PNGS[3] },
+	meta: { ...emptyProject().meta, showName: "Щелкунчик", city: "Москва", venue: "МХТ", runtime: "1:45", date: "2026-12-25", team: [{ id: "t1", role: "Режиссёр", name: "Н. Н." }], console: "grandMA2", logo: PNGS[3] },
 	times: { installation: "4 ч", focus: "2 ч", staff: [{ id: "s1", role: "Светорежиссёр", name: "Ли", phone: "+7" }] },
 	plots: { base: PNGS[1], show: PNGS[2] },
 	photos: [
@@ -171,7 +171,7 @@ describe("readProjectFromHTML: safety and repair", () => {
 		};
 		const project = await readProjectFromHTML(fileWith(data, `<img data-ln-ref="x" src="${PNGS[0]}">`));
 		expect(project.version).toBe(SCHEMA_VERSION);
-		expect(project.meta.director).toBe("Old Name");
+		expect(project.meta.team).toMatchObject([{ name: "Old Name" }]);
 		expect(project.fixtures).toEqual([]);
 		expect(project.cues[0]).toMatchObject({ name: "Cue", trigger: "Go" });
 		expect(project.photos).toHaveLength(1);

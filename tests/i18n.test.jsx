@@ -117,7 +117,7 @@ describe("formatDate", () => {
 // Проект с латинскими данными: тогда любая кириллица на английском экране — недопереведённый интерфейс
 const project = () => ({
 	...emptyProject(),
-	meta: { ...emptyProject().meta, showName: "Nutcracker", city: "London", venue: "Globe", date: "2026-12-25", runtime: "1:45", ld: "Lee", director: "Ann", console: "grandMA2" },
+	meta: { ...emptyProject().meta, showName: "Nutcracker", city: "London", venue: "Globe", date: "2026-12-25", runtime: "1:45", team: [{ id: "t1", role: "Director", name: "Ann" }], console: "grandMA2" },
 	times: { installation: "4 h", focus: "2 h", staff: [{ id: "s1", role: "Followspot", name: "", phone: "", qty: 2 }] },
 	photos: [{ id: "p1", src: makePng(40, 30), tag: "Aura", caption: "back", order: 0, width: 40, height: 30 }],
 	fixtures: [{ id: "f1", type: "Source Four", qty: 12, info: "FOH" }],

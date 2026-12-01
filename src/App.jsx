@@ -16,6 +16,7 @@ import { EmptyState } from "./components/EmptyState.jsx";
 import { Topbar } from "./Topbar.jsx";
 
 import { MetaSection } from "./editor/MetaSection.jsx";
+import { TeamSection } from "./editor/TeamSection.jsx";
 import { TimesSection } from "./editor/TimesSection.jsx";
 import { PlotsSection } from "./editor/PlotsSection.jsx";
 import { GallerySection } from "./editor/GallerySection.jsx";
@@ -36,6 +37,7 @@ function GeneralEditor() {
 		<>
 			<h1 className="doc__title editor__heading">{t("editor.heading")}</h1>
 			<MetaSection />
+			<TeamSection />
 		</>
 	);
 }

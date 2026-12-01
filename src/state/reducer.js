@@ -31,10 +31,18 @@ function moveById(list, fromId, toId) {
   return next;
 }
 
+function moveByStep(list, id, step) {
+  const index = list.findIndex((item) => item.id === id);
+  const target = list[index + step];
+  return target ? moveById(list, id, target.id) : null;
+}
+
 const newCue = (cueNumber) => ({ id: uid(), num: cueNumber, name: "", info: "", cmd: "", fade: "", trigger: "Go" });
 
 // ---- обработчики по слайсам ----
 
+const withTeam = (state, team) => ({ ...state, meta: { ...state.meta, team } });
+const newTeamRow = () => ({ id: uid(), role: "", name: "" });
 const withStaff = (state, staff) => ({ ...state, times: { ...state.times, staff } });
 const withPlot = (state, which, value) => ({ ...state, plots: { ...state.plots, [which]: value } });
 
@@ -124,11 +132,17 @@ const HANDLERS = new Map(Object.entries({
   DEPT_ROW_DELETE: (state, a) => withRows(state, a, (rows) =>
     removeById(rows, a.id)),
   DEPT_ROW_MOVE: (state, a) => {
-    const rows = rowsOf(state, a);
-    const index = rows.findIndex((row) => row.id === a.id);
-    const target = rows[index + a.step];
-    if (!target) { return state; }
-    return withRows(state, a, () => moveById(rows, a.id, target.id));
+    const rows = moveByStep(rowsOf(state, a), a.id, a.step);
+    return rows ? withRows(state, a, () => rows) : state;
+  },
+
+  TEAM_ADD: (state) => withTeam(state, [...state.meta.team, newTeamRow()]),
+  TEAM_UPDATE: (state, a) =>
+    withTeam(state, patchById(state.meta.team, a.id, a.patch)),
+  TEAM_DELETE: (state, a) => withTeam(state, removeById(state.meta.team, a.id)),
+  TEAM_MOVE: (state, a) => {
+    const team = moveByStep(state.meta.team, a.id, a.step);
+    return team ? withTeam(state, team) : state;
   },
 
   DEPT_TOGGLE: (state, a) => {

@@ -51,7 +51,7 @@ function TableRow({ row, block, expanded, onToggle, isFirst, isLast }) {
 					<div className="fixture-row__grid">
 						{columns.map((column) => (
 							<label
-								className={cn(FIELD, column.long && LONG_FIELD)}
+								className={cn(FIELD, (column.long || column.full) && LONG_FIELD)}
 								key={column.key}
 							>
 								<span className="fixture-row__label">

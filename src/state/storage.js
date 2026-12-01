@@ -13,7 +13,11 @@
 // такой проект в новый формат и только после проверки удаляет старый ключ.
 
 import { uid, emptyProject, STORAGE_KEY, SCHEMA_VERSION } from "./model.js";
-import { migrateDepartments, migrateDepartmentsOff } from "./departments.js";
+import {
+	migrateDepartments,
+	migrateDepartmentsOff,
+} from "./departments.js";
+import { migrateMeta, migrateTimes } from "./meta.js";
 import * as idb from "./idb.js";
 import { measureImage } from "../utils/files.js";
 import { imageKey } from "../utils/imageKey.js";
@@ -72,26 +76,6 @@ export async function mapBinaries(project, transform) {
 
 // ---- миграции и санитизация сохранённого проекта ----
 
-function migrateMeta(saved) {
-	const meta = { ...emptyProject().meta, ...saved };
-	if ("programmer" in meta) {
-		meta.director = meta.director || meta.programmer;
-		delete meta.programmer;
-	}
-	if (!("logo" in meta)) { meta.logo = null; }
-	return meta;
-}
-
-function migrateTimes(saved) {
-	const times = { ...emptyProject().times, ...saved };
-	delete times.runtime;
-	if (!Array.isArray(times.staff)) { times.staff = []; }
-	return times;
-}
-
-const withRuntime = (meta, times) =>
-	({ ...meta, runtime: String(meta.runtime || times?.runtime || "") });
-
 const normalizeCue = (c) => ({
 	id: c.id || uid(),
 	num: c.num ?? "",
@@ -125,7 +109,7 @@ export function migrateProject(parsed) {
 		version: SCHEMA_VERSION,
 		departments: migrateDepartments(parsed.departments),
 		departmentsOff: migrateDepartmentsOff(parsed.departmentsOff),
-		meta: withRuntime(migrateMeta(parsed.meta), parsed.times),
+		meta: migrateMeta(parsed.meta, parsed.times),
 		times: migrateTimes(parsed.times),
 		photos: normalizeList(parsed.photos, normalizePhoto),
 		cues: normalizeList(parsed.cues, normalizeCue),

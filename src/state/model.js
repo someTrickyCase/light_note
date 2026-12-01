@@ -3,7 +3,7 @@
 // =====================================================================
 
 export const STORAGE_KEY = "tld.project.v1";
-export const SCHEMA_VERSION = 12;
+export const SCHEMA_VERSION = 13;
 
 export const DEPARTMENTS = ["lighting", "video", "sound", "rigging"];
 
@@ -34,7 +34,7 @@ export function emptyProject() {
     version: SCHEMA_VERSION,
     meta: {
       showName: "", city: "", venue: "", date: "", runtime: "",
-      director: "", ld: "", console: "", logo: null,
+      team: [], console: "", logo: null,
     },
     times: { installation: "", focus: "", staff: [] },
     plots: { base: null, show: null },

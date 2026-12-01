@@ -344,7 +344,7 @@ describe("storage: load safety", () => {
 			}, "current");
 		});
 		const { loadedProject } = await loaded();
-		expect(loadedProject.meta).toMatchObject({ showName: "S", director: "P", logo: null });
+		expect(loadedProject.meta).toMatchObject({ showName: "S", team: [{ name: "P" }], logo: null });
 		expect(loadedProject.meta).not.toHaveProperty("programmer");
 		expect(loadedProject.times).toMatchObject({ installation: "2h", staff: [] });
 		expect(loadedProject.photos).toHaveLength(1);
@@ -355,8 +355,8 @@ describe("storage: load safety", () => {
 	});
 
 	it("director wins over programmer when both exist", async () => {
-		await (await loaded()).storage.save({ ...project(), meta: { ...project().meta, director: "D", programmer: "P" } });
-		expect((await loaded()).loadedProject.meta.director).toBe("D");
+		await (await loaded()).storage.save({ ...project(), meta: { director: "D", programmer: "P" } });
+		expect((await loaded()).loadedProject.meta.team).toMatchObject([{ name: "D" }]);
 	});
 });
 
@@ -454,7 +454,7 @@ describe("storage: migration from localStorage (≤ v0.3)", () => {
 		await seedLegacy(legacy, { "logo:main:id-l": GREEN, "plot:base:id-b": BLUE, "photo:p2:id-2": BLUE, "photo:orphan:id-x": RED });
 		const { loadedProject, errors } = await loaded();
 		expect(errors).toEqual([]);
-		expect(loadedProject.meta).toMatchObject({ showName: "Legacy", director: "Lee", logo: GREEN });
+		expect(loadedProject.meta).toMatchObject({ showName: "Legacy", team: [{ name: "Lee" }], logo: GREEN });
 		expect(loadedProject.plots).toEqual({ base: BLUE, show: null }); // потерянный плот → null
 		expect(loadedProject.photos.map((p) => p.src)).toEqual([RED, BLUE, ""]); // потерянное фото → ""
 		expect(localStorage.getItem(LEGACY_KEY)).toBeNull();
