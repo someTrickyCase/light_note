@@ -22,7 +22,6 @@ const TESTS_TOPBAR_TABS_FILES = [
 
 const TESTS_GALLERY_AND_EXPORT = [
 	"tests/export.test.jsx",
-	"tests/gallery.test.jsx",
 ];
 
 const TESTS = [
