@@ -21,11 +21,6 @@ const EDITOR = [
 	"src/editor/PlotsSection.jsx",
 ];
 
-const STYLES = [
-	"src/styles/components.css",
-	"src/styles/layout.css",
-];
-
 const TESTS_STORAGE_AND_HELPERS = [
 	"tests/helpers.js",
 	"tests/idb.test.js",
@@ -63,7 +58,6 @@ const CONFIGS_AND_SCRIPTS = [
 export const LEGACY = [
 	...COMPONENTS_AND_SHELL,
 	...EDITOR,
-	...STYLES,
 	...TESTS_STORAGE_AND_HELPERS,
 	...TESTS_TOPBAR_TABS_FILES,
 	...TESTS_GALLERY_AND_EXPORT,
