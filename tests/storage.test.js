@@ -88,6 +88,7 @@ describe("storage: save + load round trip", () => {
 	});
 
 	it.each([
+		["video", emptyVideo],
 		["rigging", emptyRigging],
 		["sound", emptySound],
 	])("%s plots and gallery are saved as Blobs, own keys",

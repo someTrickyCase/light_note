@@ -110,7 +110,8 @@ function fromOldSetup(saved) {
 export const migrateVideo = (saved = {}) => ({
 	...emptyVideo(),
 	...fromOldSetup(saved),
-	plot: imagesOf(saved.plot),
+	plots: [...imagesOf(saved.plot), ...imagesOf(saved.plots)],
+	gallery: imagesOf(saved.gallery),
 	content: rowsOf(saved.content, textRow(VIDEO_CONTENT)),
 	cues: rowsOf(saved.cues, textRow(VIDEO_CUES)),
 });

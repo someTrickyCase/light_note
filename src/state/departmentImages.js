@@ -1,6 +1,7 @@
 import { imageKey } from "../utils/imageKey.js";
 
 const DEPARTMENT_IMAGES = {
+	video: ["plots", "gallery"],
 	sound: ["plots", "gallery"],
 	rigging: ["plots", "gallery"],
 };

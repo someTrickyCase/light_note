@@ -80,10 +80,18 @@ describe("departments: migrateVideo", () => {
 		});
 	});
 
-	it("plot items keep an image and a caption; items without one go", () => {
-		const plot = [{ id: "p1", src: "data:image/png;base64,AA" }, { src: 5 }];
-		expect(migrateVideo({ plot }).plot).toEqual([
-			{ id: "p1", src: "data:image/png;base64,AA", caption: "" },
+	it("the old plot list becomes plots; items without an image go", () => {
+		const image = "data:image/png;base64,AA";
+		const plot = [{ id: "p1", src: image }, { src: 5 }];
+		const plots = [{ id: "p2", src: image, caption: "Screen" }];
+		const gallery = [{ id: "g1", src: image }, { caption: "x" }];
+		const video = migrateVideo({ plot, plots, gallery });
+		expect(video.plots).toEqual([
+			{ id: "p1", src: image, caption: "" },
+			{ id: "p2", src: image, caption: "Screen" },
 		]);
+		expect(video.gallery).toEqual([{ id: "g1", src: image, caption: "" }]);
+		expect(video).not.toHaveProperty("plot");
+		expect(migrateVideo(video)).toEqual(video);
 	});
 });
