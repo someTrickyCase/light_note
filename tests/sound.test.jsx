@@ -86,7 +86,7 @@ describe("sound tab", () => {
 		expect(titles).toEqual([
 			`1${ru["sound.setup"]}`,
 			`2${ru["sound.crew"]}`,
-			`3${ru["sound.equipment.title"]}`,
+			`3${ru["equipment.title"]}`,
 			`4${ru["sound.plots"]}`,
 			`5${ru["sound.gallery"]}`,
 			`6${ru["sound.cues.title"]}`,
@@ -99,11 +99,11 @@ describe("sound tab", () => {
 		const { editor, section, save } = await mountApp();
 		await run(() => [...editor.querySelectorAll("button")]
 			.find((button) =>
-				button.textContent.includes(ru["sound.equipment.add"]))
+				button.textContent.includes(ru["equipment.add"]))
 			.click());
 		const field = (key) => [...editor.querySelectorAll(".fixture-row__field")]
 			.find((element) => element.querySelector(".fixture-row__label")
-				.textContent === ru[`sound.equipment.col.${key}`])
+				.textContent === ru[`equipment.col.${key}`])
 			.querySelector("input, textarea");
 		await userEvent.fill(field("device"), "Yamaha CL5");
 		await userEvent.fill(field("qty"), "1");
@@ -113,7 +113,7 @@ describe("sound tab", () => {
 		const table = section("equipment");
 		expect([...table.querySelectorAll("th")].map((cell) => cell.textContent))
 			.toEqual(["device", "qty", "position", "notes"]
-				.map((key) => ru[`sound.equipment.col.${key}`]));
+				.map((key) => ru[`equipment.col.${key}`]));
 		expect(cellsOf(table)).toEqual(["Yamaha CL5", "1", "FOH", "spare in store"]);
 		expect(save.mock.lastCall[0].departments.sound.equipment).toMatchObject([
 			{ device: "Yamaha CL5", qty: "1", position: "FOH", specs: "" },

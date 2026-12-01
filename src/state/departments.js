@@ -31,7 +31,6 @@ export const textRow = (fields) => (saved) =>
 	({ id: saved.id || uid(), ...textFields(saved, fields) });
 
 const VIDEO_SETUP = ["time", "crew", "server", "source"];
-const VIDEO_EQUIPMENT = ["device", "position", "specs", "power", "notes"];
 const VIDEO_CONTENT = ["file", "format", "length", "output", "notes"];
 const keysOf = (columns) => columns.map((column) => column.key);
 const VIDEO_CUES = keysOf(VIDEO_CUE_COLUMNS);
@@ -41,7 +40,7 @@ const RIGGING_CUES = keysOf(RIGGING_CUE_COLUMNS);
 const EQUIPMENT = keysOf(EQUIPMENT_COLUMNS);
 const SOUND_CUES = keysOf(SOUND_CUE_COLUMNS);
 const ROW_FIELDS = {
-	video: { cues: VIDEO_CUES },
+	video: { equipment: EQUIPMENT, cues: VIDEO_CUES },
 	sound: { crew: CREW, equipment: EQUIPMENT, cues: SOUND_CUES },
 	rigging: { soffits: SOFFITS, crew: CREW, cues: RIGGING_CUES },
 };
@@ -78,13 +77,10 @@ export const migrateRigging = (saved) => ({
 	notes: textOf(saved?.notes),
 });
 
-const equipmentRow = (saved) =>
-	({ ...textRow(VIDEO_EQUIPMENT)(saved), qty: Number(saved.qty) || 1 });
-
 export const migrateVideo = (saved) => ({
 	...emptyVideo(),
 	setup: textFields(saved?.setup, VIDEO_SETUP),
-	equipment: rowsOf(saved?.equipment, equipmentRow),
+	equipment: rowsOf(saved?.equipment, textRow(EQUIPMENT)),
 	plot: imagesOf(saved?.plot),
 	content: rowsOf(saved?.content, textRow(VIDEO_CONTENT)),
 	cues: rowsOf(saved?.cues, textRow(VIDEO_CUES)),
