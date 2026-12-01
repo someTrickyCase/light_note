@@ -30,6 +30,7 @@ export default defineConfig({
 			// Новые модули добавлять сюда вместе с тестами.
 			include: [
 				"src/state/storage.js",
+				"src/state/savedProject.js",
 				"scripts/styleRules.js",
 				"scripts/eslintLocal.js",
 				"src/state/departmentImages.js",

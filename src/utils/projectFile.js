@@ -16,7 +16,7 @@
 // что и при загрузке из браузера (state/storage.js).
 
 import { SCHEMA_VERSION } from "../state/model.js";
-import { addPhotoSizes, mapBinaries, migrateProject } from "../state/storage.js";
+import { addPhotoSizes, mapBinaries, migrateProject } from "../state/savedProject.js";
 
 export const DATA_ELEMENT_ID = "light-note-project";
 // Версия формата контейнера (обёртки). Версия самого проекта — project.version.

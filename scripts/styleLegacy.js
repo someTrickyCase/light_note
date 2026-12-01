@@ -1,6 +1,3 @@
-const STATE_STORAGE = [
-	"src/state/storage.js",
-];
 
 const STATE = [
 	"src/state/ProjectProvider.jsx",
@@ -122,7 +119,6 @@ const CONFIGS_AND_SCRIPTS = [
 ];
 
 export const LEGACY = [
-	...STATE_STORAGE,
 	...STATE,
 	...UTILS_MA2_AND_PROJECT_FILE,
 	...UTILS_EXPORT_AND_APPEARANCE,
