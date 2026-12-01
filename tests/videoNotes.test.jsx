@@ -36,15 +36,16 @@ async function mountApp(video = emptyVideo(), departmentsOff = []) {
 }
 
 describe("video notes block", () => {
-	it("the Video tab reads 1 setup, 2 equipment, 3 cue list, 4 notes", async () => {
+	it("the Video tab reads 1 setup, 2 crew, 3 equipment, 4 cues, 5 notes", async () => {
 		const { editor } = await mountApp();
 		const titles = [...editor.querySelectorAll(".editor__title")]
 			.map((title) => title.textContent);
 		expect(titles).toEqual([
 			`1${ru["video.setup"]}`,
-			`2${ru["equipment.title"]}`,
-			`3${ru["video.cues.title"]}`,
-			`4${ru["video.notes"]}`,
+			`2${ru["video.crew"]}`,
+			`3${ru["equipment.title"]}`,
+			`4${ru["video.cues.title"]}`,
+			`5${ru["video.notes"]}`,
 		]);
 	});
 
@@ -55,13 +56,13 @@ describe("video notes block", () => {
 		await settle(50);
 		const { video } = save.mock.lastCall[0].departments;
 		expect(video.notes).toBe("Spare lamp");
-		expect(video.setup).toEqual(emptyVideo().setup);
+		expect(video.time).toBe("");
 	});
 
 	it("the document shows notes last, as markdown", async () => {
 		const { preview, headings } = await mountApp({
 			...emptyVideo(),
-			setup: { ...emptyVideo().setup, time: "2 h" },
+			time: "2 h",
 			cues: [{ ...newRow("video", "cues"), num: "1" }],
 			notes: "**Spare** lamp",
 		});
