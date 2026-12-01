@@ -1,25 +1,10 @@
-// =====================================================================
-// COMPONENT · TEXTAREA С АВТОМАТИЧЕСКИМ РОСТОМ ПО СТРОКАМ
-// =====================================================================
-// rows = min(value's line count, MAX_ROWS).
-// Без скроллов, без ResizeObserver. Высота = rows × line-height + padding.
-// Гарантирует: горизонтального скролла нет, всё содержимое видно.
-
 import { forwardRef, useLayoutEffect, useState } from "react";
 import { cn } from "./cn.js";
 
 const MIN_ROWS = 1;
 const MAX_ROWS = 8;
 
-// Считает количество строк, которое займёт текст при текущей ширине textarea.
-// Используем скрытый mirror-div с теми же стилями — это единственный
-// надёжный способ узнать фактическое число строк.
-function countLines(element) {
-	if (!element) { return MIN_ROWS; }
-	const style = globalThis.getComputedStyle(element);
-	const lineHeight = Number.parseFloat(style.lineHeight);
-	if (!lineHeight || Number.isNaN(lineHeight)) { return MIN_ROWS; }
-	// Создаём невидимый mirror
+function createHiddenMirrorOf(element, style) {
 	const mirror = document.createElement("div");
 	mirror.style.position = "absolute";
 	mirror.style.visibility = "hidden";
@@ -31,10 +16,24 @@ function countLines(element) {
 	mirror.style.padding = style.padding;
 	mirror.style.font = style.font;
 	mirror.textContent = element.value || "";
+	return mirror;
+}
+
+function measureTextHeight(element, style) {
+	const mirror = createHiddenMirrorOf(element, style);
 	document.body.append(mirror);
-	const h = mirror.scrollHeight;
+	const height = mirror.scrollHeight;
 	mirror.remove();
-	const lines = Math.max(MIN_ROWS, Math.ceil(h / lineHeight));
+	return height;
+}
+
+function countWrappedLines(element) {
+	if (!element) { return MIN_ROWS; }
+	const style = globalThis.getComputedStyle(element);
+	const lineHeight = Number.parseFloat(style.lineHeight);
+	if (!lineHeight || Number.isNaN(lineHeight)) { return MIN_ROWS; }
+	const height = measureTextHeight(element, style);
+	const lines = Math.max(MIN_ROWS, Math.ceil(height / lineHeight));
 	return Math.min(MAX_ROWS, lines);
 }
 
@@ -47,7 +46,7 @@ export const GrowTextarea = forwardRef(function GrowTextarea(
 	useLayoutEffect(() => {
 		const element = ref && ref.current;
 		if (!element) { return; }
-		setRows(countLines(element));
+		setRows(countWrappedLines(element));
 	}, [ref, value]);
 
 	return (
@@ -55,7 +54,12 @@ export const GrowTextarea = forwardRef(function GrowTextarea(
 			ref={ref}
 			rows={rows}
 			value={value}
-			className={cn("textarea", mono && "textarea--mono", "textarea--grow", className)}
+			className={cn(
+				"textarea",
+				mono && "textarea--mono",
+				"textarea--grow",
+				className
+			)}
 			onFocus={selectOnFocus ? (event) => event.target.select() : undefined}
 			{...rest}
 		/>

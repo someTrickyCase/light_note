@@ -1,5 +1,12 @@
 import { useT } from "../i18n/I18nProvider.jsx";
 
+const EMPTY_MARK = String.fromCodePoint(0x20_14);
+
+function orEmptyMark(value) {
+	const mark = <span style={{ color: "var(--c-soft)" }}>{EMPTY_MARK}</span>;
+	return value || mark;
+}
+
 export function DocCues({ project }) {
 	const { t } = useT();
 	const cues = project.cues;
@@ -15,19 +22,25 @@ export function DocCues({ project }) {
 							<th className="doc__col-name">{t("cues.col.name")}</th>
 							<th>{t("cues.col.info")}</th>
 							<th className="doc__col-cmd">{t("cues.col.cmd")}</th>
-							<th className="doc__col-trigger">{t("cues.col.trigger")}</th>
+							<th className="doc__col-trigger">
+								{t("cues.col.trigger")}
+							</th>
 						</tr>
 					</thead>
 					<tbody>
 						{cues.map((c) => (
 							<tr key={c.id}>
-								<td><span style={{ fontFamily: "var(--ff-mono)" }}>{c.num}</span></td>
-								<td>{c.name || <span style={{ color: "var(--c-soft)" }}>—</span>}</td>
-								<td>{c.info || <span style={{ color: "var(--c-soft)" }}>—</span>}</td>
-								<td style={{ fontFamily: "var(--ff-mono)", fontSize: "var(--fs-xs)" }}>
-									{c.cmd || <span style={{ color: "var(--c-soft)" }}>—</span>}
+								<td>
+									<span style={{ fontFamily: "var(--ff-mono)" }}>{c.num}</span>
 								</td>
-								<td>{c.trigger || <span style={{ color: "var(--c-soft)" }}>—</span>}</td>
+								<td>{orEmptyMark(c.name)}</td>
+								<td>{orEmptyMark(c.info)}</td>
+								<td
+									style={{ fontFamily: "var(--ff-mono)", fontSize: "var(--fs-xs)" }}
+								>
+									{orEmptyMark(c.cmd)}
+								</td>
+								<td>{orEmptyMark(c.trigger)}</td>
 							</tr>
 						))}
 					</tbody>

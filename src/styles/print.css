@@ -1,31 +1,27 @@
-/* =====================================================================
-   PRINT
-   Секции идут подряд. Галерея — та же мозаика, плитки не разрываются.
-   ===================================================================== */
-
 @media print {
   :root { --c-page: var(--c-surface); }
   body { background: var(--c-surface); }
   .topbar, .editor, .preview-frame__bar, .toaster,
   .lightbox { display: none !important; }
 
-  .preview-wrap { padding: 0; max-height: none; overflow: visible; background: var(--c-surface); }
-  .preview-frame { border: none; box-shadow: none; border-radius: 0; max-width: none; }
+  .preview-wrap {
+    padding: 0; max-height: none; overflow: visible;
+    background: var(--c-surface);
+  }
+  .preview-frame {
+    border: none; box-shadow: none; border-radius: 0; max-width: none;
+  }
   .doc { padding: 0; }
 
-  /* секции подряд, разрыв только если не влезают */
   .doc__section { page-break-before: auto; break-before: auto; }
 
-  /* заголовки не отрываются от контента */
   .doc__head { page-break-after: avoid; break-after: avoid; }
   .doc__h2 { page-break-after: avoid; break-after: avoid; }
 
-  /* таблицы: thead повторяется, строки целиком */
   .tbl { page-break-inside: auto; }
   .tbl tr { page-break-inside: avoid; break-inside: avoid; }
   .tbl thead { display: table-header-group; }
 
-  /* галерея в печати — мозаика как на экране; плитка с подписью не разрывается */
   .doc__tile { break-inside: avoid; page-break-inside: avoid; }
   .doc__tile img { max-height: 200mm; object-fit: contain; }
 
