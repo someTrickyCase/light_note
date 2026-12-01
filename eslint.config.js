@@ -47,9 +47,19 @@ const RESTRICTED_SYNTAX = [
 	{ selector: CYRILLIC_LITERAL, message: "Hardcoded UI text: add a key to src/i18n/locales/*.js and use t()." },
 ];
 
+const LIGHTBOX_BACKDROP_CLICK_AND_SWIPE_ARE_POINTER_EXTRAS = {
+	files: ["src/components/Lightbox.jsx"],
+	rules: { "jsx-a11y/no-noninteractive-element-interactions": "off" },
+};
+
 const MA2_NAMESPACE_IS_NOT_A_URL = {
 	files: ["src/utils/ma2.js"],
 	rules: { "unicorn/prefer-https": "off" },
+};
+
+const MARKDOWN_IS_ESCAPED_BEFORE_INJECTION = {
+	files: ["src/doc/MarkdownText.jsx"],
+	rules: { "react/no-danger": "off" },
 };
 
 export default [
@@ -255,6 +265,8 @@ export default [
 	},
 
 	MA2_NAMESPACE_IS_NOT_A_URL,
+	LIGHTBOX_BACKDROP_CLICK_AND_SWIPE_ARE_POINTER_EXTRAS,
+	MARKDOWN_IS_ESCAPED_BEFORE_INJECTION,
 
 	{
 		files: ["src/i18n/locales/*.js"],

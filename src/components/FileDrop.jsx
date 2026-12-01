@@ -4,7 +4,16 @@ import { useT } from "../i18n/I18nProvider.jsx";
 import { measureImage, readAsDataURL } from "../utils/files.js";
 import { pushToast } from "../utils/toast.js";
 
-// onFiles([{ name, src, width, height }]) — файлы как есть (без сжатия), с размером в пикселях
+const ELLIPSIS = String.fromCodePoint(0x20_26);
+const UP_ARROW = String.fromCodePoint(0x21_91);
+const ACTIVATION_KEYS = new Set(["Enter", " "]);
+
+async function readImageUncompressed(file) {
+  const source = await readAsDataURL(file);
+  const { width, height } = await measureImage(source);
+  return { name: file.name, src: source, width, height };
+}
+
 export function FileDrop({ onFiles, hint, multiple = true, children }) {
   const { t, tn } = useT();
   const [drag, setDrag] = useState(false);
@@ -17,14 +26,8 @@ export function FileDrop({ onFiles, hint, multiple = true, children }) {
     if (!files || files.length === 0) { return; }
     setBusy(true);
     try {
-      const items = await Promise.all(
-        [...files].map(async (file) => {
-          const source = await readAsDataURL(file);
-          const { width, height } = await measureImage(source);
-          return { name: file.name, src: source, width, height };
-        })
-      );
-      onFiles(items);
+      const images = [...files].map((file) => readImageUncompressed(file));
+      onFiles(await Promise.all(images));
     } catch (error) {
       pushToast({ tone: "err", msg: tn("drop.error", error.message || error) });
     } finally {
@@ -32,20 +35,38 @@ export function FileDrop({ onFiles, hint, multiple = true, children }) {
     }
   };
 
+  const onDragOver = (event) => {
+    event.preventDefault();
+    setDrag(true);
+  };
+
+  const onDrop = (event) => {
+    event.preventDefault();
+    setDrag(false);
+    handle(event.dataTransfer.files);
+  };
+
+  const onKeyDown = (event) => {
+    if (ACTIVATION_KEYS.has(event.key)) {
+      event.preventDefault();
+      openPicker();
+    }
+  };
+
   return (
     <div
       className={cn("drop", drag && "is-drag")}
       onClick={openPicker}
-      onDragOver={(event) => { event.preventDefault(); setDrag(true); }}
+      onDragOver={onDragOver}
       onDragLeave={() => setDrag(false)}
-      onDrop={(event) => { event.preventDefault(); setDrag(false); handle(event.dataTransfer.files); }}
+      onDrop={onDrop}
       role="button"
       tabIndex={0}
-      onKeyDown={(event) => {
-        if (event.key === "Enter" || event.key === " ") { event.preventDefault(); openPicker(); }
-      }}
+      onKeyDown={onKeyDown}
     >
-      <div className="drop__i" aria-hidden="true">{busy ? "…" : "↑"}</div>
+      <div className="drop__i" aria-hidden="true">
+        {busy ? ELLIPSIS : UP_ARROW}
+      </div>
       <div>{busy ? t("drop.busy") : (children || t("drop.default"))}</div>
       {hint ? <div className="field__hint drop__hint">{hint}</div> : null}
       <input
