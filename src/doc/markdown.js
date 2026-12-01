@@ -1,30 +1,22 @@
-// =====================================================================
-// DOC · МИНИ-ПАРСЕР MARKDOWN (без зависимостей)
-// Поддерживает: **bold**, _italic_, # h1, ## h2, ### h3, - list, 1. list,
-// > quote, [text](url), `code`. Безопасный: HTML экранируется до обработки.
-// =====================================================================
-
 import { escapeHtml } from "../utils/files.js";
 
-function mdInline(s) {
-  let out = escapeHtml(s);
-  // инлайн-код (до остального, чтобы не трогать содержимое)
-  out = out.replaceAll(/`([^`]+)`/g, "<code>$1</code>");
-  // жирный
-  out = out.replaceAll(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>");
-  // курсив
-  out = out.replaceAll(/_([^_]+)_/g, "<em>$1</em>");
-  // ссылки [text](url)
-  out = out.replaceAll(/\[([^\]]+)\]\(([^)\s]+)\)/g, (m, txt, url) => {
-    const safe = /^(https?:|mailto:|#|\/\/)/i.test(url) ? url : "#";
-    return `<a href="${escapeHtml(safe)}" target="_blank" rel="noopener noreferrer">${txt}</a>`;
-  });
-  return out;
+const SAFE_LINK = /^(https?:|mailto:|#|\/\/)/i;
+const LINK_ATTRIBUTES = 'target="_blank" rel="noopener noreferrer"';
+
+function renderLink(match, txt, url) {
+  const safe = SAFE_LINK.test(url) ? url : "#";
+  return `<a href="${escapeHtml(safe)}" ${LINK_ATTRIBUTES}>${txt}</a>`;
 }
 
-// Границы блочных элементов. Если строка матчит префикс без "хвоста"
-// (например, "###" без пробела, или ">" один), это уже НЕ блок —
-// а обычный символ текста. Раньше парсер зацикливался на таких случаях.
+function mdInline(s) {
+  const escapedFirst = escapeHtml(s);
+  return escapedFirst
+    .replaceAll(/`([^`]+)`/g, "<code>$1</code>")
+    .replaceAll(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>")
+    .replaceAll(/_([^_]+)_/g, "<em>$1</em>")
+    .replaceAll(/\[([^\]]+)\]\(([^)\s]+)\)/g, renderLink);
+}
+
 const BLOCK_RE = {
   heading: /^(#{1,3})\s+(.+)$/,
   quote:   /^>\s+(.+)$/,
@@ -35,9 +27,7 @@ const isAnyBlockPrefix = (s) =>
   BLOCK_RE.heading.test(s) || BLOCK_RE.quote.test(s) ||
   BLOCK_RE.ul.test(s)      || BLOCK_RE.ol.test(s);
 
-// Собирает подряд идущие строки, пока test(line) истинно.
-// Возвращает собранные строки (через map) и индекс первой несобранной.
-function collect(lines, start, test, map = (line) => line) {
+function collectWhile(lines, start, test, map = (line) => line) {
   const items = [];
   let index = start;
   while (index < lines.length && test(lines[index])) {
@@ -47,32 +37,38 @@ function collect(lines, start, test, map = (line) => line) {
   return { items, next: index };
 }
 
-// Блоки, которые собираются из нескольких строк подряд.
+const listItems = (items) =>
+  items.map((x) => `<li>${mdInline(x)}</li>`).join("");
+
 const MULTILINE_BLOCKS = [
-  { re: BLOCK_RE.quote, render: (items) => `<blockquote>${mdInline(items.join(" "))}</blockquote>` },
-  { re: BLOCK_RE.ul, render: (items) => `<ul>${items.map((x) => `<li>${mdInline(x)}</li>`).join("")}</ul>` },
-  { re: BLOCK_RE.ol, render: (items) => `<ol>${items.map((x) => `<li>${mdInline(x)}</li>`).join("")}</ol>` },
+  {
+    re: BLOCK_RE.quote,
+    render: (items) => `<blockquote>${mdInline(items.join(" "))}</blockquote>`,
+  },
+  { re: BLOCK_RE.ul, render: (items) => `<ul>${listItems(items)}</ul>` },
+  { re: BLOCK_RE.ol, render: (items) => `<ol>${listItems(items)}</ol>` },
 ];
 
-const isParagraphLine = (line) => Boolean(line.trim()) && !isAnyBlockPrefix(line);
+const isParagraphLine = (line) =>
+  Boolean(line.trim()) && !isAnyBlockPrefix(line);
 
-// Разбирает один блок, начиная с lines[index]. Возвращает { html, next }.
 function renderBlock(lines, index) {
   const line = lines[index];
 
   const h = line.match(BLOCK_RE.heading);
   if (h) {
-    return { html: `<h${h[1].length}>${mdInline(h[2])}</h${h[1].length}>`, next: index + 1 };
+    const tag = `h${h[1].length}`;
+    return { html: `<${tag}>${mdInline(h[2])}</${tag}>`, next: index + 1 };
   }
 
   const block = MULTILINE_BLOCKS.find(({ re }) => re.test(line));
   if (block) {
-    const run = collect(lines, index, (l) => block.re.test(l), (l) => l.replace(block.re, "$1"));
+    const blockText = (l) => l.replace(block.re, "$1");
+    const run = collectWhile(lines, index, (l) => block.re.test(l), blockText);
     return { html: block.render(run.items), next: run.next };
   }
 
-  // абзац — собираем строки пока не встретим пустую или начало блока
-  const { items, next } = collect(lines, index, isParagraphLine);
+  const { items, next } = collectWhile(lines, index, isParagraphLine);
   return { html: `<p>${mdInline(items.join(" "))}</p>`, next };
 }
 
@@ -87,7 +83,7 @@ export function renderMarkdown(source) {
       blocks.push(html);
       index = next;
     } else {
-      index++; // пустая строка — пропуск
+      index++;
     }
   }
   return blocks.join("\n");

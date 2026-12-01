@@ -7,9 +7,16 @@ export function DocFooter({ project }) {
   return (
     <footer className="doc__foot">
       {meta.logo ? (
-        <img className="doc__foot-logo" src={meta.logo} alt={t("meta.logo.alt")} data-ln-ref={imageKey.logo} />
+        <img
+          className="doc__foot-logo"
+          src={meta.logo}
+          alt={t("meta.logo.alt")}
+          data-ln-ref={imageKey.logo}
+        />
       ) : (
-        <span className="doc__foot-name">{tn("doc.foot.left", meta.showName)}</span>
+        <span className="doc__foot-name">
+          {tn("doc.foot.left", meta.showName)}
+        </span>
       )}
       <span />
     </footer>

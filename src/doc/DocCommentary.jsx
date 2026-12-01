@@ -1,15 +1,5 @@
 import { useT } from "../i18n/I18nProvider.jsx";
-import { renderMarkdown } from "./markdown.js";
-
-export function MarkdownText({ source }) {
-  return (
-    <div
-      className="doc__commentary"
-      // eslint-disable-next-line react/no-danger -- renderMarkdown escapes input
-      dangerouslySetInnerHTML={{ __html: renderMarkdown(source) }}
-    />
-  );
-}
+import { MarkdownText } from "./MarkdownText.jsx";
 
 export function DocCommentary({ project }) {
   const { t } = useT();
