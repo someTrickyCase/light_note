@@ -27,6 +27,13 @@ const fullProject = () => ({
 	commentary: "Финал: </script><script>window.__pwned = 1</script> & «кавычки» <!-- -->",
 	departments: {
 		...emptyProject().departments,
+		video: {
+			...emptyProject().departments.video,
+			equipment: [{
+				id: "ve1", device: "Panasonic PT-RZ21K", qty: "2", position: "FOH",
+				specs: "20000 lm", power: "", notes: "",
+			}],
+		},
 		sound: {
 			time: "3 ч",
 			crew: [{ id: "c1", role: "Звукорежиссёр", qty: "2" }],

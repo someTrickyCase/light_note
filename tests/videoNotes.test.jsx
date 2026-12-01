@@ -36,14 +36,15 @@ async function mountApp(video = emptyVideo(), departmentsOff = []) {
 }
 
 describe("video notes block", () => {
-	it("the Video tab reads 1 setup, 2 cue list, 3 notes", async () => {
+	it("the Video tab reads 1 setup, 2 equipment, 3 cue list, 4 notes", async () => {
 		const { editor } = await mountApp();
 		const titles = [...editor.querySelectorAll(".editor__title")]
 			.map((title) => title.textContent);
 		expect(titles).toEqual([
 			`1${ru["video.setup"]}`,
-			`2${ru["video.cues.title"]}`,
-			`3${ru["video.notes"]}`,
+			`2${ru["equipment.title"]}`,
+			`3${ru["video.cues.title"]}`,
+			`4${ru["video.notes"]}`,
 		]);
 	});
 

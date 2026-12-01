@@ -1,8 +1,8 @@
 import { useT } from "../i18n/I18nProvider.jsx";
-import { EQUIPMENT_COLUMNS } from "./equipmentColumns.js";
 import { SOUND_CUE_COLUMNS } from "./soundColumns.js";
 import { DocCrew } from "./DocStaff.jsx";
 import { DocDepartmentSetup } from "./DocDepartmentSetup.jsx";
+import { DocDepartmentEquipment } from "./DocDepartmentEquipment.jsx";
 import { DocTable } from "./DocTable.jsx";
 import { DocImageList } from "./DocImageList.jsx";
 import { imageKey } from "../utils/imageKey.js";
@@ -10,19 +10,14 @@ import { imageKey } from "../utils/imageKey.js";
 export function DocSound({ project }) {
 	const { t } = useT();
 	const {
-		time, crew, equipment, plots, gallery, cues,
+		time, crew, plots, gallery, cues,
 	} = project.departments.sound;
 	if (project.departmentsOff.includes("sound")) { return null; }
 	return (
 		<>
 			<DocDepartmentSetup department="sound" time={time} />
 			<DocCrew title={t("doc.section.sound.crew")} rows={crew} />
-			<DocTable
-				title={t("doc.section.sound.equipment")}
-				prefix="sound.equipment"
-				rows={equipment}
-				columns={EQUIPMENT_COLUMNS}
-			/>
+			<DocDepartmentEquipment project={project} department="sound" />
 			<DocImageList
 				title={t("doc.section.sound.plots")}
 				group="sound-plots"

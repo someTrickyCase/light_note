@@ -11,7 +11,7 @@ export function VideoCuesSection() {
 		dispatch({ type: `DEPT_ROW_${type}`, ...CUES, ...rest });
 	return (
 		<TableBlock
-			num="2"
+			num="3"
 			prefix="video.cues"
 			rows={cues}
 			columns={VIDEO_CUE_COLUMNS}

@@ -26,6 +26,7 @@ import { StaffSection } from "./editor/StaffSection.jsx";
 import { VideoSetupSection } from "./editor/VideoSetupSection.jsx";
 import { VideoCuesSection } from "./editor/VideoCuesSection.jsx";
 import { DepartmentNotes } from "./editor/DepartmentNotes.jsx";
+import { DepartmentEquipment } from "./editor/DepartmentEquipment.jsx";
 import { SoundSection } from "./editor/SoundSection.jsx";
 import { RiggingSetupSection } from "./editor/RiggingSetupSection.jsx";
 
@@ -64,8 +65,9 @@ function VideoEditor() {
 		<>
 			<h1 className="doc__title editor__heading">{t("dept.video")}</h1>
 			<VideoSetupSection />
+			<DepartmentEquipment department="video" num="2" />
 			<VideoCuesSection />
-			<DepartmentNotes department="video" num="3" />
+			<DepartmentNotes department="video" num="4" />
 		</>
 	);
 }

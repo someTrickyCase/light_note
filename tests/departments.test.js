@@ -48,11 +48,14 @@ describe("departments: migrateVideo", () => {
 		expect(video.content).toEqual([]);
 	});
 
-	it("equipment quantity is a number, 1 when missing or broken", () => {
-		const equipment = [{ device: "Projector", qty: "4" }, { qty: "many" }];
+	it("equipment is text like in Sound: an old number qty becomes text", () => {
+		const equipment = [{ device: "Projector", qty: 4 }, { qty: "many" }];
 		const rows = migrateVideo({ equipment }).equipment;
-		expect(rows.map((row) => row.qty)).toEqual([4, 1]);
-		expect(rows[0]).toMatchObject({ device: "Projector", specs: "" });
+		expect(rows.map((row) => row.qty)).toEqual(["4", "many"]);
+		expect(rows[0]).toEqual({
+			id: expect.stringMatching(/^id-/), device: "Projector", qty: "4",
+			position: "", specs: "", power: "", notes: "",
+		});
 	});
 
 	it("plot items keep an image and a caption; items without one go", () => {
