@@ -1,5 +1,5 @@
 import { useT } from "../i18n/I18nProvider.jsx";
-import { MarkdownText } from "./DocCommentary.jsx";
+import { MarkdownText } from "./MarkdownText.jsx";
 
 export function DocDepartmentNotes({ project, department }) {
 	const { t } = useT();

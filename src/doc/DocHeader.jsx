@@ -1,10 +1,11 @@
 import { useT } from "../i18n/I18nProvider.jsx";
 import { formatDate } from "../utils/formatDate.js";
 
+const EMPTY_MARK = String.fromCodePoint(0x20_14);
+
 export function DocHeader({ project }) {
   const { t, locale } = useT();
   const { meta } = project;
-  // пустые поля не выводятся (по требованию)
   const rows = [];
   if (meta.city) {rows.push(
     <div key="city" className="doc__byline-row">
@@ -40,7 +41,7 @@ export function DocHeader({ project }) {
     <header className="doc__head">
       <div className="doc__kick">{t("doc.kick")}</div>
       <div className="doc__show-label">{t("doc.showLabel")}</div>
-      <h1 className="doc__title">{meta.showName || "—"}</h1>
+      <h1 className="doc__title">{meta.showName || EMPTY_MARK}</h1>
       {rows.length > 0 && <div className="doc__byline">{rows}</div>}
     </header>
   );

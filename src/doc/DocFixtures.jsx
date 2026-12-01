@@ -1,5 +1,11 @@
 import { useT } from "../i18n/I18nProvider.jsx";
 
+const MIDDLE_DOT_SEPARATOR = ` ${String.fromCodePoint(0xB7)} `;
+
+function withDotInsteadOfColon(label) {
+	return label.replace(/:\s*/, MIDDLE_DOT_SEPARATOR);
+}
+
 export function DocFixtures({ project }) {
 	const { t, tn } = useT();
 	const list = project.fixtures.filter((f) => f.type);
@@ -33,7 +39,9 @@ export function DocFixtures({ project }) {
 				{total > 0 && (
 					<tfoot>
 						<tr>
-							<td colSpan={2}>{tn("fixtures.total", total).replace(/:\s*/, " · ")}</td>
+							<td colSpan={2}>
+								{withDotInsteadOfColon(tn("fixtures.total", total))}
+							</td>
 							<td className="doc__num">{total}</td>
 						</tr>
 					</tfoot>
