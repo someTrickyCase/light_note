@@ -17,7 +17,9 @@ import { dismissToast, getToastQueue } from "../src/utils/toast.js";
 import { makeTranslator } from "../src/i18n/translate.js";
 import { LOCALE_NAMES } from "../src/i18n/dict.js";
 import { makePng } from "./helpers.js";
-import { chooseInMenu, render, run, settle, waitFor } from "./react.jsx";
+import {
+	chooseInMenu, confirmOutput, render, run, settle, waitFor,
+} from "./react.jsx";
 
 const { t, tn } = makeTranslator("ru");
 
@@ -609,10 +611,15 @@ describe("Topbar: open / new / export", () => {
 		expect(await flyout(parents[4]))
 			.toEqual(radios([LOCALE_NAMES.ru, LOCALE_NAMES.en]));
 		await run(() => button.click());
+		const confirm = (label) => confirmOutput(container, label);
 		await menuItem(t("menu.exportGroup"), t("menu.export"));
+		expect(names).toEqual([]);
+		await confirm(t("output.export"));
 		await waitFor(() => expect(names).toEqual([`${HAMLET}.html`]));
 		const print = vi.spyOn(globalThis, "print").mockImplementation(() => {});
 		await menuItem(t("menu.exportGroup"), t("menu.print"));
+		expect(print).not.toHaveBeenCalled();
+		await confirm(t("output.print"));
 		expect(print).toHaveBeenCalledOnce();
 	});
 

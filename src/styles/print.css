@@ -1,5 +1,11 @@
 @media print {
   .doc__dept-title { break-after: avoid; }
+  :root[data-print-off~="lighting"] .doc__dept[data-dept="lighting"],
+  :root[data-print-off~="video"] .doc__dept[data-dept="video"],
+  :root[data-print-off~="sound"] .doc__dept[data-dept="sound"],
+  :root[data-print-off~="rigging"] .doc__dept[data-dept="rigging"] {
+    display: none;
+  }
   :root { --c-page: var(--c-surface); }
   body { background: var(--c-surface); }
   .topbar, .editor, .preview-frame__bar, .toaster,

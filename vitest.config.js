@@ -83,6 +83,7 @@ export default defineConfig({
 				"src/components/Tabs.jsx",
 				"src/components/ChoiceDialog.jsx",
 				"src/Topbar.jsx",
+				"src/OutputDialog.jsx",
 				"src/utils/exportHtml.jsx",
 				"src/components/FileDrop.jsx",
 				"src/components/Lightbox.jsx",

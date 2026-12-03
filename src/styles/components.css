@@ -368,6 +368,14 @@ button.chip { font-family: var(--ff-mono); }
 }
 .choice-dialog__body { font-size: var(--fs-sm); color: var(--c-ink-2); }
 .choice-dialog__body p { margin: 0; }
+.output-dialog__list {
+  display: flex; flex-direction: column; gap: var(--s-2);
+  margin-top: var(--s-3);
+}
+.output-dialog__item {
+  display: flex; align-items: center; gap: var(--s-2);
+  font-size: var(--fs-md); color: var(--c-ink); cursor: pointer;
+}
 .choice-dialog__actions {
   display: flex; flex-wrap: wrap; gap: var(--s-2); margin-top: var(--s-5);
 }

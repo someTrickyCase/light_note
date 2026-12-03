@@ -10,6 +10,7 @@ import { FONTS, THEMES, useAppearance } from "./utils/appearance.js";
 import { LOCALE_NAMES, SUPPORTED_LOCALES } from "./i18n/dict.js";
 import { ChoiceDialog } from "./components/ChoiceDialog.jsx";
 import { Menu } from "./components/Menu.jsx";
+import { OutputDialog, useOutputDialog } from "./OutputDialog.jsx";
 
 const MIDDLE_DOT = String.fromCodePoint(0xB7);
 const STATUS_SEPARATOR = ` ${MIDDLE_DOT}`;
@@ -83,6 +84,7 @@ export function Topbar() {
 		saveThenApply,
 		cancel,
 	} = useProjectReplace(exportOptions);
+	const output = useOutputDialog(current, exportOptions);
 
 	useHtmlDrop((file) => {
 		if (file) {
@@ -102,9 +104,9 @@ export function Topbar() {
 		{ id: "export", label: t("menu.exportGroup"), items: [
 			{
 				label: t("menu.export"),
-				onSelect: () => exportDocument(current, exportOptions),
+				onSelect: () => output.open("export"),
 			},
-			{ label: t("menu.print"), onSelect: () => globalThis.print() },
+			{ label: t("menu.print"), onSelect: () => output.open("print") },
 		] },
 		{ separator: true, id: "sep-departments" },
 		{ heading: t("menu.departments"), id: "h-departments" },
@@ -186,6 +188,7 @@ export function Topbar() {
 						: tn("replace.text.new", currentName)}
 				</p>
 			</ChoiceDialog>
+			<OutputDialog output={output} />
 		</header>
 	);
 }

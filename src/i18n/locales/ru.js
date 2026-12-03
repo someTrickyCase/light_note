@@ -30,6 +30,12 @@ export const ru = {
 	"menu.open": "Открыть HTML…",
 	"menu.export": "Скачать HTML",
 	"menu.print": "Печать / PDF",
+	"output.title.print": "Печать: какие отделы?",
+	"output.title.export": "Скачать HTML: какие отделы?",
+	"output.hint":
+		"Отмеченные отделы попадут в документ. Общая шапка есть всегда.",
+	"output.print": "Печать",
+	"output.export": "Скачать",
 
 	"replace.title": "Заменить текущий проект?",
 	"replace.unnamed": "без названия",
