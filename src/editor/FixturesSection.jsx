@@ -13,6 +13,8 @@ const CROSS = glyph(0x27_15);
 const SQUARE = glyph(0x25_A3);
 const FIXTURE_FIELDS = ["type", "qty", "info"];
 const WIDE_FIELDS = new Set(["type", "info"]);
+const WIDE_SIZE = 20;
+const NARROW_SIZE = 4;
 
 function FixtureRow({ fixture, number, isFirst, isLast }) {
 	const { t } = useT();
@@ -35,6 +37,7 @@ function FixtureRow({ fixture, number, isFirst, isLast }) {
 							"fixture-grid__input",
 							WIDE_FIELDS.has(key) && "fixture-grid__input--wide",
 						)}
+						size={WIDE_FIELDS.has(key) ? WIDE_SIZE : NARROW_SIZE}
 						aria-label={`${t(`fixtures.col.${key}`)} ${number}`}
 						value={fixture[key]}
 						onChange={update(key)}
