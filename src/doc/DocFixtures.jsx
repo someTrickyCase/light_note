@@ -1,5 +1,5 @@
 import { useT } from "../i18n/I18nProvider.jsx";
-import { FIXTURE_FIELDS } from "./fixtureColumns.js";
+import { FIXTURE_FIELDS, isFilledFixture } from "./fixtureColumns.js";
 import { fixtureTotals } from "./fixtureTotals.js";
 
 const DOT_SEPARATOR = ` ${String.fromCodePoint(0xB7)} `;
@@ -12,9 +12,6 @@ const rounded = (value, digits) => Number(value.toFixed(digits));
 
 const isBlank = (key, value) =>
 	value === "" || (key === "qty" && value === "1");
-
-const isFilled = (row) =>
-	FIXTURE_FIELDS.some((key) => key !== "qty" && row[key] !== "");
 
 function shownFields(rows) {
 	return FIXTURE_FIELDS.filter((key) =>
@@ -43,7 +40,7 @@ const numberClass = (key) => (NUMERIC_FIELDS.has(key) ? "doc__num" : undefined);
 
 export function DocFixtures({ project }) {
 	const { t, tn } = useT();
-	const rows = project.fixtures.filter((row) => isFilled(row));
+	const rows = project.fixtures.filter((row) => isFilledFixture(row));
 	if (rows.length === 0) { return null; }
 	const fields = shownFields(rows);
 	return (

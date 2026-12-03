@@ -51,7 +51,9 @@ src/
 ├── doc/                     # RIGHT panel: the document. Pure function of `project`
 │   ├── DocumentView.jsx     # composes all Doc* sections; used by preview AND export
 │   ├── DocHeader (General: title + byline; team members with a name as "role: name"), DocTimes (Lighting tiles: installation, focus, console), DocStaff (DocCrew: crew table with a total, any department), DocPlots, DocGallery,
-│   ├── DocLighting          # the Lighting sections (times, staff, plots, gallery, fixtures, cues, commentary); nothing when Lighting is off
+│   ├── DocDepartment        # one department block: heading (`dept.<id>`) + its sections, `data-dept` for print; nothing when off or (not Lighting) without content
+│   ├── departmentContent.js # hasDepartmentContent(project, id): would the department show anything (used by DocDepartment and the output dialog)
+│   ├── DocLighting          # the Lighting sections (times, staff, plots, gallery, fixtures, cues, commentary)
 │   ├── DocFixtures          # every filled fixture row; only columns with data (Qty only when not all 1); footer: units, kg, W/kW (fixtureTotals.js)
 │   ├── fixtureColumns.js    # FIXTURE_FIELDS: Capture "Fixture report" columns + qty (shared with state/fixtures.js and the editor)
 │   ├── DocCues, DocCommentary, DocFooter
@@ -286,7 +288,7 @@ The document is a show passport with four departments: **Lighting** (the top-lev
 2. **Mutations:** add action types to `state/reducer.js`.
 3. **Strings:** add keys to every file in `i18n/locales/` (`tests/i18n.test.jsx` fails if a language misses one).
 4. **Editor:** create `editor/MySection.jsx` and add it to its department's editor in `App.jsx` (`GeneralEditor`, `LightingEditor`, ...; listed in `DEPARTMENT_EDITORS`).
-5. **Document:** create `doc/DocMySection.jsx` (pure!) and add it to `<DocumentView>` (a Lighting section: to `<DocLighting>`, so the Lighting switch hides it).
+5. **Document:** create `doc/DocMySection.jsx` (pure!) and add it to the right `<DocDepartment>` in `<DocumentView>` (a Lighting section: to `<DocLighting>`), so the switch and the heading cover it; if it holds data of its own, teach `departmentContent.js` about it.
 6. **Check:** preview, print, and the exported HTML. Storage and export pick up the new data automatically, as long as it is in `project`.
 
 ## Recipe: add a language
