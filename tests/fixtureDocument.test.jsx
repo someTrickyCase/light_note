@@ -82,10 +82,11 @@ describe("fixtures in the document", () => {
 	it("the footer sums units, weight and power in one line", () => {
 		const ru2 = renderDocument([
 			row({ ...S4, qty: "2" }), row({ ...PAR, qty: "1" }),
+			row({ name: "Profile", rating: "455W" }),
 		]);
 		expect(ru2.texts("tfoot td")).toEqual([[
-			ru["fixtures.doc.total"], ru["fixtures.doc.units"](3),
-			ru["fixtures.doc.weight"](16.8), ru["fixtures.doc.kw"](1.5),
+			ru["fixtures.doc.total"], ru["fixtures.doc.units"](4),
+			ru["fixtures.doc.weight"](16.8), ru["fixtures.doc.kw"](1.955),
 		].join(DOT)]);
 		const en = renderDocument([row({ name: "Hazer" })], "en");
 		expect(en.texts("tfoot td")).toEqual([`Total${DOT}1 unit`]);

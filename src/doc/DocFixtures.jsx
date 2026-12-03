@@ -6,7 +6,7 @@ const DOT_SEPARATOR = ` ${String.fromCodePoint(0xB7)} `;
 const NUMERIC_FIELDS = new Set(["qty", "weight", "rating"]);
 const KILO = 1000;
 const ONE_DECIMAL = 1;
-const TWO_DECIMALS = 2;
+const WATT_DIGITS_IN_KW = 3;
 
 const rounded = (value, digits) => Number(value.toFixed(digits));
 
@@ -23,7 +23,7 @@ function shownFields(rows) {
 
 function powerText(tn, power) {
 	return power >= KILO
-		? tn("fixtures.doc.kw", rounded(power / KILO, TWO_DECIMALS))
+		? tn("fixtures.doc.kw", rounded(power / KILO, WATT_DIGITS_IN_KW))
 		: tn("fixtures.doc.w", rounded(power, ONE_DECIMAL));
 }
 
