@@ -3,3 +3,6 @@ export const FIXTURE_FIELDS = [
 	"filters", "gobos", "accessories", "groups", "location", "purpose",
 	"focus", "note", "weight", "rating",
 ];
+
+export const isFilledFixture = (row) =>
+	FIXTURE_FIELDS.some((key) => key !== "qty" && row[key] !== "");
