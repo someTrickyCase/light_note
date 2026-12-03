@@ -141,16 +141,12 @@ export const en = {
 	"lightbox.count": (current, total) => `${current} / ${total}`,
 
 	"fixtures.add": "Add fixture",
-	"fixtures.type.ph": "Name / model (Source Four 26°, Mac Quantum, …)",
-	"fixtures.qty.ph": "Qty",
-	"fixtures.info.ph": "Gobo, iris, yoke, DMX address, notes…",
-	"fixtures.empty": "The list is empty. Add at least one fixture type.",
+	"fixtures.empty": "The list is empty. Add the first fixture.",
 	"fixtures.total": (n) => `Total: ${n} ${n === 1 ? "unit" : "units"}`,
 	"fixtures.col.type": "Name",
 	"fixtures.col.qty": "Qty",
 	"fixtures.col.info": "Notes",
-	"fixtures.expand": "Expand",
-	"fixtures.collapse": "Collapse",
+	"fixtures.col.actions": "Row actions",
 
 	"cues.add": "Add cue",
 	"cues.empty":

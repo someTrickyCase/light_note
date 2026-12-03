@@ -109,8 +109,8 @@ const HANDLERS = new Map(Object.entries({
     withFixtures(state, patchById(state.fixtures, a.id, a.patch)),
   FIX_DELETE: (state, a) =>
     withFixtures(state, removeById(state.fixtures, a.id)),
-  FIX_REORDER: (state, a) => {
-    const fixtures = moveById(state.fixtures, a.fromId, a.toId);
+  FIX_MOVE: (state, a) => {
+    const fixtures = moveByStep(state.fixtures, a.id, a.step);
     return fixtures ? withFixtures(state, fixtures) : state;
   },
 

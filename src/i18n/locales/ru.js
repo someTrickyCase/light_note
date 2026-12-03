@@ -141,16 +141,12 @@ export const ru = {
 	"lightbox.count": (current, total) => `${current} / ${total}`,
 
 	"fixtures.add": "Добавить прибор",
-	"fixtures.type.ph": "Название / модель (Source Four 26°, Mac Quantum, …)",
-	"fixtures.qty.ph": "Кол‑во",
-	"fixtures.info.ph": "Гобо, ирис, лира, DMX-адрес, заметки…",
-	"fixtures.empty": "Список пуст. Добавьте хотя бы один тип приборов.",
+	"fixtures.empty": "Список пуст. Добавьте первый прибор.",
 	"fixtures.total": (n) => `Всего: ${n} шт.`,
 	"fixtures.col.type": "Название",
 	"fixtures.col.qty": "Кол‑во",
 	"fixtures.col.info": "Доп. информация",
-	"fixtures.expand": "Развернуть",
-	"fixtures.collapse": "Свернуть",
+	"fixtures.col.actions": "Действия со строкой",
 
 	"cues.add": "Добавить сцену",
 	"cues.empty":
