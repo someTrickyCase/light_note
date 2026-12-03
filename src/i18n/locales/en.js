@@ -146,7 +146,7 @@ export const en = {
 	"fixtures.col.type": "Name",
 	"fixtures.col.qty": "Qty",
 	"fixtures.col.info": "Notes",
-	"fixtures.col.actions": "Row actions",
+	"fixtures.details": "Details",
 
 	"cues.add": "Add cue",
 	"cues.empty":

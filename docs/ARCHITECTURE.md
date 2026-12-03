@@ -35,7 +35,7 @@ src/
 │   ├── MetaSection          # General tab, 1: show name, city, stage, document date, runtime, logo
 │   ├── TeamSection          # General tab, 2: creative team, role + name (TableBlock, rows change via TEAM_*)
 │   ├── TimesSection (Lighting 1: console, installation, focus), StaffSection (CrewBlock: role + qty list with a total, any department), PlotsSection,
-│   ├── GallerySection, FixturesSection (Lighting 4: a grid, one line per fixture row, move / delete per row), CuesSection, CommentarySection
+│   ├── GallerySection, FixturesSection (Lighting 4: a grid of the main columns, one line per fixture row; ▸ opens a details panel with the other fields and move / delete), CuesSection, CommentarySection
 │   ├── CueRow.jsx           # one foldable cue of CuesSection: head with preview, fields, move / delete
 │   ├── VideoSection         # Video tab, like SoundSection: 1 setup time, 2 crew, 3 equipment, 4 plots, 5 photo gallery (ImageListBlock), 6 cue list (TableBlock); then 7 DepartmentNotes
 │   ├── SoundSection         # Sound tab, 1: setup time (DepartmentSetup), 2: crew (CrewBlock), 3: equipment (DepartmentEquipment), 4: plots, 5: gallery (ImageListBlock), 6: cue list (TableBlock), 7: DepartmentNotes

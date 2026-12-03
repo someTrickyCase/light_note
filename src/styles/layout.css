@@ -262,15 +262,32 @@
   box-shadow: inset 0 0 0 2px var(--c-steel);
 }
 .fixture-grid .fixture-grid__input--wide { min-width: var(--s-16); }
-.fixture-grid .fixture-grid__actions { position: sticky; right: 0; }
-.fixture-grid td.fixture-grid__actions { background: var(--c-surface); }
-.fixture-grid__buttons { display: flex; }
-.fixture-grid__buttons .btn--icon {
+.fixture-grid .btn--icon {
   width: var(--s-6);
   height: var(--s-6);
   padding: 0;
   border-radius: 0;
 }
+.fixture-grid__toggle { width: var(--s-6); }
+.fixture-grid tr.is-expanded td { background: var(--c-page); }
+.fixture-grid .fixture-grid__details > td {
+  padding: var(--s-2);
+  background: var(--c-page);
+}
+.fixture-grid__fields {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(calc(var(--s-12) * 2), 1fr));
+  gap: var(--s-2);
+  margin-bottom: var(--s-2);
+}
+.fixture-grid__field { display: flex; flex-direction: column; gap: var(--s-1); }
+.fixture-grid__field .input {
+  padding: var(--s-1) var(--s-2);
+  font-size: var(--fs-xs);
+  border-width: 1px;
+  border-radius: 0;
+}
+.fixture-grid__buttons { display: flex; justify-content: flex-end; }
 
 .fixture-list { display: flex; flex-direction: column; gap: 4px; }
 .fixture-row {
