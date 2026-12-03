@@ -7,7 +7,6 @@ import { DocCues } from "./DocCues.jsx";
 import { DocCommentary } from "./DocCommentary.jsx";
 
 export function DocLighting({ project }) {
-	if (project.departmentsOff.includes("lighting")) { return null; }
 	return (
 		<>
 			<section className="doc__section"><DocTimes project={project} /></section>

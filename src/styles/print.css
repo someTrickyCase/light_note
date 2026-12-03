@@ -1,4 +1,5 @@
 @media print {
+  .doc__dept-title { break-after: avoid; }
   :root { --c-page: var(--c-surface); }
   body { background: var(--c-surface); }
   .topbar, .editor, .preview-frame__bar, .toaster,

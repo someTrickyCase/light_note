@@ -39,6 +39,8 @@ export default defineConfig({
 				"src/state/fixtures.js",
 				"src/doc/DocFixtures.jsx",
 				"src/doc/DocLighting.jsx",
+				"src/doc/DocDepartment.jsx",
+				"src/doc/departmentContent.js",
 				"src/doc/DocumentView.jsx",
 				"src/doc/fixtureTotals.js",
 				"src/editor/FixturesSection.jsx",
