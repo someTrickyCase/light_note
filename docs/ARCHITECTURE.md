@@ -298,6 +298,17 @@ See `docs/I18N.md`.
 
 ## Changelog
 
+### v0.5.0 (2026-12-03)
+
+- Departments: Lighting, Video, Sound, Rigging as tabs; each can be switched on or off per project (header menu). Video, Sound and Rigging: setup time, crew, equipment or soffit heights, plots, photos, cues, notes (text and images only)
+- General tab (always on): title, city, venue, document date, running time, one logo, creative team
+- Additional fixtures: a grid with the Capture "Fixture report" fields (main columns + details panel), "Import from Capture" (.htm report, replaces the list after a question), document table with only the filled columns and totals (units, weight, power)
+- Document: a heading for each department with content; Print and Download ask which departments to include (a partial export still holds the whole project)
+- Export opens in the app theme; plot captions above the plots; header menu with flyouts
+- Fixed: Lighting switched off still showed its sections; the low-space warning ignored the language; sound gallery hint
+- Strict lint and style checks for every file (no comments, ASCII, 80 chars), CI with coverage badge, issue-first PR rules
+- Schema v21: older projects and exports migrate on open
+
 ### v0.4.0 (2026-10-20)
 
 - Storage moved to IndexedDB only (project + images as Blobs), one-time migration from localStorage, no more adaptive compression
