@@ -10,8 +10,9 @@ import { render, run, settle } from "./react.jsx";
 
 const ru = DICT.ru;
 const GB = 1024 ** 3;
-const COLUMNS = ["type", "qty", "info"];
+const MAIN_COLUMNS = ["type", "qty"];
 const saved = (row) => ({ type: "", qty: 1, info: "", ...row });
+const label = (key) => ru[`fixtures.col.${key}`];
 
 afterEach(() => vi.restoreAllMocks());
 
@@ -62,14 +63,20 @@ describe("fixtures grid in the Lighting tab", () => {
 			.find((group) => group.querySelector(".editor__title")
 				.textContent.includes(ru["editor.fixtures"]));
 		const grid = () => block.querySelector("table.fixture-grid");
-		const cell = (row, key) => [...grid().querySelectorAll("tbody tr")[row]
-			.querySelectorAll("input")]
-			.find((input) => input.getAttribute("aria-label")
-				=== `${ru[`fixtures.col.${key}`]} ${row + 1}`);
-		const button = (label) => [...block.querySelectorAll("button")]
-			.filter((element) => element.textContent.includes(label)
-				|| element.getAttribute("aria-label") === label);
-		return { block, grid, cell, button, preview, save };
+		const byLabel = (selector, text) => [...block.querySelectorAll(selector)]
+			.find((element) => element.getAttribute("aria-label") === text);
+		const cell = (row, key) => byLabel("input", `${label(key)} ${row + 1}`);
+		const details = (row) =>
+			byLabel("button", `${ru["fixtures.details"]} ${row + 1}`);
+		const detail = (key) => [...block.querySelectorAll(".fixture-grid__field")]
+			.find((field) => field.textContent === label(key))
+			?.querySelector("input");
+		const button = (text) => [...block.querySelectorAll("button")]
+			.filter((element) => element.textContent.includes(text)
+				|| element.getAttribute("aria-label") === text);
+		return {
+			block, grid, cell, details, detail, button, preview, save,
+		};
 	}
 
 	it("an empty list shows the empty state and no table", async () => {
@@ -78,25 +85,24 @@ describe("fixtures grid in the Lighting tab", () => {
 		expect(grid()).toBeNull();
 	});
 
-	it("one header per field, one line per row", async () => {
+	it("the grid shows the main columns, one line per row", async () => {
 		const { grid } = await mountApp([
 			saved({ id: "f1", type: "S4" }), saved({ id: "f2", type: "Par" }),
 		]);
 		const headers = [...grid().querySelectorAll("thead th")]
 			.map((th) => th.textContent);
-		expect(headers.slice(0, -1))
-			.toEqual(COLUMNS.map((key) => ru[`fixtures.col.${key}`]));
+		expect(headers).toEqual([...MAIN_COLUMNS.map((key) => label(key)), ""]);
 		expect(grid().querySelectorAll("tbody tr")).toHaveLength(2);
-		expect(grid().closest(".tbl-wrap")).not.toBeNull();
 	});
 
 	it("filled by hand: saved and shown in the document", async () => {
-		const { button, cell, preview, save } = await mountApp();
+		const { button, cell, details, detail, preview, save } = await mountApp();
 		await run(() => button(ru["fixtures.add"])[0].click());
 		expect(cell(0, "qty").value).toBe("1");
 		await userEvent.fill(cell(0, "type"), "Source Four 36");
 		await userEvent.fill(cell(0, "qty"), "12");
-		await userEvent.fill(cell(0, "info"), "FOH");
+		await run(() => details(0).click());
+		await userEvent.fill(detail("info"), "FOH");
 		await settle(50);
 		expect(save.mock.lastCall[0].fixtures).toEqual([{
 			id: expect.any(String), type: "Source Four 36", qty: "12", info: "FOH",
@@ -114,15 +120,31 @@ describe("fixtures grid in the Lighting tab", () => {
 		expect(document.activeElement).toBe(cell(0, "qty"));
 	});
 
-	it("rows move up and down and are deleted", async () => {
-		const { button, cell, save } = await mountApp([
+	it("details open one row at a time with the other fields", async () => {
+		const { details, detail } = await mountApp([
+			saved({ id: "f1", info: "FOH" }), saved({ id: "f2" }),
+		]);
+		expect(detail("info")).toBeUndefined();
+		await run(() => details(0).click());
+		expect(details(0).getAttribute("aria-expanded")).toBe("true");
+		expect(detail("info").value).toBe("FOH");
+		await run(() => details(1).click());
+		expect(details(0).getAttribute("aria-expanded")).toBe("false");
+		expect(detail("info").value).toBe("");
+		await run(() => details(1).click());
+		expect(detail("info")).toBeUndefined();
+	});
+
+	it("rows move up and down and are deleted from the details",
+		async () => {
+		const { button, cell, details, save } = await mountApp([
 			saved({ id: "f1", type: "A" }), saved({ id: "f2", type: "B" }),
 		]);
-		const [firstUp, secondUp] = button(ru["common.moveUp"]);
-		const [, secondDown] = button(ru["common.moveDown"]);
-		expect([firstUp.disabled, secondDown.disabled]).toEqual([true, true]);
-		await run(() => secondUp.click());
+		await run(() => details(1).click());
+		expect(button(ru["common.moveDown"])[0].disabled).toBe(true);
+		await run(() => button(ru["common.moveUp"])[0].click());
 		expect(cell(0, "type").value).toBe("B");
+		expect(button(ru["common.moveUp"])[0].disabled).toBe(true);
 		await run(() => button(ru["common.delete"])[0].click());
 		await settle(50);
 		expect(save.mock.lastCall[0].fixtures.map((row) => row.type))

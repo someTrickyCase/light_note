@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { useT } from "../i18n/I18nProvider.jsx";
 import { useDispatch, useProject } from "../state/ProjectProvider.jsx";
 import { Button, IconButton } from "../components/Button.jsx";
@@ -11,26 +12,76 @@ const UP = glyph(0x21_91);
 const DOWN = glyph(0x21_93);
 const CROSS = glyph(0x27_15);
 const SQUARE = glyph(0x25_A3);
-const FIXTURE_FIELDS = ["type", "qty", "info"];
-const WIDE_FIELDS = new Set(["type", "info"]);
+const OPEN = glyph(0x25_BE);
+const CLOSED = glyph(0x25_B8);
+const MAIN_FIELDS = ["type", "qty"];
+const DETAIL_FIELDS = ["info"];
+const WIDE_FIELDS = new Set(["type"]);
 const WIDE_SIZE = 20;
 const NARROW_SIZE = 4;
 
-function FixtureRow({ fixture, number, isFirst, isLast }) {
-	const { t } = useT();
+function useFixtureActions(id) {
 	const d = useDispatch();
-	const { id } = fixture;
-	const update = (key) => (event) =>
-		d({ type: "FIX_UPDATE", id, patch: { [key]: event.target.value } });
-	const move = (step) => () => d({ type: "FIX_MOVE", id, step });
-	const actions = [
+	return {
+		update: (key) => (event) =>
+			d({ type: "FIX_UPDATE", id, patch: { [key]: event.target.value } }),
+		move: (step) => () => d({ type: "FIX_MOVE", id, step }),
+		remove: () => d({ type: "FIX_DELETE", id }),
+	};
+}
+
+function RowButtons({ fixture, isFirst, isLast }) {
+	const { t } = useT();
+	const { move, remove } = useFixtureActions(fixture.id);
+	const buttons = [
 		["common.moveUp", UP, move(-1), isFirst],
 		["common.moveDown", DOWN, move(1), isLast],
-		["common.delete", CROSS, () => d({ type: "FIX_DELETE", id }), false],
+		["common.delete", CROSS, remove, false],
 	];
 	return (
-		<tr>
-			{FIXTURE_FIELDS.map((key) => (
+		<div className="fixture-grid__buttons">
+			{buttons.map(([label, symbol, onClick, disabled]) => (
+				<IconButton
+					key={label}
+					label={t(label)}
+					onClick={onClick}
+					disabled={disabled}
+				>
+					{symbol}
+				</IconButton>
+			))}
+		</div>
+	);
+}
+
+function FixtureDetails({ fixture, ...edges }) {
+	const { t } = useT();
+	const { update } = useFixtureActions(fixture.id);
+	return (
+		<tr className="fixture-grid__details">
+			<td colSpan={MAIN_FIELDS.length + 1}>
+				<div className="fixture-grid__fields">
+					{DETAIL_FIELDS.map((key) => (
+						<label key={key} className="fixture-grid__field">
+							<span className="fixture-row__label">
+								{t(`fixtures.col.${key}`)}
+							</span>
+							<Input value={fixture[key]} onChange={update(key)} />
+						</label>
+					))}
+				</div>
+				<RowButtons fixture={fixture} {...edges} />
+			</td>
+		</tr>
+	);
+}
+
+function FixtureRow({ fixture, number, expanded, onToggle }) {
+	const { t } = useT();
+	const { update } = useFixtureActions(fixture.id);
+	return (
+		<tr className={cn(expanded && "is-expanded")}>
+			{MAIN_FIELDS.map((key) => (
 				<td key={key}>
 					<Input
 						className={cn(
@@ -44,19 +95,14 @@ function FixtureRow({ fixture, number, isFirst, isLast }) {
 					/>
 				</td>
 			))}
-			<td className="fixture-grid__actions">
-				<div className="fixture-grid__buttons">
-					{actions.map(([label, symbol, onClick, disabled]) => (
-						<IconButton
-							key={label}
-							label={t(label)}
-							onClick={onClick}
-							disabled={disabled}
-						>
-							{symbol}
-						</IconButton>
-					))}
-				</div>
+			<td className="fixture-grid__toggle">
+				<IconButton
+					label={`${t("fixtures.details")} ${number}`}
+					aria-expanded={expanded}
+					onClick={onToggle}
+				>
+					{expanded ? OPEN : CLOSED}
+				</IconButton>
 			</td>
 		</tr>
 	);
@@ -64,31 +110,39 @@ function FixtureRow({ fixture, number, isFirst, isLast }) {
 
 function FixtureGrid({ fixtures }) {
 	const { t } = useT();
+	const [openId, setOpenId] = useState(null);
 	return (
 		<div className="tbl-wrap">
 			<table className="tbl tbl--compact fixture-grid">
 				<thead>
 					<tr>
-						{FIXTURE_FIELDS.map((key) => (
+						{MAIN_FIELDS.map((key) => (
 							<th key={key} scope="col">{t(`fixtures.col.${key}`)}</th>
 						))}
-						<th
-							scope="col"
-							className="fixture-grid__actions"
-							aria-label={t("fixtures.col.actions")}
-						/>
+						<th scope="col" aria-label={t("fixtures.details")} />
 					</tr>
 				</thead>
 				<tbody>
-					{fixtures.map((fixture, index) => (
-						<FixtureRow
-							key={fixture.id}
-							fixture={fixture}
-							number={index + 1}
-							isFirst={index === 0}
-							isLast={index === fixtures.length - 1}
-						/>
-					))}
+					{fixtures.flatMap((fixture, index) => {
+						const expanded = openId === fixture.id;
+						const row = (
+							<FixtureRow
+								key={fixture.id}
+								fixture={fixture}
+								number={index + 1}
+								expanded={expanded}
+								onToggle={() => setOpenId(expanded ? null : fixture.id)}
+							/>
+						);
+						return expanded ? [row, (
+							<FixtureDetails
+								key={`${fixture.id}-details`}
+								fixture={fixture}
+								isFirst={index === 0}
+								isLast={index === fixtures.length - 1}
+							/>
+						)] : [row];
+					})}
 				</tbody>
 			</table>
 		</div>

@@ -146,7 +146,7 @@ export const ru = {
 	"fixtures.col.type": "Название",
 	"fixtures.col.qty": "Кол‑во",
 	"fixtures.col.info": "Доп. информация",
-	"fixtures.col.actions": "Действия со строкой",
+	"fixtures.details": "Подробнее",
 
 	"cues.add": "Добавить сцену",
 	"cues.empty":
