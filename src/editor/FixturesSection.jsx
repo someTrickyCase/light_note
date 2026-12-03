@@ -7,6 +7,7 @@ import { EmptyState } from "../components/EmptyState.jsx";
 import { Input } from "../components/Field.jsx";
 import { cn } from "../components/cn.js";
 import { GroupTitle } from "./GroupTitle.jsx";
+import { CaptureImport } from "./CaptureImport.jsx";
 
 const glyph = (codePoint) => String.fromCodePoint(codePoint);
 const UP = glyph(0x21_91);
@@ -172,9 +173,12 @@ export function FixturesSection() {
 				) : (
 					<FixtureGrid fixtures={fixtures} />
 				)}
-				<Button variant="ghost" onClick={() => d({ type: "FIX_ADD" })}>
-					+ {t("fixtures.add")}
-				</Button>
+				<div className="editor__actions">
+					<Button variant="ghost" onClick={() => d({ type: "FIX_ADD" })}>
+						+ {t("fixtures.add")}
+					</Button>
+					<CaptureImport />
+				</div>
 			</div>
 		</div>
 	);
