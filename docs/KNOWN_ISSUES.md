@@ -27,10 +27,6 @@ They have no data block, so "Открыть HTML…" says so instead of guessing
 
 `src/doc/markdown.js#mdInline`: italic (`_x_`) runs before links, so `[a](https://x.com/a_b_c)` gets `<em>` inside the URL. Not a security problem (everything is escaped), just a broken link. Bold/italic also apply inside `` `code` ``.
 
-### 5. Lighting switched off still shows its sections in the document (medium)
-
-`doc/DocumentView.jsx`: the Video, Sound and Rigging sections check `departmentsOff`, but the Lighting ones (`DocTimes`, `DocStaff`, `DocPlots`, `DocGallery`, `DocFixtures`, `DocCues`, `DocCommentary`) don't. Found while adding the General tab (#69); the General header (`DocHeader`: title, byline, team) is always shown on purpose.
-
 ## Cleanup
 
 - **Stylelint** for CSS, to *enforce* "raw colors only in `tokens.css`". Today the rule holds (all raw colors moved to tokens with the dark theme), but nothing checks it.
@@ -54,7 +50,7 @@ Not covered yet (next candidates, in order):
 - `projectReducer`: `tests/reducer.test.js` checks some actions (`DEPT_TOGGLE`, `TEAM_*`), but `reducer.js` is not in `coverage.include` yet
 - `renderMarkdown`: the old throwaway characterization cases (14/14) should become real tests
 - editor: `MetaSection`, `TimesSection`, `PlotsSection`, `GallerySection`, `CuesSection`, `CueRow`, `CommentarySection`, `MarkdownEditor`, `GroupTitle`
-- doc: `DocTimes`, `DocCues`, `DocCommentary`, `DocFooter`, `DocumentView`, `MarkdownText`, `markdown.js`, `teamColumns.js`, `videoColumns.js`, `riggingColumns.js`
+- doc: `DocTimes`, `DocCues`, `DocCommentary`, `DocFooter`, `MarkdownText`, `markdown.js`, `teamColumns.js`, `videoColumns.js`, `riggingColumns.js`
 - the rest: `App.jsx`, `main.jsx`, `state/ProjectProvider.jsx`, `utils/toast.js`, `utils/exportScript.js` (run in the export tests, but not measured), the small UI kit parts
 
 ⚠️ Lesson learned: `parseMA2` must be tested with a **real** DOM. linkedom ignores XML namespaces, so it missed a bug that broke import completely (an autofix changed the namespace URI to `https`).
