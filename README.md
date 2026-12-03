@@ -13,10 +13,12 @@ Single static HTML file as output — no backend, no CDN, no external resources 
 - **Lighting setup** — console, installation and focus time, staff (per role, with auto-sum and capacity notes)
 - **Plots** — base + show (JPG/PNG capture)
 - **Fixture gallery** — mosaic that keeps every photo's shape (no cropping), tags and captions; click opens a full-screen carousel (‹ ›, arrow keys, swipe)
-- **Fixtures for additional rig** — name, quantity, free-form info, with reorder and auto-sum
+- **Additional fixtures** — a table with the Capture "Fixture report" fields (unit, channel, name, qty, patch, mode, and a details panel for the rest), filled by hand or with "Import from Capture" (the .htm report). The document shows only the filled columns, plus totals: units, weight, power
 - **Cue list** — grandMA2 XML import, auto-numbering, fade, trigger (Go/Follow/Time), description, macro command
 - **Commentary** — markdown editor with toolbar (bold, italic, H3, list, quote, link)
 - **Video, Sound, Rigging** — setup time, crew, equipment (or soffit heights), plots, photos, cue list, notes. Text and images only: media files are never embedded, their lists keep metadata only
+- **Department headings** — in the document, each department with content starts with its own heading
+- **Choose what to print or download** — Print and Download open a dialog with one checkbox per department: all of them for the full document, or only the ones you need. A partial export still holds the whole project
 - **Export** — single-file HTML (CSS inlined, photos embedded as base64, interactive carousel via inline vanilla JS)
 - **Open & edit an export** — "☰ → Импорт → Открыть HTML…" (or drop the .html on the window) loads the project back from an exported file, pictures included. Works for files exported by this version and newer.
 - **Autosave** — IndexedDB (project + images as Blobs), saves coalesced, nothing leaves the browser
@@ -24,7 +26,7 @@ Single static HTML file as output — no backend, no CDN, no external resources 
 - **Adaptive layout** — desktop and mobile (≤600px), tablet (≤900px)
 - **Print styles** — A4 portrait; sections follow each other, headings stay with their content, table rows and photo tiles are not split, table headers repeat on each page
 - **Accessible** — images, chips, drop zones and the header menu work with the keyboard; destructive actions ask first
-- **Russian and English** — switch in the header menu (☰ → Язык) (Russian by default, remembered). The exported document is written in the current language. Phrases: `src/i18n/locales/<lang>.js` and `<lang>.departments.js`
+- **Russian and English** — switch in the header menu (☰ → Язык) (Russian by default, remembered). The exported document is written in the current language. Phrases: `src/i18n/locales/<lang>.js`, `<lang>.departments.js` and `<lang>.fixtures.js`
 
 ## Tech stack
 
@@ -47,11 +49,14 @@ Single static HTML file as output — no backend, no CDN, no external resources 
 │   ├── editor/       — left-panel sections (input)
 │   ├── doc/          — DocumentView + subcomponents (rendered output)
 │   ├── i18n/         — dict, translate, I18nProvider,
-│   │                   locales/ (<lang>.js, <lang>.departments.js)
+│   │                   locales/ (<lang>.js, <lang>.departments.js,
+│   │                   <lang>.fixtures.js)
 │   ├── state/        — model, reducer, meta, departments,
-│   │                   departmentImages, savedProject, storage (IDB),
+│   │                   departmentImages, fixtures, savedProject,
+│   │                   storage (IDB),
 │   │                   idb, ProjectProvider
-│   ├── utils/        — files, toast, ma2 parser, storageQuota,
+│   ├── utils/        — files, toast, ma2 parser, capture parser,
+│   │                   storageQuota,
 │   │                   useSpaceWarning, exportHtml, exportScript,
 │   │                   projectFile, imageKey, useHtmlDrop, appearance,
 │   │                   formatDate
@@ -60,6 +65,7 @@ Single static HTML file as output — no backend, no CDN, no external resources 
 │   ├── fonts/        — bundled .woff2 fonts + LICENSE.txt
 │   ├── App.jsx       — shell: header, editor tabs, preview
 │   ├── Topbar.jsx    — the header menu
+│   ├── OutputDialog.jsx — department choice for Print and Download
 │   └── main.jsx
 ├── tests/            — Vitest tests, run in a real browser
 ├── scripts/
@@ -203,8 +209,8 @@ Rules:
 Tag with [SemVer](https://semver.org/) from `main`:
 
 ```bash
-git tag -a v0.3.0 -m "v0.3.0 — IndexedDB storage"
-git push origin v0.3.0
+git tag -a v0.5.0 -m "v0.5.0"
+git push origin v0.5.0
 ```
 
 `dist/` for a release is the artifact published to the static host.
