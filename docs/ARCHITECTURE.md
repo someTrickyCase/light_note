@@ -50,7 +50,9 @@ src/
 ├── doc/                     # RIGHT panel: the document. Pure function of `project`
 │   ├── DocumentView.jsx     # composes all Doc* sections; used by preview AND export
 │   ├── DocHeader (General: title + byline; team members with a name as "role: name"), DocTimes (Lighting tiles: installation, focus, console), DocStaff (DocCrew: crew table with a total, any department), DocPlots, DocGallery,
-│   ├── DocFixtures, DocCues, DocCommentary, DocFooter
+│   ├── DocFixtures          # every filled fixture row; only columns with data (Qty only when not all 1); footer: units, kg, W/kW (fixtureTotals.js)
+│   ├── fixtureColumns.js    # FIXTURE_FIELDS: Capture "Fixture report" columns + qty (shared with state/fixtures.js and the editor)
+│   ├── DocCues, DocCommentary, DocFooter
 │   ├── DocTable.jsx         # reusable document table, empty columns hidden (DocVideo, DocRiggingSetup, DocSound use it)
 │   ├── *Columns.js          # table columns shared by editor, document and migrations: teamColumns (meta.team), videoColumns (video cues), riggingColumns (soffits, crew, rigging cues), equipmentColumns, soundColumns
 │   ├── DocVideo             # like DocSound: setup time, crew, equipment, plots, photos (DocImageList), cue list (then DocDepartmentNotes); hidden when Video is off
@@ -69,7 +71,7 @@ src/
 │   ├── reducer.js           # projectReducer: table of handlers, the ONLY place project state changes
 │   ├── meta.js              # migrations of meta (team, runtime) and times (used by savedProject.js#migrateProject)
 │   ├── departments.js       # migrations of departments / departmentsOff / each department part, newRow (used by savedProject.js#migrateProject)
-│   ├── fixtures.js          # FIXTURE_FIELDS (Capture report columns + qty), newFixture, migrateFixtures (used by savedProject.js#migrateProject)
+│   ├── fixtures.js          # newFixture, migrateFixtures (fields from doc/fixtureColumns.js) (used by savedProject.js#migrateProject)
 │   ├── departmentImages.js  # DEPARTMENT_IMAGES; mapImageList, mapDepartments: visit every department image
 │   ├── ProjectProvider.jsx  # context: useProject(), useDispatch(), useProjectLoading()
 │   ├── storage.js           # createStorage(): load (migrations, one-time localStorage → IDB move) / save (queued, IDB only); `storage` = the app instance; a factory, so every test gets a fresh one

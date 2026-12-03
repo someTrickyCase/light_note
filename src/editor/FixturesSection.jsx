@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { useT } from "../i18n/I18nProvider.jsx";
 import { useDispatch, useProject } from "../state/ProjectProvider.jsx";
-import { FIXTURE_FIELDS } from "../state/fixtures.js";
+import { FIXTURE_FIELDS } from "../doc/fixtureColumns.js";
 import { Button, IconButton } from "../components/Button.jsx";
 import { EmptyState } from "../components/EmptyState.jsx";
 import { Input } from "../components/Field.jsx";

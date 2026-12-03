@@ -21,4 +21,9 @@ export const enFixtures = {
 	"fixtures.col.weight": "Weight",
 	"fixtures.col.rating": "Rating",
 	"fixtures.details": "Details",
+	"fixtures.doc.total": "Total",
+	"fixtures.doc.units": (n) => `${n} ${n === 1 ? "unit" : "units"}`,
+	"fixtures.doc.weight": (n) => `${n} kg`,
+	"fixtures.doc.w": (n) => `${n} W`,
+	"fixtures.doc.kw": (n) => `${n} kW`,
 };

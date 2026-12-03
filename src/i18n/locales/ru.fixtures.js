@@ -21,4 +21,9 @@ export const ruFixtures = {
 	"fixtures.col.weight": "Вес",
 	"fixtures.col.rating": "Мощность",
 	"fixtures.details": "Подробнее",
+	"fixtures.doc.total": "Всего",
+	"fixtures.doc.units": (n) => `${n} шт.`,
+	"fixtures.doc.weight": (n) => `${n} кг`,
+	"fixtures.doc.w": (n) => `${n} Вт`,
+	"fixtures.doc.kw": (n) => `${n} кВт`,
 };
