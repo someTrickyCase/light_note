@@ -16,6 +16,7 @@ import {
 	isEmptyProject,
 } from "../src/state/model.js";
 import { imageKey } from "../src/utils/imageKey.js";
+import { newFixture } from "../src/state/fixtures.js";
 import { makePng } from "./helpers.js";
 
 const PNGS = [
@@ -84,7 +85,9 @@ const fullProject = () => ({
 			order: 1, width: 20, height: 30,
 		},
 	],
-	fixtures: [{ id: "f1", type: RU_FIXTURE_TYPE, qty: 12, info: "FOH" }],
+	fixtures: [{
+		...newFixture(), id: "f1", name: RU_FIXTURE_TYPE, qty: "12", note: "FOH",
+	}],
 	cues: [{
 		id: "c1", num: "1", name: RU_PROLOGUE, info: "", cmd: "Go", fade: "3",
 		trigger: "Go",
@@ -375,7 +378,9 @@ describe("readProjectFromHTML: safety and repair", () => {
 		);
 		expect(project.version).toBe(SCHEMA_VERSION);
 		expect(project.departments).toEqual(emptyProject().departments);
-		expect(project.fixtures).toEqual(fixtures);
+		expect(project.fixtures).toEqual([{
+			...newFixture(), id: "f1", name: "Source Four", qty: "12", note: "FOH",
+		}]);
 	});
 
 	it("measures photos that come without a size", async () => {

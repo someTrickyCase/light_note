@@ -1,7 +1,9 @@
 import { enDepartments } from "./en.departments.js";
+import { enFixtures } from "./en.fixtures.js";
 
 export const en = {
 	...enDepartments,
+	...enFixtures,
 	"app.name": "Light Note",
 	"app.tagline": "technical documentation editor for shows",
 	"app.status.saved": "Saved locally",
@@ -139,14 +141,6 @@ export const en = {
 	"lightbox.prev": "Previous",
 	"lightbox.next": "Next",
 	"lightbox.count": (current, total) => `${current} / ${total}`,
-
-	"fixtures.add": "Add fixture",
-	"fixtures.empty": "The list is empty. Add the first fixture.",
-	"fixtures.total": (n) => `Total: ${n} ${n === 1 ? "unit" : "units"}`,
-	"fixtures.col.type": "Name",
-	"fixtures.col.qty": "Qty",
-	"fixtures.col.info": "Notes",
-	"fixtures.details": "Details",
 
 	"cues.add": "Add cue",
 	"cues.empty":

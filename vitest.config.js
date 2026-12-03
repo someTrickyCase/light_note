@@ -36,6 +36,7 @@ export default defineConfig({
 				"src/state/model.js",
 				"src/state/departments.js",
 				"src/state/meta.js",
+				"src/state/fixtures.js",
 				"src/editor/FixturesSection.jsx",
 				"src/editor/TeamSection.jsx",
 				"src/doc/DocHeader.jsx",

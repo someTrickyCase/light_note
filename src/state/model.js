@@ -1,5 +1,5 @@
 export const STORAGE_KEY = "tld.project.v1";
-export const SCHEMA_VERSION = 20;
+export const SCHEMA_VERSION = 21;
 
 export const DEPARTMENTS = ["lighting", "video", "sound", "rigging"];
 

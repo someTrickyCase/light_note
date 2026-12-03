@@ -4,6 +4,7 @@ import {
 	migrateDepartmentsOff,
 } from "./departments.js";
 import { migrateMeta, migrateTimes } from "./meta.js";
+import { migrateFixtures } from "./fixtures.js";
 import { measureImage } from "../utils/files.js";
 import { imageKey } from "../utils/imageKey.js";
 import { mapDepartments, mapImageList } from "./departmentImages.js";
@@ -43,13 +44,6 @@ const normalizeCue = (cue) => ({
 	trigger: cue.trigger || "Go",
 });
 
-const normalizeFixture = (fixture) => ({
-	id: fixture.id || uid(),
-	type: fixture.type || "",
-	qty: Number(fixture.qty) || 1,
-	info: fixture.info ?? "",
-});
-
 const normalizePhoto = (photo) => ({ ...photo, id: photo.id || uid() });
 
 const normalizeList = (list, normalize) => (Array.isArray(list)
@@ -70,7 +64,7 @@ export function migrateProject(parsed) {
 		times: migrateTimes(parsed.times),
 		photos: normalizeList(parsed.photos, normalizePhoto),
 		cues: normalizeList(parsed.cues, normalizeCue),
-		fixtures: normalizeList(parsed.fixtures, normalizeFixture),
+		fixtures: migrateFixtures(parsed.fixtures),
 	};
 }
 

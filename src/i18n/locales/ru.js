@@ -1,7 +1,9 @@
 import { ruDepartments } from "./ru.departments.js";
+import { ruFixtures } from "./ru.fixtures.js";
 
 export const ru = {
 	...ruDepartments,
+	...ruFixtures,
 	"app.name": "Light Note",
 	"app.tagline": "редактор технической документации шоу",
 	"app.status.saved": "Сохранено локально",
@@ -139,14 +141,6 @@ export const ru = {
 	"lightbox.prev": "Предыдущее",
 	"lightbox.next": "Следующее",
 	"lightbox.count": (current, total) => `${current} / ${total}`,
-
-	"fixtures.add": "Добавить прибор",
-	"fixtures.empty": "Список пуст. Добавьте первый прибор.",
-	"fixtures.total": (n) => `Всего: ${n} шт.`,
-	"fixtures.col.type": "Название",
-	"fixtures.col.qty": "Кол‑во",
-	"fixtures.col.info": "Доп. информация",
-	"fixtures.details": "Подробнее",
 
 	"cues.add": "Добавить сцену",
 	"cues.empty":
