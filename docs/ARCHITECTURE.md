@@ -83,6 +83,7 @@ src/
 │   ├── translate.js         # makeTranslator(locale) → { t, tn } without React (export, utils)
 │   └── I18nProvider.jsx     # useT() → { t, tn, locale, setLocale }; sets <html lang> and the tab title
 ├── utils/
+│   ├── capture.js           # parseCaptureReport(html): Capture "Fixture report" → { fixtures (one per unit, Qty 1, via migrateFixtures), error: null | "empty" | "notReport" | "noFixtures" }; columns by header name
 │   ├── ma2.js               # parseMA2(xml): grandMA2 XML → { cues, fixtures, warnings: [{ code }] }
 │   ├── exportHtml.jsx       # renderExportHTML(project) → Promise<string>; exportDocument() downloads it
 │   ├── projectFile.js       # project data inside the export: renderProjectData(), readProjectFromHTML()
