@@ -38,6 +38,7 @@ They have no data block, so "Открыть HTML…" says so instead of guessing
 - `--sh-accent` and `--c-accent-t` in `tokens.css` are still based on the **old orange** accent; the accent is purple now.
 - No favicon: the browser logs a harmless `favicon.ico` 404. Fix: `<link rel="icon" href="data:,">` in `index.html`.
 - `Chip` component is not used anywhere.
+- Dropping a Capture report (`.htm`) on the window goes to the "open project" drop (`useHtmlDrop`) and fails as "not a project"; only the "Import from Capture" button imports it. Idea: detect the report on drop and offer the import.
 - About 58 raw `px` paddings, margins and gaps live in `components.css` and `layout.css`, though the rule says spacing only through `--s-*` tokens; nothing checks it (#151).
 - The `no-restricted-globals` messages name one owner file for `localStorage` / `indexedDB`, but `BROWSER_STORAGE_OWNERS` allows more (#152).
 

@@ -1,4 +1,16 @@
 export const enFixtures = {
+	"capture.import": "Import from Capture",
+	"capture.import.ok": (n) =>
+		`Imported ${n} ${n === 1 ? "fixture" : "fixtures"} from Capture`,
+	"capture.import.fail": (reason) => `Capture import failed: ${reason}`,
+	"capture.error.empty": "the file is empty",
+	"capture.error.notReport": "this is not a Capture Fixture report",
+	"capture.error.noFixtures": "the report has no fixtures",
+	"capture.replace.title": "Replace the fixture list?",
+	"capture.replace.text": (current, imported) =>
+		`The ${current} rows in the list will be replaced by the ${imported} `
+		+ "fixtures from the Capture report.",
+	"capture.replace.ok": "Replace",
 	"fixtures.add": "Add fixture",
 	"fixtures.empty": "The list is empty. Add the first fixture.",
 	"fixtures.total": (n) => `Total: ${n} ${n === 1 ? "unit" : "units"}`,

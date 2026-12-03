@@ -72,6 +72,7 @@ export default defineConfig({
 				"src/utils/appearance.js",
 				"src/utils/formatDate.js",
 				"src/utils/capture.js",
+				"src/editor/CaptureImport.jsx",
 				"src/i18n/I18nProvider.jsx",
 				"src/i18n/translate.js",
 				"src/components/Menu.jsx",

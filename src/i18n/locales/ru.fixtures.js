@@ -1,4 +1,16 @@
 export const ruFixtures = {
+	"capture.import": "Импорт из Capture",
+	"capture.import.ok": (n) => `Импортировано приборов из Capture: ${n}`,
+	"capture.import.fail": (reason) =>
+		`Не удалось импортировать из Capture: ${reason}`,
+	"capture.error.empty": "файл пустой",
+	"capture.error.notReport": "это не отчёт Capture «Fixture report»",
+	"capture.error.noFixtures": "в отчёте нет приборов",
+	"capture.replace.title": "Заменить список приборов?",
+	"capture.replace.text": (current, imported) =>
+		`Строки списка (${current}) будут заменены приборами `
+		+ `из отчёта Capture (${imported}).`,
+	"capture.replace.ok": "Заменить",
 	"fixtures.add": "Добавить прибор",
 	"fixtures.empty": "Список пуст. Добавьте первый прибор.",
 	"fixtures.total": (n) => `Всего: ${n} шт.`,
