@@ -1,10 +1,5 @@
 import { rowsOf, textRow } from "./departments.js";
-
-export const FIXTURE_FIELDS = [
-	"unit", "channel", "circuit", "name", "qty", "patch", "mode", "optics",
-	"filters", "gobos", "accessories", "groups", "location", "purpose",
-	"focus", "note", "weight", "rating",
-];
+import { FIXTURE_FIELDS } from "../doc/fixtureColumns.js";
 
 const fixtureRow = textRow(FIXTURE_FIELDS);
 

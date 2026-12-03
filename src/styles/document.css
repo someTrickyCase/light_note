@@ -91,6 +91,7 @@
   color: var(--c-soft); font-family: var(--ff-mono); font-size: var(--fs-xs);
   text-transform: uppercase; letter-spacing: .05em;
 }
+.doc__table--fixtures { font-size: var(--fs-sm); }
 .doc__table .doc__num {
   text-align: right; font-variant-numeric: tabular-nums;
   font-family: var(--ff-mono);
