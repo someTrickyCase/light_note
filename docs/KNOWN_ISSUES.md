@@ -53,7 +53,7 @@ Not covered yet (next candidates, in order):
 - `parseMA2`: needs a **real grandMA2 XML export** in `tests/fixtures/`
 - `projectReducer`: `tests/reducer.test.js` checks some actions (`DEPT_TOGGLE`, `TEAM_*`), but `reducer.js` is not in `coverage.include` yet
 - `renderMarkdown`: the old throwaway characterization cases (14/14) should become real tests
-- editor: `MetaSection`, `TimesSection`, `PlotsSection`, `GallerySection`, `FixturesSection`, `CuesSection`, `CueRow`, `CommentarySection`, `MarkdownEditor`, `GroupTitle`
+- editor: `MetaSection`, `TimesSection`, `PlotsSection`, `GallerySection`, `CuesSection`, `CueRow`, `CommentarySection`, `MarkdownEditor`, `GroupTitle`
 - doc: `DocTimes`, `DocFixtures`, `DocCues`, `DocCommentary`, `DocFooter`, `DocumentView`, `MarkdownText`, `markdown.js`, `teamColumns.js`, `videoColumns.js`, `riggingColumns.js`
 - the rest: `App.jsx`, `main.jsx`, `state/ProjectProvider.jsx`, `utils/toast.js`, `utils/exportScript.js` (run in the export tests, but not measured), the small UI kit parts
 

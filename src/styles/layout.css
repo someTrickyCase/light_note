@@ -240,6 +240,20 @@
 .photo-card__field input { padding: 6px 8px; font-size: var(--fs-xs); }
 .photo-card__actions { display: flex; gap: 4px; }
 
+.fixture-grid th, .fixture-grid td { padding: var(--s-1); }
+.fixture-grid th { white-space: nowrap; }
+.fixture-grid .fixture-grid__input {
+  min-width: var(--s-16);
+  padding: var(--s-1) var(--s-2);
+  font-size: var(--fs-xs);
+}
+.fixture-grid .fixture-grid__input--wide {
+  min-width: calc(var(--s-16) * 3);
+}
+.fixture-grid .fixture-grid__actions { position: sticky; right: 0; }
+.fixture-grid td.fixture-grid__actions { background: var(--c-surface); }
+.fixture-grid__buttons { display: flex; gap: var(--s-1); }
+
 .fixture-list { display: flex; flex-direction: column; gap: 4px; }
 .fixture-row {
   border: 1px solid var(--c-line);
