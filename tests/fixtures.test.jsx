@@ -5,11 +5,8 @@ import App from "../src/App.jsx";
 import { storage } from "../src/state/storage.js";
 import { emptyProject } from "../src/state/model.js";
 import { projectReducer as reducer } from "../src/state/reducer.js";
-import {
-	FIXTURE_FIELDS,
-	migrateFixtures,
-	newFixture,
-} from "../src/state/fixtures.js";
+import { migrateFixtures, newFixture } from "../src/state/fixtures.js";
+import { FIXTURE_FIELDS } from "../src/doc/fixtureColumns.js";
 import { DICT } from "../src/i18n/dict.js";
 import { render, run, settle } from "./react.jsx";
 
@@ -167,7 +164,7 @@ describe("fixtures grid in the Lighting tab", () => {
 		const table = preview.querySelector(".doc__table--fixtures");
 		expect([...table.querySelectorAll("tbody td")]
 			.map((td) => td.textContent))
-			.toEqual(["Source Four 36", "12", ""]);
+			.toEqual(["Source Four 36", "12", "1.25"]);
 	});
 
 	it("Tab goes to the next cell of the same row", async () => {

@@ -40,7 +40,6 @@ They have no data block, so "Открыть HTML…" says so instead of guessing
 - `Chip` component is not used anywhere.
 - About 58 raw `px` paddings, margins and gaps live in `components.css` and `layout.css`, though the rule says spacing only through `--s-*` tokens; nothing checks it (#151).
 - The `no-restricted-globals` messages name one owner file for `localStorage` / `indexedDB`, but `BROWSER_STORAGE_OWNERS` allows more (#152).
-- `DocFixtures` turns `"Всего: N шт."` into `"Всего · N шт."` with a regex on the translated string. Better: a separate dictionary key.
 
 ## Testing
 
@@ -54,7 +53,7 @@ Not covered yet (next candidates, in order):
 - `projectReducer`: `tests/reducer.test.js` checks some actions (`DEPT_TOGGLE`, `TEAM_*`), but `reducer.js` is not in `coverage.include` yet
 - `renderMarkdown`: the old throwaway characterization cases (14/14) should become real tests
 - editor: `MetaSection`, `TimesSection`, `PlotsSection`, `GallerySection`, `CuesSection`, `CueRow`, `CommentarySection`, `MarkdownEditor`, `GroupTitle`
-- doc: `DocTimes`, `DocFixtures`, `DocCues`, `DocCommentary`, `DocFooter`, `DocumentView`, `MarkdownText`, `markdown.js`, `teamColumns.js`, `videoColumns.js`, `riggingColumns.js`
+- doc: `DocTimes`, `DocCues`, `DocCommentary`, `DocFooter`, `DocumentView`, `MarkdownText`, `markdown.js`, `teamColumns.js`, `videoColumns.js`, `riggingColumns.js`
 - the rest: `App.jsx`, `main.jsx`, `state/ProjectProvider.jsx`, `utils/toast.js`, `utils/exportScript.js` (run in the export tests, but not measured), the small UI kit parts
 
 ⚠️ Lesson learned: `parseMA2` must be tested with a **real** DOM. linkedom ignores XML namespaces, so it missed a bug that broke import completely (an autofix changed the namespace URI to `https`).
