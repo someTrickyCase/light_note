@@ -427,8 +427,8 @@ describe("storage: load safety", () => {
 			id: expect.stringMatching(/^id-/), num: 2, name: "", info: "",
 			cmd: "", fade: "", trigger: "Go",
 		}]);
-		expect(loadedProject.fixtures.map((f) => [f.type, f.qty, f.info]))
-			.toEqual([["Mac", 3, ""], ["", 1, ""]]);
+		expect(loadedProject.fixtures.map((f) => [f.name, f.qty, f.note]))
+			.toEqual([["Mac", "3", ""], ["", "abc", ""]]);
 		expect(loadedProject.plots).toEqual({ base: null, show: null });
 	});
 

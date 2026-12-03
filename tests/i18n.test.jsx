@@ -183,7 +183,7 @@ const latinOnlyProject = () => ({
 		id: "p1", src: makePng(40, 30), tag: "Aura", caption: "back",
 		order: 0, width: 40, height: 30,
 	}],
-	fixtures: [{ id: "f1", type: "Source Four", qty: 12, info: "FOH" }],
+	fixtures: [{ id: "f1", name: "Source Four", qty: "12", note: "FOH" }],
 	cues: [{
 		id: "c1", num: "1", name: "Opening", info: "", cmd: "Go", fade: "3",
 		trigger: "Go",

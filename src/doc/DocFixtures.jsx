@@ -8,7 +8,7 @@ function withDotInsteadOfColon(label) {
 
 export function DocFixtures({ project }) {
 	const { t, tn } = useT();
-	const list = project.fixtures.filter((f) => f.type);
+	const list = project.fixtures.filter((f) => f.name);
 	if (list.length === 0) { return null; }
 	const total = list.reduce((s, f) => s + (Number(f.qty) || 0), 0);
 	return (
@@ -22,17 +22,17 @@ export function DocFixtures({ project }) {
 				</colgroup>
 				<thead>
 					<tr>
-						<th>{t("fixtures.col.type")}</th>
+						<th>{t("fixtures.col.name")}</th>
 						<th className="doc__num">{t("fixtures.col.qty")}</th>
-						<th>{t("fixtures.col.info")}</th>
+						<th>{t("fixtures.col.note")}</th>
 					</tr>
 				</thead>
 				<tbody>
 					{list.map((f) => (
 						<tr key={f.id}>
-							<td>{f.type}</td>
+							<td>{f.name}</td>
 							<td className="doc__num">{f.qty}</td>
-							<td>{f.info || ""}</td>
+							<td>{f.note}</td>
 						</tr>
 					))}
 				</tbody>

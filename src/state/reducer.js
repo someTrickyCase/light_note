@@ -1,5 +1,6 @@
 import { uid, emptyProject, DEPARTMENTS } from "./model.js";
 import { newImage, newRow } from "./departments.js";
+import { newFixture } from "./fixtures.js";
 
 function tagFromFileName(filename) {
   if (!filename) { return ""; }
@@ -103,8 +104,8 @@ const HANDLERS = new Map(Object.entries({
     return photos ? withPhotos(state, withOrder(photos)) : state;
   },
 
-  FIX_ADD: (state) => withFixtures(state,
-    [...state.fixtures, { id: uid(), type: "", qty: 1, info: "" }]),
+  FIX_ADD: (state) =>
+    withFixtures(state, [...state.fixtures, newFixture()]),
   FIX_UPDATE: (state, a) =>
     withFixtures(state, patchById(state.fixtures, a.id, a.patch)),
   FIX_DELETE: (state, a) =>

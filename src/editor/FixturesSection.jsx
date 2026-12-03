@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { useT } from "../i18n/I18nProvider.jsx";
 import { useDispatch, useProject } from "../state/ProjectProvider.jsx";
+import { FIXTURE_FIELDS } from "../state/fixtures.js";
 import { Button, IconButton } from "../components/Button.jsx";
 import { EmptyState } from "../components/EmptyState.jsx";
 import { Input } from "../components/Field.jsx";
@@ -14,9 +15,10 @@ const CROSS = glyph(0x27_15);
 const SQUARE = glyph(0x25_A3);
 const OPEN = glyph(0x25_BE);
 const CLOSED = glyph(0x25_B8);
-const MAIN_FIELDS = ["type", "qty"];
-const DETAIL_FIELDS = ["info"];
-const WIDE_FIELDS = new Set(["type"]);
+const MAIN_FIELDS = ["channel", "name", "qty", "patch", "mode"];
+const DETAIL_FIELDS =
+	FIXTURE_FIELDS.filter((key) => !MAIN_FIELDS.includes(key));
+const WIDE_FIELDS = new Set(["name"]);
 const WIDE_SIZE = 20;
 const NARROW_SIZE = 4;
 
