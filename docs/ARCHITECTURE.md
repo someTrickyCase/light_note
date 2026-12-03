@@ -17,6 +17,7 @@ These shape every decision in the codebase. Breaking one breaks the product.
 src/
 ├── main.jsx                 # entry: snapshots page CSS into globalThis.__INJECTED_CSS__ (for export), applySaved() (appearance.js), mounts <App>
 ├── App.jsx                  # Shell: Topbar + Editor (left, tabs; DEPARTMENT_EDITORS) + Preview (right) + Toaster
+├── OutputDialog.jsx         # Print / Download HTML first ask which departments (one checkbox per department that is on; empty ones start unticked, nothing ticked = button off); print hides the others via `data-print-off` on <html>, export passes `departments`
 ├── Topbar.jsx               # one burger menu: Import (new / open HTML) · Export (download / print) flyouts, a "Departments" heading with a checkbox per department, Theme · Font · Language flyouts; replace dialog, drop .html on the window
 ├── fonts/                   # bundled .woff2 files (+ LICENSE.txt), inlined by the build
 ├── components/              # UI kit, no project knowledge
@@ -223,7 +224,7 @@ Everything lives in **IndexedDB** (database `tld`, version 2: v1 had only `blobs
 
 `exportDocument(project, { locale, font, theme })` in `utils/exportHtml.jsx`:
 
-1. `renderExportHTML(project, { locale, font, theme })` (options from Topbar = what the app shows): `renderToStaticMarkup(<I18nProvider initialLocale={locale}><DocumentView/></I18nProvider>)` (`locale` defaults to `DEFAULT_LOCALE`). Images are already dataURLs in memory, so they end up inline.
+1. `renderExportHTML(project, { locale, font, theme, departments })` (options from Topbar = what the app shows; `departments` from the output dialog): `renderToStaticMarkup(<I18nProvider initialLocale={locale}><DocumentView/></I18nProvider>)` (`locale` defaults to `DEFAULT_LOCALE`). Unchosen departments are rendered as if switched off, but the embedded project data stays **complete** (their images stay inline in the JSON), so the file opens back as the whole project. Images are already dataURLs in memory, so they end up inline.
 2. `renderProjectData(project, markup)` (`utils/projectFile.js`): the project itself as `<script type="application/json" id="light-note-project">{ app: "light-note", format: 1, project }</script>`. Every image the markup already shows (`data-ln-ref`) is replaced by `"__ref:<key>"`, so no picture is stored twice; an image the document didn't show stays inline. `<` is written as `\u003c`, so user text like `</script>` can't close the block.
 3. Wrap in a full HTML page with the CSS from `globalThis.__INJECTED_CSS__` (snapshot taken in `main.jsx`), `<meta name="generator" content="Light Note">`, the data block and `EXPORT_RUNTIME_JS`.
 4. Download as `<showName>.html`.
@@ -262,7 +263,7 @@ Warnings are codes, not text: `{ code: "empty" | "invalidXml" | "noCues", detail
 
 ## Print
 
-All print rules live in `src/styles/print.css`. A4 portrait, 14mm margins. Sections follow each other (a page break only when one does not fit); headings stay with the content below them; table rows and gallery tiles are never split, and `thead` repeats on each page. Print is always light (theme rules live inside `@media screen`) and uses the chosen font.
+All print rules live in `src/styles/print.css`. A4 portrait, 14mm margins. Sections follow each other (a page break only when one does not fit); headings stay with the content below them; table rows and gallery tiles are never split, and `thead` repeats on each page. Print is always light (theme rules live inside `@media screen`) and uses the chosen font. Printing only some departments: `OutputDialog` sets `<html data-print-off="video sound">` before `print()` and removes it on `afterprint`; `print.css` hides each `.doc__dept[data-dept]` named there (one rule per department).
 
 ## Theme
 

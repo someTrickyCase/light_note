@@ -6,6 +6,7 @@ import { makeTranslator } from "../i18n/translate.js";
 import { EXPORT_RUNTIME_JS } from "./exportScript.js";
 import { renderProjectData } from "./projectFile.js";
 import { PREFERENCES, THEMES } from "./appearance.js";
+import { DEPARTMENTS } from "../state/model.js";
 
 const hasInjectedCSS = () =>
 	typeof globalThis.__INJECTED_CSS__ === "string"
@@ -27,6 +28,14 @@ const getTokensCSS = () => (hasInjectedCSS()
 	: stylesFromSheets());
 
 const DEFAULTS = { locale: DEFAULT_LOCALE, font: "sans" };
+
+const withOnly = (project, departments) => (departments
+	? {
+		...project,
+		departmentsOff: DEPARTMENTS.filter((id) =>
+			project.departmentsOff.includes(id) || !departments.includes(id)),
+	}
+	: project);
 const knownTheme = (theme) =>
 	(THEMES.includes(theme) ? theme : PREFERENCES.theme.fallback);
 
@@ -52,10 +61,12 @@ export async function exportDocument(project, options) {
 }
 
 export async function renderExportHTML(project, options) {
-	const { locale, font, theme } = { ...DEFAULTS, ...options };
+	const {
+		locale, font, theme, departments,
+	} = { ...DEFAULTS, ...options };
 	const body = renderToStaticMarkup(
 		<I18nProvider initialLocale={locale}>
-			<DocumentView project={project} />
+			<DocumentView project={withOnly(project, departments)} />
 		</I18nProvider>,
 	);
 	return buildExportHTML({
