@@ -30,6 +30,12 @@ export const en = {
 	"menu.open": "Open HTML…",
 	"menu.export": "Download HTML",
 	"menu.print": "Print / PDF",
+	"output.title.print": "Print: which departments?",
+	"output.title.export": "Download HTML: which departments?",
+	"output.hint":
+		"The ticked departments go into the document. The general header is always there.",
+	"output.print": "Print",
+	"output.export": "Download",
 
 	"replace.title": "Replace the current project?",
 	"replace.unnamed": "untitled",

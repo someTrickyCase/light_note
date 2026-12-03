@@ -1,5 +1,6 @@
 import { useEffect, useRef } from "react";
 import { Button } from "./Button.jsx";
+import { cn } from "./cn.js";
 
 function openModalOnFirstChoice(dialog) {
 	dialog.showModal();
@@ -22,6 +23,7 @@ export function ChoiceDialog({
 	choices,
 	cancelLabel,
 	onCancel,
+	className,
 }) {
 	const ref = useRef(null);
 
@@ -39,7 +41,7 @@ export function ChoiceDialog({
 	return (
 		<dialog
 			ref={ref}
-			className="choice-dialog"
+			className={cn("choice-dialog", className)}
 			aria-labelledby="choice-dialog-title"
 		>
 			{open ? (
@@ -55,6 +57,7 @@ export function ChoiceDialog({
 								variant={choice.variant}
 								size="sm"
 								onClick={choice.onSelect}
+								disabled={choice.disabled}
 							>
 								{choice.label}
 							</Button>

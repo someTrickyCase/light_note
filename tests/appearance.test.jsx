@@ -19,7 +19,9 @@ import { emptyProject } from "../src/state/model.js";
 import { renderExportHTML } from "../src/utils/exportHtml.jsx";
 import { makeTranslator } from "../src/i18n/translate.js";
 import { patch } from "./helpers.js";
-import { chooseInMenu, render, run, settle, waitFor } from "./react.jsx";
+import {
+	chooseInMenu, confirmOutput, render, run, settle, waitFor,
+} from "./react.jsx";
 
 const { t } = makeTranslator("ru");
 const root = document.documentElement;
@@ -192,6 +194,7 @@ describe("theme and font in the header menu", () => {
 			container, t("menu.theme"), t("appearance.theme.midnight"),
 		);
 		await chooseInMenu(container, t("menu.exportGroup"), t("menu.export"));
+		await confirmOutput(container, t("output.export"));
 		await waitFor(() => expect(pages).toHaveLength(1));
 		expect(await pages[0]).toMatch(/<html[^>]*data-theme="midnight"/);
 	});

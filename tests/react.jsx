@@ -71,3 +71,10 @@ export async function chooseInMenu(container, group, label) {
 	);
 	await run(() => item.click());
 }
+
+export async function confirmOutput(container, label) {
+	const dialog = container.querySelector(".output-dialog");
+	const boxes = [...dialog.querySelectorAll("input[type=checkbox]")];
+	if (!boxes.some((box) => box.checked)) { await run(() => boxes[0].click()); }
+	await run(() => findByText(dialog.querySelectorAll("button"), label).click());
+}
